@@ -1,5 +1,4 @@
 import random
-import re
 import pandas as pd
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import CommandHandler, CallbackQueryHandler, ContextTypes
@@ -69,7 +68,6 @@ def _build_quiz_message(records):
     row = []
     for opt in options:
         is_right = "1" if opt == correct_answer else "0"
-        # Зберігаємо правильну відповідь у callback_data (до 64 байт)
         cb_data = f"qz_{is_right}_{correct_answer[:20]}"
         label = f"Палета №{opt}" if mode == "pallet" else opt
         row.append(InlineKeyboardButton(label, callback_data=cb_data))
@@ -156,5 +154,4 @@ def register_pause_handlers(app, get_worksheet_func):
                 )
 
     app.add_handler(CommandHandler("game", game_command))
-    # Важливо: реєструємо перед загальним CallbackQueryHandler з патерном ^qz_
     app.add_handler(CallbackQueryHandler(quiz_callback, pattern="^qz_"))
