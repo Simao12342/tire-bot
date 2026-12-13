@@ -121,6 +121,7 @@
           <button type="button" data-season="літо" class="season-pill shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition">☀️ Літо</button>
           <button type="button" data-season="всесезон" class="season-pill shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition">🌦️ В.с</button>
           <button id="lowStockToggleBtn" type="button" class="surface shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold text-hint transition">&lt;4 шт.</button>
+          <button id="openCalcModalBtn" type="button" class="surface shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold text-hint transition">🧮 Кальк.</button>
           <button id="toggleFiltersBtn" type="button" class="surface ml-auto shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold text-hint transition">⚙️ Фільтри</button>
         </div>
 
@@ -159,6 +160,8 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="suggestPalletsBtn" type="button" class="surface rounded-xl border px-3 py-1.5 text-xs font-semibold">💡 Куди поставити?</button>
+            <button id="openMorningShowcaseBtn" type="button" class="surface rounded-xl border px-3 py-1.5 text-xs font-semibold">🪟 На вітрину</button>
+            <button id="exportPalletPdfBtn" type="button" class="surface rounded-xl border px-3 py-1.5 text-xs font-semibold">📄 PDF палети</button>
             <button id="openMovePalletModalBtn" type="button" class="tg-btn rounded-xl px-3 py-1.5 text-xs font-semibold shadow-sm">🚚 Перенести палету</button>
           </div>
         </div>
@@ -212,6 +215,7 @@
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="applyOptPlanBtn" type="button" class="tg-btn flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-sm disabled:opacity-40">✅ Застосувати план</button>
           <button id="undoOptPlanBtn" type="button" class="surface hidden rounded-xl border px-4 py-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400">↩️ Скасувати оптимізацію</button>
+          <button id="exportOptXlsxBtn" type="button" class="surface rounded-xl border px-3 py-2.5 text-xs font-semibold">📊 Excel</button>
           <button id="cleanupZeroBtn" type="button" class="rounded-xl border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-500">🧹 Очистити 0 шт.</button>
         </div>
       </div>
@@ -464,6 +468,47 @@
     </div>
   </div>
 
+  <!-- Modal: Tire Calculator -->
+  <div id="calcModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface flex max-h-[88vh] w-full max-w-md flex-col rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-bold">🧮 Шинний калькулятор</h3>
+        <button id="closeCalcBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <div class="space-y-3 overflow-y-auto">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold">Ширина</label>
+            <input id="calcW1" type="number" value="205" class="surface w-full rounded-xl border px-2.5 py-1.5 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold">Профіль</label>
+            <input id="calcH1" type="number" value="55" class="surface w-full rounded-xl border px-2.5 py-1.5 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold">Радіус R</label>
+            <input id="calcR1" type="number" value="16" class="surface w-full rounded-xl border px-2.5 py-1.5 text-sm font-bold outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold">Нова шир.</label>
+            <input id="calcW2" type="number" value="205" class="surface w-full rounded-xl border px-2.5 py-1.5 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold">Новий проф.</label>
+            <input id="calcH2" type="number" value="60" class="surface w-full rounded-xl border px-2.5 py-1.5 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold">Новий R</label>
+            <input id="calcR2" type="number" value="16" class="surface w-full rounded-xl border px-2.5 py-1.5 text-sm font-bold outline-none" />
+          </div>
+        </div>
+        <div id="calcDiffBox" class="rounded-xl bg-sky-500/10 p-3 text-xs space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Worker -->
   <div id="workerModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
     <div class="surface w-full max-w-xs rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
@@ -492,6 +537,14 @@
 
     const PALLET_MAX = 16;
     const SPECIAL_LOCS = ["вітрина зал", "вітрина вулиця", "палети фасад"];
+    const BRAND_ALIASES = {
+      "петлас": "petlas", "хенкук": "hankook", "ханкук": "hankook",
+      "тріангл": "triangle", "трайангл": "triangle", "триангл": "triangle",
+      "маршал": "marshal", "росава": "rosava", "аосен": "aosen",
+      "хайфлай": "hifly", "хіфлай": "hifly", "преміорі": "premiorri",
+      "естрада": "estrada", "горизонт": "horizon", "павертрак": "powertrac"
+    };
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData);
 
@@ -535,6 +588,12 @@
       showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
     }
 
+    function pushHistory(action, code, was, became, loc, name = "") {
+      const time = new Date().toISOString().slice(0, 16).replace("T", " ");
+      state.history.unshift({ time, user: getWorkerName(), code, action, was, became, diff: became - was, loc, name });
+      if (state.history.length > 120) state.history.pop();
+    }
+
     function locLabel(p) {
       const s = String(p || "").trim();
       return /^\d+$/.test(s) ? `Палета №${s}` : s;
@@ -567,11 +626,17 @@
       return "ІНШІ";
     }
 
+    function normalizeToken(tok) {
+      let s = tok.trim().toLowerCase();
+      for (const [ua, en] of Object.entries(BRAND_ALIASES)) s = s.replaceAll(ua, en);
+      return s;
+    }
+
     function matchesSearch(item, rawQuery) {
       const q = rawQuery.trim().toLowerCase();
       if (!q) return true;
       const hay = `${item.pallet} ${item.code} ${item.size} ${item.name}`.toLowerCase();
-      return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+      return q.split(/\s+/).map(normalizeToken).filter(Boolean).every(tok => hay.includes(tok));
     }
 
     function applyTheme(dark) {
@@ -621,7 +686,7 @@
             renderAll();
           }
           if (data.error) {
-            document.getElementById("userSubtitle").textContent = "Таблиця порожня або є помилка доступу";
+            document.getElementById("userSubtitle").textContent = "Помилка таблиці: " + data.error;
           }
         }
       } catch (e) {
@@ -629,7 +694,7 @@
           state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
           renderAll();
         }
-        document.getElementById("userSubtitle").textContent = "Офлайн / демо-дані";
+        document.getElementById("userSubtitle").textContent = "Локальний режим / кеш";
       }
     }
 
@@ -789,6 +854,18 @@
         </div>`;
     }
 
+    function downloadServerFile(path, filename) {
+      const sep = path.includes("?") ? "&" : "?";
+      const fullUrl = `${window.location.origin}${path}${sep}t=${Date.now()}`;
+      const a = document.createElement("a");
+      a.href = fullUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Завантаження ${filename}...`);
+    }
+
     function renderStats() {
       document.querySelectorAll(".stat-menu-btn").forEach(b => {
         const active = b.dataset.stat === state.activeStat;
@@ -806,6 +883,18 @@
         const lc = locLabel(t.pallet); locs[lc] = (locs[lc] || 0) + q;
       });
       const area = document.getElementById("statsContentArea");
+      if (state.activeStat === "excel") {
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold">📥 Вивантаження Excel звітів</h3>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button type="button" onclick="downloadServerFile('/api/export/dashboard.xlsx','dashboard.xlsx')" class="tg-btn rounded-xl px-3.5 py-2.5 text-xs font-semibold text-left">📊 Excel-дашборд (.xlsx)</button>
+            <button type="button" onclick="downloadServerFile('/api/export/table.xlsx','tires_table.xlsx')" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">📋 Повна таблиця (.xlsx)</button>
+            <button type="button" onclick="downloadServerFile('/api/export/zvirka.xlsx','zvirka_sklad.xlsx')" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">⚖️ Звірка зі складом (.xlsx)</button>
+            <button type="button" onclick="downloadServerFile('/api/export/sales.xlsx','zvirka_prodazhiv.xlsx')" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">💰 Звірка продажів (.xlsx)</button>
+          </div>
+        </div>`;
+        return;
+      }
       area.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
         ${barListCard("❄️☀️ За сезонами", Object.entries(seasons).sort((a, b) => b[1] - a[1]))}
         ${barListCard("📏 За радіусами", Object.entries(rims).sort((a, b) => b[1] - a[1]))}
@@ -847,7 +936,7 @@
           moves.push({ from: p, to: target, code: c, name: sim[target][c].name, qty: take });
         }
       }
-      return { moves };
+      return { moves, sim };
     }
 
     function renderOptimize() {
@@ -857,6 +946,7 @@
       });
       const plan = computeOptimizePlan(state.optMode);
       document.getElementById("applyOptPlanBtn").disabled = plan.moves.length === 0;
+      document.getElementById("undoOptPlanBtn").classList.toggle("hidden", !state.optSnapshot);
       document.getElementById("optMovesList").innerHTML = plan.moves.length
         ? plan.moves.map((m, i) => `<div class="flex justify-between border-b pb-1.5 text-xs" style="border-color: var(--tg-border);"><span><b>${i + 1}.</b> Палета №${m.from} → <b>Палета №${m.to}</b> · ${m.code}</span><b>${m.qty} шт.</b></div>`).join("")
         : `<p class="text-emerald-600 text-sm font-semibold text-center py-4">✅ Палети 1–44 в нормі!</p>`;
@@ -1218,6 +1308,13 @@
     document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
     document.querySelectorAll(".stat-menu-btn").forEach(b => b.addEventListener("click", () => { state.activeStat = b.dataset.stat; renderStats(); }));
     document.querySelectorAll(".opt-mode-btn").forEach(b => b.addEventListener("click", () => { state.optMode = b.dataset.optmode; renderOptimize(); }));
+
+    document.getElementById("openCalcModalBtn").addEventListener("click", () => {
+      document.getElementById("calcModal").classList.remove("hidden"); document.getElementById("calcModal").classList.add("flex");
+    });
+    document.getElementById("closeCalcBtn").addEventListener("click", () => {
+      document.getElementById("calcModal").classList.add("hidden"); document.getElementById("calcModal").classList.remove("flex");
+    });
 
     document.getElementById("catalogList").addEventListener("click", e => {
       const btn = e.target.closest("[data-action]");
