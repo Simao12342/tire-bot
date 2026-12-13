@@ -40,7 +40,7 @@
     .tg-btn:hover { filter: brightness(1.06); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  
+
     .cell-2048 {
       aspect-ratio: 1 / 1;
       border-radius: 0.75rem;
@@ -105,7 +105,7 @@
       <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Перевантажено: <b id="kpiOverload" class="tabular-nums">0</b></span>
     </section>
 
-    <!-- VIEW 1: СКЛАД (ПОШУК ТА КАРТКИ) -->
+    <!-- VIEW 1: СКЛАД -->
     <section id="viewCatalog" class="space-y-2.5">
       <div class="surface rounded-2xl border p-2.5 shadow-sm space-y-2">
         <div class="relative">
@@ -121,7 +121,6 @@
           <button type="button" data-season="літо" class="season-pill shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition">☀️ Літо</button>
           <button type="button" data-season="всесезон" class="season-pill shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition">🌦️ В.с</button>
           <button id="lowStockToggleBtn" type="button" class="surface shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold text-hint transition">&lt;4 шт.</button>
-          <button id="openCalcModalBtn" type="button" class="surface shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold text-hint transition">🧮 Кальк.</button>
           <button id="toggleFiltersBtn" type="button" class="surface ml-auto shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold text-hint transition">⚙️ Фільтри</button>
         </div>
 
@@ -160,8 +159,6 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="suggestPalletsBtn" type="button" class="surface rounded-xl border px-3 py-1.5 text-xs font-semibold">💡 Куди поставити?</button>
-            <button id="openMorningShowcaseBtn" type="button" class="surface rounded-xl border px-3 py-1.5 text-xs font-semibold">🪟 На вітрину</button>
-            <button id="exportPalletPdfBtn" type="button" class="surface rounded-xl border px-3 py-1.5 text-xs font-semibold">📄 PDF палети</button>
             <button id="openMovePalletModalBtn" type="button" class="tg-btn rounded-xl px-3 py-1.5 text-xs font-semibold shadow-sm">🚚 Перенести палету</button>
           </div>
         </div>
@@ -171,7 +168,7 @@
       <div id="palletsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
     </section>
 
-    <!-- VIEW 3: ПОВНИЙ БЛОК СТАТИСТИКИ (13 РОЗДІЛІВ ЯК У БОТІ) -->
+    <!-- VIEW 3: СТАТИСТИКА -->
     <section id="viewStats" class="hidden space-y-3">
       <div class="surface rounded-2xl border p-3.5 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between">
@@ -195,17 +192,16 @@
           <button type="button" data-stat="full" class="stat-menu-btn col-span-2 sm:col-span-3 rounded-xl px-3 py-2 text-xs font-semibold text-center transition">📋 Повна</button>
         </div>
       </div>
-
       <div id="statsContentArea" class="space-y-3"></div>
     </section>
 
-    <!-- VIEW 4: ОПТИМІЗАЦІЯ (/optimize, /unload, /cleanup) -->
+    <!-- VIEW 4: ОПТИМІЗАЦІЯ -->
     <section id="viewOptimize" class="hidden space-y-3">
       <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold">🧹 Оптимізація палет (1–44)</h2>
-            <p class="text-hint text-xs">Усунення перевантаження (&gt;16 шт.) та ущільнення палет як у команді /optimize</p>
+            <p class="text-hint text-xs">Усунення перевантаження (&gt;16 шт.) та ущільнення палет</p>
           </div>
           <div class="flex gap-1.5">
             <button type="button" data-optmode="min" class="opt-mode-btn rounded-xl px-3 py-1.5 text-xs font-semibold transition">Мінімум палет</button>
@@ -214,24 +210,15 @@
         </div>
         <div id="optSummaryKPIs" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
         <div class="flex flex-wrap gap-2 pt-1">
-          <button id="applyOptPlanBtn" type="button" class="tg-btn flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-sm disabled:opacity-40">
-            ✅ Застосувати план
-          </button>
-          <button id="undoOptPlanBtn" type="button" class="surface hidden rounded-xl border px-4 py-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-            ↩️ Скасувати оптимізацію
-          </button>
-          <button id="exportOptPdfBtn" type="button" class="surface rounded-xl border px-3 py-2.5 text-xs font-semibold">📄 PDF</button>
-          <button id="exportOptXlsxBtn" type="button" class="surface rounded-xl border px-3 py-2.5 text-xs font-semibold">📊 Excel</button>
-          <button id="cleanupZeroBtn" type="button" class="rounded-xl border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-500">
-            🧹 Очистити 0 шт.
-          </button>
+          <button id="applyOptPlanBtn" type="button" class="tg-btn flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-sm disabled:opacity-40">✅ Застосувати план</button>
+          <button id="undoOptPlanBtn" type="button" class="surface hidden rounded-xl border px-4 py-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400">↩️ Скасувати оптимізацію</button>
+          <button id="cleanupZeroBtn" type="button" class="rounded-xl border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-500">🧹 Очистити 0 шт.</button>
         </div>
       </div>
-
       <div id="optMovesList" class="surface rounded-2xl border p-4 shadow-sm space-y-2"></div>
     </section>
 
-    <!-- VIEW 5: ПАУЗА (КВІЗ-ВІКТОРИНА, МІНІ-ВІКІПЕДІЯ АВТОШИН, 2048, ЗМІЙКА ТА ТАЙМЕР) -->
+    <!-- VIEW 5: ПАУЗА (КВІЗ, МІНІ-ВІКІПЕДІЯ АВТОШИН, 2048, ЗМІЙКА, ТАЙМЕР) -->
     <section id="viewPause" class="hidden space-y-3">
       <div class="surface rounded-2xl border p-2 shadow-sm">
         <div class="grid grid-cols-5 gap-1">
@@ -243,47 +230,43 @@
         </div>
       </div>
 
-      <!-- 1. РЕАЛЬНА КВІЗ-ВІКТОРИНА (ТЕХНІЧНІ ЗНАННЯ + АРТИКУЛИ/ПАЛЕТИ СКЛАДУ) -->
+      <!-- 1. КВІЗ -->
       <div id="pausePaneQuiz" class="surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">🧠 Шинний Квіз</h2>
-            <p id="quizModeHint" class="text-hint text-[11px]">Перевірка індексів навантаження, швидкості, маркувань і складу</p>
+            <p class="text-hint text-[11px]">Індекси навантаження і швидкості, DOT, позначки та склад</p>
           </div>
           <div class="flex items-center gap-1.5 text-xs font-bold">
             <span class="rounded-lg bg-amber-500/15 px-2 py-1 text-amber-600 dark:text-amber-300">Серія: <b id="pauseQuizStreak">0</b></span>
             <span class="rounded-lg bg-sky-500/15 px-2 py-1 text-sky-600 dark:text-sky-300">Бали: <b id="pauseQuizScore">0</b></span>
           </div>
         </div>
-
         <div class="flex flex-wrap gap-1.5">
           <button type="button" data-qcat="mixed" class="qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">🎲 Мікс</button>
           <button type="button" data-qcat="tech" class="qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">⚖️ Індекси і DOT</button>
           <button type="button" data-qcat="stock" class="qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">📦 Склад і палети</button>
         </div>
-
         <div class="flex items-center justify-between text-[11px] text-hint">
           <span id="pauseQuizTopicBadge" class="rounded-full bg-slate-500/15 px-2.5 py-0.5 font-semibold">Тема: —</span>
           <span id="pauseQuizProgress">Питання #1</span>
         </div>
-
         <div id="pauseQuizQuestion" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs leading-relaxed"></div>
         <div id="pauseQuizOptions" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
         <div id="pauseQuizExplain" class="hidden rounded-xl border p-3 text-xs leading-relaxed" style="border-color: var(--tg-border);"></div>
-
         <button id="pauseQuizNextBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">➡️ Наступне питання</button>
       </div>
 
-      <!-- 2. МІНІ-ВІКІПЕДІЯ ПО АВТОШИНАХ (ІНДЕКСИ НАВАНТАЖЕННЯ, ШВИДКОСТІ, ПОЗНАЧКИ, DOT, ФОРМУЛИ) -->
+      <!-- 2. МІНІ-ВІКІПЕДІЯ АВТОШИН -->
       <div id="pausePaneWiki" class="hidden space-y-3">
         <div class="surface rounded-2xl border p-3.5 shadow-sm space-y-2.5">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold">📚 Міні-вікіпедія автошин</h2>
-            <span class="text-hint text-[11px]">Довідник для роботи і клієнтів</span>
+            <span class="text-hint text-[11px]">Довідник</span>
           </div>
           <div class="relative">
             <span class="text-hint pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs">🔎</span>
-            <input id="wikiSearchInput" type="text" placeholder="Пошук: 91H, XL, 3PMSF, DOT, 205/55R16, кліренс..."
+            <input id="wikiSearchInput" type="text" placeholder="Пошук: 91H, XL, 3PMSF, DOT, 205/55R16..."
               class="surface w-full rounded-xl border py-2 pl-8 pr-3 text-xs outline-none focus:ring-2 focus:ring-sky-500/40" />
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
@@ -293,11 +276,10 @@
             <button type="button" data-wikitab="size" class="wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">📏 Розміри і DOT</button>
           </div>
         </div>
-
         <div id="wikiContentArea" class="space-y-2.5"></div>
       </div>
 
-      <!-- 3. Шинний 2048 -->
+      <!-- 3. 2048 -->
       <div id="pausePane2048" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -313,7 +295,7 @@
         <button id="pause2048ResetBtn" type="button" class="surface w-full rounded-xl border py-2 text-xs font-semibold active:scale-95">🔄 Нова гра</button>
       </div>
 
-      <!-- 4. Змійка на складі -->
+      <!-- 4. ЗМІЙКА -->
       <div id="pausePaneSnake" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -337,7 +319,7 @@
         <button id="pauseSnakeStartBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">▶️ Старт / Перезапуск</button>
       </div>
 
-      <!-- 5. Раунд-таймер (3 хв / 1 хв) -->
+      <!-- 5. ТАЙМЕР -->
       <div id="pausePaneRelax" class="hidden space-y-3">
         <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
@@ -353,137 +335,627 @@
       </div>
     </section>
   </main>
-  <script>
 
-    // ---------- VIEW 5: ПАУЗА (КВІЗ, МІНІ-ВІКІПЕДІЯ АВТОШИН, 2048, ЗМІЙКА ТА ТАЙМЕР) ----------
+  <!-- Bottom Navigation (5 tabs) -->
+  <nav class="surface fixed bottom-0 left-0 right-0 z-30 border-t px-1.5 py-1.5 backdrop-blur">
+    <div class="mx-auto grid max-w-4xl grid-cols-5 gap-1">
+      <button type="button" data-tab="catalog" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">🔍</span><span>Склад</span>
+      </button>
+      <button type="button" data-tab="pallets" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">📦</span><span>Палети</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">📊</span><span>Статистика</span>
+      </button>
+      <button type="button" data-tab="optimize" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">🧹</span><span>Оптиміз.</span>
+      </button>
+      <button type="button" data-tab="pause" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">☕</span><span>Пауза</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Add Tire -->
+  <div id="addTireModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface w-full max-w-md rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-bold">➕ Додати автошину</h3>
+        <button id="closeAddModalBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <form id="addTireForm" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newLocInput" class="mb-1 block text-xs font-semibold">Локація (палета / вітрина)</label>
+            <input id="newLocInput" type="text" required placeholder="12 або вітрина зал" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="newQtyInput" class="mb-1 block text-xs font-semibold">Кількість (шт.)</label>
+            <input id="newQtyInput" type="number" min="1" required value="4" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newCodeInput" class="mb-1 block text-xs font-semibold">Код товару</label>
+            <input id="newCodeInput" type="text" required placeholder="40769205" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="newSizeInput" class="mb-1 block text-xs font-semibold">Розмір</label>
+            <input id="newSizeInput" type="text" required placeholder="205/55R16" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label for="newNameInput" class="mb-1 block text-xs font-semibold">Тип (модель) резини</label>
+          <input id="newNameInput" type="text" required placeholder="Автошина 205/55R16 94H HANKOOK W636, зима" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button id="cancelAddModalBtn" type="button" class="surface flex-1 rounded-xl border py-2.5 text-sm font-semibold">Скасувати</button>
+          <button type="submit" class="tg-btn flex-1 rounded-xl py-2.5 text-sm font-semibold shadow-sm">Зберегти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Move Item -->
+  <div id="moveItemModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface w-full max-w-md rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">🚚 Перемістити шини</h3>
+        <button id="closeMoveModalBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <p id="moveItemTitle" class="text-xs font-semibold"></p>
+      <form id="moveItemForm" class="space-y-3">
+        <div>
+          <label for="moveToInput" class="mb-1 block text-xs font-semibold">Куди перемістити</label>
+          <input id="moveToInput" type="text" required placeholder="Напр. 14 або вітрина зал" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+        </div>
+        <div>
+          <label for="moveQtyInput" class="mb-1 block text-xs font-semibold">Кількість</label>
+          <input id="moveQtyInput" type="number" min="1" required class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelMoveModalBtn" type="button" class="surface flex-1 rounded-xl border py-2.5 text-sm font-semibold">Скасувати</button>
+          <button type="submit" class="tg-btn flex-1 rounded-xl py-2.5 text-sm font-semibold shadow-sm">Перемістити</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Move Pallet -->
+  <div id="movePalletModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface w-full max-w-md rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">📦 Перенести всю локацію</h3>
+        <button id="closeMovePalletBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <form id="movePalletForm" class="space-y-3">
+        <div>
+          <label for="mpFromSelect" class="mb-1 block text-xs font-semibold">Звідки</label>
+          <select id="mpFromSelect" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none"></select>
+        </div>
+        <div>
+          <label for="mpToInput" class="mb-1 block text-xs font-semibold">Куди</label>
+          <input id="mpToInput" type="text" required placeholder="Напр. 22" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button id="cancelMovePalletBtn" type="button" class="surface flex-1 rounded-xl border py-2.5 text-sm font-semibold">Скасувати</button>
+          <button type="submit" class="tg-btn flex-1 rounded-xl py-2.5 text-sm font-semibold shadow-sm">Перенести все</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Exact Qty -->
+  <div id="exactQtyModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface w-full max-w-xs rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">✏️ Точна кількість</h3>
+        <button id="closeExactModalBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <p id="exactQtyTitle" class="text-xs text-hint"></p>
+      <form id="exactQtyForm" class="space-y-3">
+        <input id="exactQtyInput" type="number" min="0" required class="surface w-full rounded-xl border px-3 py-2 text-base font-bold text-center outline-none" />
+        <div class="flex gap-2">
+          <button id="cancelExactModalBtn" type="button" class="surface flex-1 rounded-xl border py-2 text-xs font-semibold">Скасувати</button>
+          <button type="submit" class="tg-btn flex-1 rounded-xl py-2 text-xs font-semibold shadow-sm">Зберегти</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Worker -->
+  <div id="workerModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface w-full max-w-xs rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold">👤 Хто працює зі складом?</h3>
+        <button id="closeWorkerBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <form id="workerForm" class="space-y-3">
+        <input id="workerInput" type="text" required placeholder="Наприклад: Сергій" class="surface w-full rounded-xl border px-3 py-2 text-sm font-semibold outline-none" />
+        <button type="submit" class="tg-btn w-full rounded-xl py-2 text-xs font-semibold shadow-sm">Зберегти ім’я</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastEl" class="pointer-events-none fixed left-1/2 top-16 z-50 hidden -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg dark:bg-slate-100 dark:text-slate-900"></div>
+
+  <script>
+    const FALLBACK_TIRES = [
+      { id: 1, row: 4, pallet: "2", code: "40769154", size: "205/55R16", name: "Автошина 205/55R16 91T AOSEN HW518+, зима", qty: 15 },
+      { id: 2, row: 5, pallet: "2", code: "40763672", size: "185/60R15", name: "Автошина 185/60R15 XL 88H TRIANGLE TW401, зима", qty: 4 },
+      { id: 3, row: 6, pallet: "3", code: "40763675", size: "205/55R16", name: "Автошина 205/55R16 91R MARSHAL KW31, зима", qty: 5 },
+      { id: 4, row: 7, pallet: "4", code: "40745801", size: "215/55R17", name: "Автошина 215/55R17 PETLAS W661 98T, зима", qty: 6 },
+      { id: 5, row: 8, pallet: "5", code: "40714523", size: "195/65R15", name: "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", qty: 8 },
+      { id: 6, row: 9, pallet: "вітрина зал", code: "40763596", size: "205/65R16", name: "Автошина 205/65R16 95H HANKOOK W462, зима", qty: 2 }
+    ];
+
+    const PALLET_MAX = 16;
+    const SPECIAL_LOCS = ["вітрина зал", "вітрина вулиця", "палети фасад"];
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const isInTelegram = Boolean(tg && tg.initData);
+
+    const state = {
+      tires: [],
+      history: [],
+      sklad: [],
+      undoStack: [],
+      optSnapshot: null,
+      optMode: "min",
+      activeTab: "catalog",
+      activeStat: "full",
+      search: "",
+      season: "all",
+      rim: "all",
+      loc: "all",
+      lowStockOnly: false,
+      filtersOpen: false,
+      exactQtyTargetId: null,
+      moveTargetId: null,
+      dark: false,
+      nextId: 500
+    };
+
+    function getWorkerName() {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u) return u.username ? `@${u.username}` : [u.first_name, u.last_name].filter(Boolean).join(" ");
+      try { return localStorage.getItem("tire_bot_worker_name") || "Гість"; } catch (e) { return "Гість"; }
+    }
+
+    function updateWorkerBadge() {
+      const el = document.getElementById("workerNameLabel");
+      if (el) el.textContent = getWorkerName();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function locLabel(p) {
+      const s = String(p || "").trim();
+      return /^\d+$/.test(s) ? `Палета №${s}` : s;
+    }
+
+    function detectSeason(name) {
+      const low = String(name || "").toLowerCase();
+      if (low.includes("зима")) return "зима";
+      if (low.includes("літо")) return "літо";
+      if (low.includes("4seasons") || low.includes("в.с") || low.includes("всесезон")) return "всесезон";
+      return "інше";
+    }
+
+    function detectRim(item) {
+      const src = `${item.size || ""} ${item.name || ""}`;
+      const m = src.match(/R(1[3-9]|2[0-2])/i);
+      return m ? `R${m[1]}` : "";
+    }
+
+    function detectSize(item) {
+      const src = `${item.size || ""} ${item.name || ""}`;
+      const m = src.match(/(\d{3})\s*[/\-]\s*(\d{2})\s*[/\-]?\s*[rр]\s*(\d{2})/i);
+      return m ? `${m[1]}/${m[2]}R${m[3]}` : (item.size || "—");
+    }
+
+    function detectBrand(name) {
+      const known = ["HANKOOK", "PETLAS", "HIFLY", "TRIANGLE", "POWERTRAC", "PREMIORRI", "ESTRADA", "MARSHAL", "ROSAVA", "AOSEN", "MATADOR", "HORIZON"];
+      const up = String(name || "").toUpperCase();
+      for (const b of known) if (up.includes(b)) return b;
+      return "ІНШІ";
+    }
+
+    function matchesSearch(item, rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      if (!q) return true;
+      const hay = `${item.pallet} ${item.code} ${item.size} ${item.name}`.toLowerCase();
+      return q.split(/\s+/).filter(Boolean).every(tok => hay.includes(tok));
+    }
+
+    function applyTheme(dark) {
+      state.dark = dark;
+      document.documentElement.classList.toggle("dark", dark);
+      document.getElementById("themeToggleBtn").textContent = dark ? "☀️" : "🌙";
+    }
+
+    function initTelegram() {
+      if (!tg) return;
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.colorScheme === "dark") applyTheme(true);
+        if (isInTelegram && tg.BackButton) {
+          tg.BackButton.onClick(() => switchTab("catalog"));
+        }
+      } catch (e) {}
+    }
+
+    async function apiCall(path, method = "GET", body = null) {
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Worker-Name": encodeURIComponent(getWorkerName())
+      };
+      if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
+      const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
+    }
+
+    async function syncFromBackend() {
+      try {
+        const res = await fetch("/api/tires?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          state.tires = data.items;
+          if (Array.isArray(data.history)) state.history = data.history;
+          if (Array.isArray(data.sklad)) state.sklad = data.sklad;
+          const tm = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("userSubtitle").textContent = `Live Sheets ✓ (${tm}) • ${state.tires.length} поз.`;
+          renderAll();
+        } else {
+          if (!state.tires.length) {
+            state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
+            renderAll();
+          }
+          if (data.error) {
+            document.getElementById("userSubtitle").textContent = "Таблиця порожня або є помилка доступу";
+          }
+        }
+      } catch (e) {
+        if (!state.tires.length) {
+          state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
+          renderAll();
+        }
+        document.getElementById("userSubtitle").textContent = "Офлайн / демо-дані";
+      }
+    }
+
+    function getLocTotals() {
+      const map = {};
+      state.tires.forEach(t => {
+        const k = String(t.pallet || "").trim();
+        if (k) map[k] = (map[k] || 0) + Number(t.qty || 0);
+      });
+      return map;
+    }
+
+    function renderKPIs() {
+      const totalQty = state.tires.reduce((s, t) => s + Number(t.qty || 0), 0);
+      const locTotals = getLocTotals();
+      const activeLocs = Object.values(locTotals).filter(v => v > 0).length;
+      let overloaded = 0;
+      for (let i = 1; i <= 44; i++) if ((locTotals[String(i)] || 0) > PALLET_MAX) overloaded++;
+      document.getElementById("kpiQty").textContent = totalQty;
+      document.getElementById("kpiRows").textContent = state.tires.length;
+      document.getElementById("kpiLocs").textContent = activeLocs;
+      document.getElementById("kpiOverload").textContent = overloaded;
+      document.getElementById("undoBtn").classList.toggle("hidden", state.undoStack.length === 0);
+      document.getElementById("undoBtn").classList.toggle("flex", state.undoStack.length > 0);
+    }
+
+    function renderLocSelects() {
+      const locs = Array.from(new Set(state.tires.map(t => String(t.pallet).trim()).filter(Boolean)));
+      locs.sort((a, b) => {
+        const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
+        if (na && nb) return Number(a) - Number(b);
+        if (na) return -1;
+        if (nb) return 1;
+        return a.localeCompare(b, "uk");
+      });
+      const opts = locs.map(l => `<option value="${l}">${locLabel(l)}</option>`).join("");
+      const filterEl = document.getElementById("locFilterSelect");
+      const cur = state.loc;
+      filterEl.innerHTML = `<option value="all">Усі локації (${locs.length})</option>` + opts;
+      filterEl.value = locs.includes(cur) ? cur : "all";
+      document.getElementById("mpFromSelect").innerHTML = opts;
+    }
+
+    function renderFilterPills() {
+      document.querySelectorAll(".season-pill").forEach(btn => {
+        const active = btn.dataset.season === state.season;
+        btn.className = `season-pill shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition ${active ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+      });
+      const lowBtn = document.getElementById("lowStockToggleBtn");
+      lowBtn.className = `shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition ${state.lowStockOnly ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+      const fBtn = document.getElementById("toggleFiltersBtn");
+      const hasExtra = state.loc !== "all" || state.rim !== "all";
+      fBtn.className = `ml-auto shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition ${(state.filtersOpen || hasExtra) ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+      document.getElementById("extraFiltersPanel").classList.toggle("hidden", !state.filtersOpen);
+      document.querySelectorAll(".rim-pill").forEach(btn => {
+        const active = btn.dataset.rim === state.rim;
+        btn.className = `rim-pill shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition ${active ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+      });
+    }
+
+    function getFilteredTires() {
+      return state.tires.filter(item => {
+        if (state.loc !== "all" && String(item.pallet).trim().toLowerCase() !== state.loc.toLowerCase()) return false;
+        if (state.season !== "all" && detectSeason(item.name) !== state.season) return false;
+        if (state.rim !== "all" && detectRim(item) !== state.rim) return false;
+        if (state.lowStockOnly && (item.qty <= 0 || item.qty >= 4)) return false;
+        if (!matchesSearch(item, state.search)) return false;
+        return true;
+      });
+    }
+
+    function renderCatalog() {
+      const items = getFilteredTires();
+      const hasFilters = state.search || state.season !== "all" || state.rim !== "all" || state.loc !== "all" || state.lowStockOnly;
+      document.getElementById("catalogCountText").textContent = `Показано ${items.length} з ${state.tires.length} позицій`;
+      document.getElementById("resetFiltersBtn").classList.toggle("hidden", !hasFilters);
+      document.getElementById("clearSearchBtn").classList.toggle("hidden", !state.search);
+
+      const listEl = document.getElementById("catalogList");
+      if (!items.length) {
+        listEl.innerHTML = `<div class="surface rounded-2xl border p-8 text-center"><p class="text-2xl mb-1">🔍</p><p class="text-sm font-semibold">Нічого не знайдено</p></div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.slice(0, 80).map(item => `
+        <article class="surface rounded-2xl border p-3.5 shadow-sm">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-action="filter-loc" data-loc="${item.pallet}" class="rounded-lg bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">${locLabel(item.pallet)}</button>
+                <span class="text-hint font-mono text-[11px]">${item.code}</span>
+                <span class="text-hint text-[11px]">${item.size || ""}</span>
+              </div>
+              <h3 class="mt-1.5 text-sm font-semibold leading-snug">${item.name}</h3>
+            </div>
+            <button type="button" data-action="open-exact" data-id="${item.id}" class="rounded-lg px-2.5 py-1 text-xs font-bold ${item.qty > 0 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/15 text-rose-500"}">${item.qty} шт. ✏️</button>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between gap-1 border-t pt-2.5" style="border-color: var(--tg-border);">
+            <div class="flex items-center gap-1">
+              <button type="button" data-action="qty" data-delta="-4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold">−4</button>
+              <button type="button" data-action="qty" data-delta="-1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold">−1</button>
+              <button type="button" data-action="qty" data-delta="1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold">+1</button>
+              <button type="button" data-action="qty" data-delta="4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold">+4</button>
+            </div>
+            <button type="button" data-action="open-move" data-id="${item.id}" class="surface h-7 rounded-lg border px-2.5 text-[11px] font-semibold">🚚 Перем.</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderPallets() {
+      const totals = getLocTotals();
+      document.getElementById("specialLocsGrid").innerHTML = SPECIAL_LOCS.map(loc => {
+        const q = totals[loc] || 0;
+        return `
+          <button type="button" data-open-loc="${loc}" class="surface rounded-2xl border p-3.5 text-left shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold capitalize">🏬 ${loc}</span>
+              <span class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-bold text-sky-600 dark:text-sky-300">${q} шт.</span>
+            </div>
+          </button>`;
+      }).join("");
+
+      const cells = [];
+      for (let i = 1; i <= 44; i++) {
+        const q = totals[String(i)] || 0;
+        const pct = Math.min(100, Math.round((q / PALLET_MAX) * 100));
+        const barColor = q > PALLET_MAX ? "bg-rose-500" : q >= 12 ? "bg-amber-500" : q > 0 ? "bg-emerald-500" : "bg-slate-400/30";
+        cells.push(`
+          <button type="button" data-open-loc="${i}" class="surface rounded-2xl border p-3 text-left shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold">Палета №${i}</span>
+              <span class="text-xs font-bold tabular-nums ${q > PALLET_MAX ? "text-rose-500" : ""}">${q}/${PALLET_MAX}</span>
+            </div>
+            <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-500/15">
+              <div class="${barColor} h-full rounded-full" style="width:${pct}%"></div>
+            </div>
+          </button>
+        `);
+      }
+      document.getElementById("palletsGrid").innerHTML = cells.join("");
+    }
+
+    function barListCard(title, entries, unit = "шт.") {
+      const maxV = Math.max(1, ...entries.map(e => e[1]));
+      return `
+        <div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5">
+          <h3 class="text-sm font-bold">${title}</h3>
+          <div class="space-y-2">
+            ${entries.map(([k, v]) => `
+              <div>
+                <div class="flex justify-between text-xs mb-0.5"><span class="font-medium">${k}</span><span class="font-bold tabular-nums">${v} ${unit}</span></div>
+                <div class="h-1.5 w-full rounded-full bg-slate-500/15 overflow-hidden"><div class="tg-btn h-full rounded-full" style="width:${Math.round((v / maxV) * 100)}%"></div></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>`;
+    }
+
+    function renderStats() {
+      document.querySelectorAll(".stat-menu-btn").forEach(b => {
+        const active = b.dataset.stat === state.activeStat;
+        b.className = `stat-menu-btn ${b.dataset.stat === "full" ? "col-span-2 sm:col-span-3 text-center" : "text-left"} rounded-xl px-3 py-2 text-xs font-semibold transition ${
+          active ? "tg-btn shadow-sm" : "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300"
+        }`;
+      });
+      const seasons = {}, rims = {}, sizes = {}, brands = {}, locs = {};
+      state.tires.forEach(t => {
+        const q = Number(t.qty || 0);
+        seasons[detectSeason(t.name)] = (seasons[detectSeason(t.name)] || 0) + q;
+        const r = detectRim(t) || "Інше"; rims[r] = (rims[r] || 0) + q;
+        const sz = detectSize(t); sizes[sz] = (sizes[sz] || 0) + q;
+        const br = detectBrand(t.name); brands[br] = (brands[br] || 0) + q;
+        const lc = locLabel(t.pallet); locs[lc] = (locs[lc] || 0) + q;
+      });
+      const area = document.getElementById("statsContentArea");
+      area.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        ${barListCard("❄️☀️ За сезонами", Object.entries(seasons).sort((a, b) => b[1] - a[1]))}
+        ${barListCard("📏 За радіусами", Object.entries(rims).sort((a, b) => b[1] - a[1]))}
+        ${barListCard("🏭 Бренди", Object.entries(brands).sort((a, b) => b[1] - a[1]).slice(0, 8))}
+        ${barListCard("📍 Локації", Object.entries(locs).sort((a, b) => b[1] - a[1]).slice(0, 8))}
+      </div>`;
+    }
+
+    function computeOptimizePlan(mode) {
+      const sim = {};
+      for (let i = 1; i <= 44; i++) sim[String(i)] = {};
+      state.tires.forEach(t => {
+        const p = String(t.pallet || "").trim();
+        if (/^\d+$/.test(p) && Number(p) >= 1 && Number(p) <= 44 && t.qty > 0) {
+          if (!sim[p][t.code]) sim[p][t.code] = { qty: 0, size: t.size, name: t.name };
+          sim[p][t.code].qty += t.qty;
+        }
+      });
+      const totOf = p => Object.values(sim[p]).reduce((s, v) => s + v.qty, 0);
+      const moves = [];
+      for (let i = 1; i <= 44; i++) {
+        const p = String(i);
+        while (totOf(p) > PALLET_MAX) {
+          const codes = Object.keys(sim[p]);
+          if (!codes.length) break;
+          const c = codes[codes.length - 1];
+          const excess = Math.min(sim[p][c].qty, totOf(p) - PALLET_MAX);
+          let target = null;
+          for (let j = 1; j <= 44; j++) {
+            const tp = String(j);
+            if (tp !== p && totOf(tp) < PALLET_MAX) { target = tp; break; }
+          }
+          if (!target) break;
+          const take = Math.min(excess, PALLET_MAX - totOf(target));
+          sim[p][c].qty -= take;
+          if (!sim[target][c]) sim[target][c] = { qty: 0, size: sim[p][c].size, name: sim[p][c].name };
+          sim[target][c].qty += take;
+          if (sim[p][c].qty <= 0) delete sim[p][c];
+          moves.push({ from: p, to: target, code: c, name: sim[target][c].name, qty: take });
+        }
+      }
+      return { moves };
+    }
+
+    function renderOptimize() {
+      document.querySelectorAll(".opt-mode-btn").forEach(b => {
+        const active = b.dataset.optmode === state.optMode;
+        b.className = `opt-mode-btn rounded-xl px-3 py-1.5 text-xs font-semibold transition ${active ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+      });
+      const plan = computeOptimizePlan(state.optMode);
+      document.getElementById("applyOptPlanBtn").disabled = plan.moves.length === 0;
+      document.getElementById("optMovesList").innerHTML = plan.moves.length
+        ? plan.moves.map((m, i) => `<div class="flex justify-between border-b pb-1.5 text-xs" style="border-color: var(--tg-border);"><span><b>${i + 1}.</b> Палета №${m.from} → <b>Палета №${m.to}</b> · ${m.code}</span><b>${m.qty} шт.</b></div>`).join("")
+        : `<p class="text-emerald-600 text-sm font-semibold text-center py-4">✅ Палети 1–44 в нормі!</p>`;
+    }
+
+    function renderTabs() {
+      const views = {
+        catalog: document.getElementById("viewCatalog"),
+        pallets: document.getElementById("viewPallets"),
+        stats: document.getElementById("viewStats"),
+        optimize: document.getElementById("viewOptimize"),
+        pause: document.getElementById("viewPause")
+      };
+      Object.entries(views).forEach(([k, el]) => el.classList.toggle("hidden", k !== state.activeTab));
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold transition ${
+          active ? "bg-sky-500/15 text-sky-600 dark:text-sky-400" : "text-hint hover:opacity-80"
+        }`;
+      });
+      if (isInTelegram && tg && tg.BackButton) {
+        if (state.activeTab === "catalog") tg.BackButton.hide(); else tg.BackButton.show();
+      }
+    }
+
+    function renderAll() {
+      renderKPIs();
+      renderLocSelects();
+      renderFilterPills();
+      renderCatalog();
+      renderPallets();
+      renderStats();
+      renderOptimize();
+      renderTabs();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function applyQtyDelta(id, delta) {
+      const tire = state.tires.find(t => t.id === id);
+      if (!tire) return;
+      const oldQty = tire.qty;
+      const newQty = Math.max(0, oldQty + delta);
+      if (newQty === oldQty) return;
+      state.undoStack.push({ type: "qty", id, oldQty, newQty });
+      tire.qty = newQty;
+      renderAll();
+      try { await apiCall("/api/qty", "POST", { row: tire.row, code: tire.code, new_qty: newQty, delta: newQty - oldQty }); } catch (e) {}
+    }
+
+    // ---------- ВКЛАДКА ПАУЗА: КВІЗ, МІНІ-ВІКІПЕДІЯ, 2048, ЗМІЙКА, ТАЙМЕР ----------
     (function initPauseSection() {
-      // Довідкові таблиці для Міні-вікіпедії та Квізу
       const LOAD_INDEX_TABLE = [
-        { li: "71", kg: 345, note: "Малолітражки / легкі авто" },
-        { li: "75", kg: 387, note: "155/70R13 — популярний індекс" },
-        { li: "79", kg: 437, note: "Компактні авто" },
-        { li: "82", kg: 475, note: "175/70R13, 185/60R14 — стандарт" },
-        { li: "84", kg: 500, note: "Легкові авто (рівно 500 кг)" },
-        { li: "85", kg: 515, note: "165/70R14 XL" },
-        { li: "86", kg: 530, note: "185/65R14 — ходовий індекс" },
+        { li: "71", kg: 345, note: "Легкі авто" },
+        { li: "75", kg: 387, note: "155/70R13 — популярний" },
+        { li: "82", kg: 475, note: "175/70R13, 185/60R14" },
+        { li: "86", kg: 530, note: "185/65R14 — ходовий" },
         { li: "88", kg: 560, note: "185/65R15, 185/60R15 XL" },
         { li: "91", kg: 615, note: "195/65R15, 205/55R16 — найчастіший" },
         { li: "92", kg: 630, note: "205/60R16, 185/65R15 XL" },
-        { li: "93", kg: 650, note: "215/55R16 — стандарт" },
         { li: "94", kg: 670, note: "205/55R16 XL, 205/65R15" },
         { li: "95", kg: 690, note: "215/60R16, 205/65R16" },
         { li: "96", kg: 710, note: "205/60R16 XL, 215/60R17" },
-        { li: "97", kg: 730, note: "215/55R16 XL" },
-        { li: "98", kg: 750, note: "215/55R17, 215/65R16, 225/50R17 XL" },
-        { li: "99", kg: 775, note: "205/65R15 XL, кросовери/мінівени" },
-        { li: "100", kg: 800, note: "Кросовери / SUV" },
-        { li: "102", kg: 850, note: "215/65R16 XL, SUV / легкий комерц." },
-        { li: "104", kg: 900, note: "SUV / буси" }
+        { li: "98", kg: 750, note: "215/55R17, 215/65R16, 225/50R17" },
+        { li: "102", kg: 850, note: "215/65R16 XL, SUV" }
       ];
 
       const SPEED_INDEX_TABLE = [
-        { code: "L", kmh: 120, note: "Спецтехніка / зимові шини" },
-        { code: "M", kmh: 130, note: "Рідкісні зимові/комерційні" },
-        { code: "N", kmh: 140, note: "Рідкісні спецшини" },
-        { code: "P", kmh: 150, note: "Базовий міський індекс" },
-        { code: "Q", kmh: 160, note: "Часто зустрічається на зимових шинах" },
-        { code: "R", kmh: 170, note: "Зимові шини (напр. 91R, 99R)" },
-        { code: "S", kmh: 180, note: "Стандартні легкові та зимові шини" },
-        { code: "T", kmh: 190, note: "Дуже популярний для 13–16" та зими" },
-        { code: "U", kmh: 200, note: "Легкові / SUV" },
-        { code: "H", kmh: 210, note: "Класичний індекс для 195/65R15, 205/55R16" },
-        { code: "V", kmh: 240, note: "Динамічні авто та всесезонні/літні XL" },
-        { code: "W", kmh: 270, note: "Потужні авто та спорт-моделі" },
-        { code: "Y", kmh: 300, note: "Високошвидкісні шини" }
+        { code: "Q", kmh: 160, note: "Зимові шини" },
+        { code: "R", kmh: 170, note: "Зимові шини (91R, 99R)" },
+        { code: "S", kmh: 180, note: "Стандартні авто" },
+        { code: "T", kmh: 190, note: "Дуже популярний (зима / 13–16")" },
+        { code: "H", kmh: 210, note: "Класичний для 195/65R15, 205/55R16" },
+        { code: "V", kmh: 240, note: "Динамічні авто та XL" },
+        { code: "W", kmh: 270, note: "Потужні авто" }
       ];
 
       const TIRE_MARKS_LIST = [
-        { term: "XL / Extra Load / RF", badge: "Посилена", desc: "Шина з посиленим каркасом і боковиною. Витримує вище навантаження та більший тиск, ніж стандартна шина того ж типорозміру." },
-        { term: "3PMSF (Three-Peak Mountain Snowflake)", badge: "Зима (тест)", desc: "Піктограма гори з трьома вершинами та сніжинкою. Офіційно підтверджує проходження сертифікованих тестів зчеплення на снігу." },
-        { term: "M+S / M&S (Mud and Snow)", badge: "Бруд і сніг", desc: "Позначення конструкції протектора з широкими канавками для снігу та пухкого ґрунту. Ставиться виробником без обов'язкового тесту 3PMSF." },
-        { term: "DOT XXXX (напр. 3826)", badge: "Дата випуску", desc: "Код за стандартом Department of Transportation. Останні 4 цифри — тиждень і рік виробництва: 3826 = 38-й тиждень 2026 року." },
-        { term: "OUTSIDE / INSIDE", badge: "Асиметрія", desc: "Маркування асиметричних шин: OUTSIDE встановлюється назовні від автомобіля, INSIDE — усередину до підвіски." },
-        { term: "Rotation / ↻", badge: "Напрямок", desc: "Стрілка напрямку обертання спрямованих шин. Всі такі шини мають котитися в один бік під час руху вперед." },
-        { term: "TWI (Tread Wear Indicator)", badge: "Знос протектора", desc: "Індикатори зносу у канавках протектора. Для легкових шин критичний мінімум глибини протектора зазвичай 1,6 мм (для зимових рекомендовано не менше 4 мм)." },
-        { term: "Tubeless / TL та Tube Type / TT", badge: "Камерність", desc: "TL (Tubeless) — безкамерна шина (основний стандарт). TT (Tube Type) — потребує встановлення камери." },
-        { term: "RunFlat / RFT / ZP / SSR", badge: "Без тиску", desc: "Посилені боковини дозволяють проїхати обмежену дистанцію (зазвичай до 80 км при швидкості до 80 км/год) після проколу." },
-        { term: "FR / MFS / Rim Guard", badge: "Захист диска", desc: "Виступ гуми на боковині біля посадкового борту, який частково захищає край легкосплавного диска від бордюрів." }
+        { term: "XL / Extra Load", badge: "Посилена", desc: "Посилений каркас і боковина для вищого навантаження та тиску." },
+        { term: "3PMSF (сніжинка в горі)", badge: "Зима (тест)", desc: "Підтверджує проходження сертифікованих тестів зчеплення на снігу." },
+        { term: "M+S (Mud and Snow)", badge: "Бруд і сніг", desc: "Позначення протектора для снігу та багна (без обов'язкового тесту 3PMSF)." },
+        { term: "DOT XXXX (напр. 3826)", badge: "Дата випуску", desc: "Останні 4 цифри — тиждень і рік виробництва: 3826 = 38-й тиждень 2026 року." },
+        { term: "OUTSIDE / INSIDE", badge: "Асиметрія", desc: "OUTSIDE — назовні від автомобіля, INSIDE — усередину до підвіски." },
+        { term: "TWI", badge: "Знос", desc: "Індикатори зносу протектора в канавках." }
       ];
 
       const TECH_QUIZ_BANK = [
-        {
-          topic: "Індекс навантаження",
-          q: "Яке максимальне навантаження на одну шину відповідає індексу 91 (наприклад, 205/55R16 91T)?",
-          opts: ["615 кг", "560 кг", "670 кг", "750 кг"],
-          ans: "615 кг",
-          why: "Індекс 91 означає 615 кг на одне колесо (на 4 колеса сумарно до 2460 кг)."
-        },
-        {
-          topic: "Індекс швидкості",
-          q: "Яка максимальна дозволена швидкість для індексу H?",
-          opts: ["210 км/год", "190 км/год", "240 км/год", "180 км/год"],
-          ans: "210 км/год",
-          why: "Індекс H відповідає максимуму 210 км/год (T = 190, V = 240, W = 270 км/год)."
-        },
-        {
-          topic: "Індекс швидкості",
-          q: "Яка максимальна швидкість відповідає літері T?",
-          opts: ["190 км/год", "170 км/год", "210 км/год", "240 км/год"],
-          ans: "190 км/год",
-          why: "Літера T означає максимальну швидкість 190 км/год."
-        },
-        {
-          topic: "Дата DOT",
-          q: "Коли виготовлена шина з кодом DOT ...4226 на боковині?",
-          opts: ["На 42-му тижні 2026 року", "42-го числа 2026 року", "У 2042 році", "На 26-му тижні 2024 року"],
-          ans: "На 42-му тижні 2026 року",
-          why: "Перші дві цифри з кінця (42) — номер тижня, останні дві (26) — рік (2026)."
-        },
-        {
-          topic: "Маркування шин",
-          q: "Що означає позначення XL (Extra Load) на автошині?",
-          opts: ["Посилена конструкція для вищого навантаження/тиску", "Зимова шина з шипами", "Безкамерна шина", "Зменшений зовнішній діаметр"],
-          ans: "Посилена конструкція для вищого навантаження/тиску",
-          why: "XL вказує на підсилений каркас, здатний витримувати більшу вагу та тиск, ніж стандартна версія."
-        },
-        {
-          topic: "Зимові позначення",
-          q: "Яка позначка офіційно підтверджує пройдені снігові тести?",
-          opts: ["3PMSF (гора з трьома вершинами та сніжинка)", "M+S", "TL", "DOT"],
-          ans: "3PMSF (гора з трьома вершинами та сніжинка)",
-          why: "3PMSF присвоюється лише після сертифікованих тестів на снігу, на відміну від M+S."
-        },
-        {
-          topic: "Геометрія розміру",
-          q: "У типорозмірі 205/55R16 число 55 — це:",
-          opts: ["55% від ширини профілю 205 мм", "55 мм висоти боковини", "55% від діаметра диска", "55 psi тиску"],
-          ans: "55% від ширини профілю 205 мм",
-          why: "Висота профілю рахується у відсотках від ширини: 205 × 0.55 = 112.75 мм."
-        },
-        {
-          topic: "Індекс навантаження",
-          q: "Якому навантаженню на шину відповідає індекс 98 (часто в 215/55R17 98T)?",
-          opts: ["750 кг", "650 кг", "710 кг", "850 кг"],
-          ans: "750 кг",
-          why: "Індекс навантаження 98 відповідає 750 кг на одне колесо."
-        },
-        {
-          topic: "Асиметрія та напрямок",
-          q: "Як правильно ставити асиметричну шину з написами OUTSIDE та INSIDE?",
-          opts: ["OUTSIDE — назовні, INSIDE — всередину до авто", "OUTSIDE — всередину, INSIDE — назовні", "Не має значення, як повернути", "Тільки на задню вісь"],
-          ans: "OUTSIDE — назовні, INSIDE — всередину до авто",
-          why: "Зовнішня сторона (OUTSIDE) має бути повернута назовні автомобіля, внутрішня (INSIDE) — до кузова."
-        },
-        {
-          topic: "Зберігання шин",
-          q: "Як рекомендовано зберігати шини без дисків?",
-          opts: ["Вертикально та періодично провертати", "Підвішувати за протектор на гаках", "Класти високою стопкою по 15 шт.", "Під прямим сонцем"],
-          ans: "Вертикально та періодично провертати",
-          why: "Шини без дисків зберігають вертикально і провертають, щоб уникнути деформації."
-        }
+        { topic: "Індекс навантаження", q: "Яке максимальне навантаження на одну шину має індекс 91?", opts: ["615 кг", "560 кг", "670 кг", "750 кг"], ans: "615 кг", why: "Індекс 91 відповідає 615 кг на одне колесо." },
+        { topic: "Індекс швидкості", q: "Яка максимальна швидкість для індексу H?", opts: ["210 км/год", "190 км/год", "240 км/год", "180 км/год"], ans: "210 км/год", why: "Літера H означає максимум 210 км/год." },
+        { topic: "Індекс швидкості", q: "Яка максимальна швидкість для індексу T?", opts: ["190 км/год", "170 км/год", "210 км/год", "240 км/год"], ans: "190 км/год", why: "Літера T означає максимум 190 км/год." },
+        { topic: "Дата DOT", q: "Коли виготовлена шина з кодом DOT ...3826?", opts: ["На 38-му тижні 2026 року", "38-го числа 2026 року", "У 2038 році", "На 26-му тижні 2024 року"], ans: "На 38-му тижні 2026 року", why: "38 — тиждень, 26 — рік (2026)." },
+        { topic: "Маркування шин", q: "Що означає маркування XL на шині?", opts: ["Посилена конструкція каркаса", "Обов'язкові шипи", "Зменшений діаметр", "Тільки для причепів"], ans: "Посилена конструкція каркаса", why: "XL (Extra Load) — посилена боковина/каркас." },
+        { topic: "Зимові позначення", q: "Яка позначка офіційно підтверджує снігові тести?", opts: ["3PMSF", "M+S", "TL", "FR"], ans: "3PMSF", why: "3PMSF ставиться після сертифікованих тестів на снігу." }
       ];
 
-      // Перемикання підвкладок у Паузі
       let activePane = "quiz";
       function renderPauseSubnav() {
         document.querySelectorAll(".pause-sub-btn").forEach(btn => {
@@ -497,344 +969,163 @@
         document.getElementById("pausePaneRelax").classList.toggle("hidden", activePane !== "relax");
         if (activePane === "wiki") renderWiki();
       }
-
-      document.querySelectorAll(".pause-sub-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          activePane = btn.dataset.pausepane;
-          renderPauseSubnav();
-        });
-      });
+      document.querySelectorAll(".pause-sub-btn").forEach(btn => btn.addEventListener("click", () => { activePane = btn.dataset.pausepane; renderPauseSubnav(); }));
       renderPauseSubnav();
 
-      // ---------- 1. КВІЗ-ВІКТОРИНА ----------
-      let quizCategory = "mixed";
-      let quizScore = 0;
-      let quizStreak = 0;
-      let quizCount = 0;
+      // Квіз
+      let quizCat = "mixed", quizScore = 0, quizStreak = 0, quizNum = 0;
       try { quizScore = Number(localStorage.getItem("tire_quiz_score") || 0); } catch (e) {}
       document.getElementById("pauseQuizScore").textContent = quizScore;
-      document.getElementById("pauseQuizStreak").textContent = quizStreak;
 
-      function renderQuizCatButtons() {
+      function renderQuiz() {
         document.querySelectorAll(".qcat-btn").forEach(b => {
-          const active = b.dataset.qcat === quizCategory;
-          b.className = `qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${active ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+          b.className = `qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${b.dataset.qcat === quizCat ? "tg-btn shadow-sm" : "surface border text-hint"}`;
         });
-      }
-
-      function buildStockQuestion() {
-        const source = (state.tires && state.tires.length >= 4) ? state.tires : INITIAL_TIRES;
-        const valid = source.filter(t => t.code && t.name);
-        if (valid.length < 4) return null;
-        const target = valid[Math.floor(Math.random() * valid.length)];
-        const askPallet = Math.random() > 0.45 && String(target.pallet || "").trim() !== "";
-        const ans = askPallet ? locLabel(String(target.pallet).trim()) : String(target.code).trim();
-
-        const pool = Array.from(new Set(
-          valid
-            .map(x => askPallet ? locLabel(String(x.pallet).trim()) : String(x.code).trim())
-            .filter(v => v && v !== ans)
-        ));
-        if (pool.length < 3) return null;
-        const opts = [...pool.sort(() => 0.5 - Math.random()).slice(0, 3), ans].sort(() => 0.5 - Math.random());
-
-        return {
-          topic: askPallet ? "Склад • Палети" : "Склад • Артикули",
-          q: askPallet
-            ? `На якій локації знаходиться:<br><b>${target.name}</b> <span class="font-mono text-[11px]">(${target.code})</span>?`
-            : `Який артикул у позиції:<br><b>${target.name}</b> (${target.size || "—"})?`,
-          opts,
-          ans,
-          why: `Позиція: ${target.name} • Код: ${target.code} • Локація: ${locLabel(target.pallet)} • Залишок: ${target.qty} шт.`
-        };
-      }
-
-      function renderQuizQuestion() {
-        renderQuizCatButtons();
-        let item = null;
-        if (quizCategory === "tech") {
-          item = TECH_QUIZ_BANK[Math.floor(Math.random() * TECH_QUIZ_BANK.length)];
-        } else if (quizCategory === "stock") {
-          item = buildStockQuestion() || TECH_QUIZ_BANK[Math.floor(Math.random() * TECH_QUIZ_BANK.length)];
-        } else {
-          if (Math.random() > 0.5) {
-            item = TECH_QUIZ_BANK[Math.floor(Math.random() * TECH_QUIZ_BANK.length)];
-          } else {
-            item = buildStockQuestion() || TECH_QUIZ_BANK[Math.floor(Math.random() * TECH_QUIZ_BANK.length)];
+        let item = TECH_QUIZ_BANK[Math.floor(Math.random() * TECH_QUIZ_BANK.length)];
+        const pool = (state.tires && state.tires.length >= 4) ? state.tires.filter(t => t.code && t.name) : [];
+        if ((quizCat === "stock" || (quizCat === "mixed" && Math.random() > 0.5)) && pool.length >= 4) {
+          const target = pool[Math.floor(Math.random() * pool.length)];
+          const askPallet = Math.random() > 0.5 && String(target.pallet || "").trim() !== "";
+          const ans = askPallet ? locLabel(target.pallet) : String(target.code);
+          const others = Array.from(new Set(pool.map(x => askPallet ? locLabel(x.pallet) : String(x.code)).filter(v => v && v !== ans)));
+          if (others.length >= 3) {
+            item = {
+              topic: askPallet ? "Склад • Палети" : "Склад • Артикули",
+              q: askPallet
+                ? `На якій локації знаходиться: <b>${target.name}</b> (${target.code})?`
+                : `Який артикул у позиції: <b>${target.name}</b> (${target.size || "—"})?`,
+              opts: [...others.sort(() => 0.5 - Math.random()).slice(0, 3), ans].sort(() => 0.5 - Math.random()),
+              ans,
+              why: `${target.name} • Код: ${target.code} • ${locLabel(target.pallet)}`
+            };
           }
         }
-
-        quizCount += 1;
+        quizNum += 1;
         document.getElementById("pauseQuizTopicBadge").textContent = `Тема: ${item.topic}`;
-        document.getElementById("pauseQuizProgress").textContent = `Питання #${quizCount}`;
+        document.getElementById("pauseQuizProgress").textContent = `Питання #${quizNum}`;
         document.getElementById("pauseQuizQuestion").innerHTML = item.q;
-
         const expEl = document.getElementById("pauseQuizExplain");
         expEl.classList.add("hidden");
-        expEl.textContent = "";
 
         const optsEl = document.getElementById("pauseQuizOptions");
         optsEl.innerHTML = item.opts.map(opt => `
-          <button type="button" data-qopt="${encodeURIComponent(opt)}" class="pause-q-opt surface rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition active:scale-95">
-            ${opt}
-          </button>
+          <button type="button" data-opt="${encodeURIComponent(opt)}" class="pause-q-opt surface rounded-xl border px-3 py-2 text-left text-xs font-semibold">${opt}</button>
         `).join("");
 
-        let answered = false;
-        optsEl.querySelectorAll(".pause-q-opt").forEach(btn => {
-          btn.addEventListener("click", () => {
-            if (answered) return;
-            answered = true;
-            const chosen = decodeURIComponent(btn.dataset.qopt);
-            if (chosen === item.ans) {
-              btn.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2.5 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
-              quizScore += 1;
-              quizStreak += 1;
-              try { localStorage.setItem("tire_quiz_score", quizScore); } catch (e) {}
-              document.getElementById("pauseQuizScore").textContent = quizScore;
-              document.getElementById("pauseQuizStreak").textContent = quizStreak;
-              expEl.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs leading-relaxed text-emerald-700 dark:text-emerald-300";
-              expEl.textContent = `✅ Правильно! ${item.why}`;
-              expEl.classList.remove("hidden");
-            } else {
-              quizStreak = 0;
-              document.getElementById("pauseQuizStreak").textContent = "0";
-              btn.className = "pause-q-opt rounded-xl border border-rose-500 bg-rose-500/20 px-3 py-2.5 text-left text-xs font-bold text-rose-500";
-              optsEl.querySelectorAll(".pause-q-opt").forEach(b => {
-                if (decodeURIComponent(b.dataset.qopt) === item.ans) {
-                  b.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2.5 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
-                }
-              });
-              expEl.className = "rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-700 dark:text-amber-300";
-              expEl.textContent = `❌ Правильна відповідь: ${item.ans}. ${item.why}`;
-              expEl.classList.remove("hidden");
-            }
-          });
-        });
+        let done = false;
+        optsEl.querySelectorAll(".pause-q-opt").forEach(btn => btn.addEventListener("click", () => {
+          if (done) return;
+          done = true;
+          const val = decodeURIComponent(btn.dataset.opt);
+          if (val === item.ans) {
+            btn.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
+            quizScore += 1; quizStreak += 1;
+            try { localStorage.setItem("tire_quiz_score", quizScore); } catch (e) {}
+            document.getElementById("pauseQuizScore").textContent = quizScore;
+            document.getElementById("pauseQuizStreak").textContent = quizStreak;
+            expEl.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300";
+            expEl.textContent = `✅ Вірно! ${item.why}`;
+          } else {
+            quizStreak = 0;
+            document.getElementById("pauseQuizStreak").textContent = "0";
+            btn.className = "pause-q-opt rounded-xl border border-rose-500 bg-rose-500/20 px-3 py-2 text-left text-xs font-bold text-rose-500";
+            optsEl.querySelectorAll(".pause-q-opt").forEach(b => {
+              if (decodeURIComponent(b.dataset.opt) === item.ans) {
+                b.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
+              }
+            });
+            expEl.className = "rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300";
+            expEl.textContent = `❌ Правильно: ${item.ans}. ${item.why}`;
+          }
+          expEl.classList.remove("hidden");
+        }));
       }
+      document.querySelectorAll(".qcat-btn").forEach(b => b.addEventListener("click", () => { quizCat = b.dataset.qcat; renderQuiz(); }));
+      document.getElementById("pauseQuizNextBtn").addEventListener("click", renderQuiz);
+      renderQuiz();
 
-      document.querySelectorAll(".qcat-btn").forEach(b => {
-        b.addEventListener("click", () => {
-          quizCategory = b.dataset.qcat;
-          renderQuizQuestion();
-        });
-      });
-      document.getElementById("pauseQuizNextBtn").addEventListener("click", renderQuizQuestion);
-      renderQuizQuestion();
-
-      // ---------- 2. МІНІ-ВІКІПЕДІЯ ПО АВТОШИНАХ ----------
-      let wikiTab = "load";
-      let wikiQuery = "";
-
-      function renderWikiSubtabs() {
-        document.querySelectorAll(".wiki-tab-btn").forEach(b => {
-          const on = b.dataset.wikitab === wikiTab;
-          b.className = `wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${on ? "tg-btn shadow-sm" : "surface border text-hint"}`;
-        });
-      }
-
+      // Вікіпедія
+      let wikiTab = "load", wikiQ = "";
       function renderWiki() {
-        renderWikiSubtabs();
-        const q = wikiQuery.trim().toLowerCase();
+        document.querySelectorAll(".wiki-tab-btn").forEach(b => {
+          b.className = `wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${b.dataset.wikitab === wikiTab ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+        });
+        const q = wikiQ.trim().toLowerCase();
         const area = document.getElementById("wikiContentArea");
-
         if (wikiTab === "load") {
-          const rows = LOAD_INDEX_TABLE.filter(r =>
-            !q || String(r.li).includes(q) || String(r.kg).includes(q) || r.note.toLowerCase().includes(q)
-          );
-          area.innerHTML = `
-            <div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold">⚖️ Індекси навантаження (LI — Load Index)</h3>
-                <span class="text-hint text-[11px]">На 1 шину</span>
-              </div>
-              <p class="text-hint text-xs leading-relaxed">
-                Індекс навантаження показує максимальну вагу (у кг), яку здатна витримати одна шина за належного тиску. Для 4 коліс навантаження множиться орієнтовно на 4 (без перевищення допустимої маси осі авто).
-              </p>
-              <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-500/10 text-[11px]">
-                    <tr><th class="px-3 py-2">Індекс</th><th class="px-3 py-2">Макс. вага</th><th class="px-3 py-2">Примітка</th></tr>
-                  </thead>
-                  <tbody>
-                    ${rows.map(r => `
-                      <tr class="border-t" style="border-color: var(--tg-border);">
-                        <td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.li}</td>
-                        <td class="px-3 py-1.5 font-bold tabular-nums">${r.kg} кг</td>
-                        <td class="px-3 py-1.5 text-hint">${r.note}</td>
-                      </tr>
-                    `).join("") || `<tr><td colspan="3" class="px-3 py-4 text-center text-hint">Нічого не знайдено</td></tr>`}
-                  </tbody>
-                </table>
-              </div>
-            </div>`;
+          const rows = LOAD_INDEX_TABLE.filter(r => !q || r.li.includes(q) || String(r.kg).includes(q) || r.note.toLowerCase().includes(q));
+          area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+            <h3 class="text-sm font-bold">⚖️ Індекси навантаження (на 1 шину)</h3>
+            <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);"><table class="w-full text-left text-xs">
+              <thead class="bg-slate-500/10 text-[11px]"><tr><th class="px-3 py-2">Індекс</th><th class="px-3 py-2">Вага</th><th class="px-3 py-2">Примітка</th></tr></thead>
+              <tbody>${rows.map(r => `<tr class="border-t" style="border-color: var(--tg-border);"><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.li}</td><td class="px-3 py-1.5 font-bold">${r.kg} кг</td><td class="px-3 py-1.5 text-hint">${r.note}</td></tr>`).join("")}</tbody>
+            </table></div></div>`;
         } else if (wikiTab === "speed") {
-          const rows = SPEED_INDEX_TABLE.filter(r =>
-            !q || r.code.toLowerCase().includes(q) || String(r.kmh).includes(q) || r.note.toLowerCase().includes(q)
-          );
-          area.innerHTML = `
-            <div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold">🚀 Індекси швидкості (SI — Speed Index)</h3>
-                <span class="text-hint text-[11px]">Макс. швидкість</span>
-              </div>
-              <p class="text-hint text-xs leading-relaxed">
-                Літера в кінці маркування (наприклад, <b>91T</b> або <b>91H</b>) вказує максимальну швидкість тривалої їзди при правильному тиску.
-              </p>
-              <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-slate-500/10 text-[11px]">
-                    <tr><th class="px-3 py-2">Літера</th><th class="px-3 py-2">Ліміт</th><th class="px-3 py-2">Примітка</th></tr>
-                  </thead>
-                  <tbody>
-                    ${rows.map(r => `
-                      <tr class="border-t" style="border-color: var(--tg-border);">
-                        <td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.code}</td>
-                        <td class="px-3 py-1.5 font-bold tabular-nums">${r.kmh} км/год</td>
-                        <td class="px-3 py-1.5 text-hint">${r.note}</td>
-                      </tr>
-                    `).join("") || `<tr><td colspan="3" class="px-3 py-4 text-center text-hint">Нічого не знайдено</td></tr>`}
-                  </tbody>
-                </table>
-              </div>
-            </div>`;
+          const rows = SPEED_INDEX_TABLE.filter(r => !q || r.code.toLowerCase().includes(q) || String(r.kmh).includes(q) || r.note.toLowerCase().includes(q));
+          area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+            <h3 class="text-sm font-bold">🚀 Індекси швидкості</h3>
+            <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);"><table class="w-full text-left text-xs">
+              <thead class="bg-slate-500/10 text-[11px]"><tr><th class="px-3 py-2">Літера</th><th class="px-3 py-2">Макс.</th><th class="px-3 py-2">Примітка</th></tr></thead>
+              <tbody>${rows.map(r => `<tr class="border-t" style="border-color: var(--tg-border);"><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.code}</td><td class="px-3 py-1.5 font-bold">${r.kmh} км/год</td><td class="px-3 py-1.5 text-hint">${r.note}</td></tr>`).join("")}</tbody>
+            </table></div></div>`;
         } else if (wikiTab === "marks") {
-          const items = TIRE_MARKS_LIST.filter(m =>
-            !q || m.term.toLowerCase().includes(q) || m.badge.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q)
-          );
-          area.innerHTML = `<div class="space-y-2">` + (items.map(m => `
-            <div class="surface rounded-2xl border p-3.5 shadow-sm space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-xs font-bold">${m.term}</h4>
-                <span class="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-300">${m.badge}</span>
-              </div>
-              <p class="text-xs leading-relaxed text-hint">${m.desc}</p>
-            </div>
-          `).join("") || `<div class="surface rounded-2xl border p-4 text-center text-xs text-hint">Нічого не знайдено</div>`) + `</div>`;
+          const items = TIRE_MARKS_LIST.filter(m => !q || m.term.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+          area.innerHTML = items.map(m => `<div class="surface rounded-2xl border p-3.5 shadow-sm space-y-1">
+            <div class="flex justify-between gap-2"><h4 class="text-xs font-bold">${m.term}</h4><span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-300">${m.badge}</span></div>
+            <p class="text-xs text-hint">${m.desc}</p>
+          </div>`).join("");
         } else {
-          area.innerHTML = `
-            <div class="surface rounded-2xl border p-4 shadow-sm space-y-3 text-xs leading-relaxed">
-              <h3 class="text-sm font-bold">📏 Як читати типорозмір і формули шин</h3>
-              <div class="rounded-xl bg-sky-500/10 p-3 space-y-1">
-                <p class="font-bold">Приклад: 205 / 55 R16 91H</p>
-                <p>• <b>205</b> — ширина профілю в міліметрах (мм).</p>
-                <p>• <b>55</b> — висота боковини у <b>%</b> від ширини (205 × 0.55 = <b>112.75 мм</b>).</p>
-                <p>• <b>R</b> — радіальна конструкція каркаса (не «радіус»).</p>
-                <p>• <b>16</b> — посадковий діаметр обода в дюймах (16 × 25.4 = <b>406.4 мм</b>).</p>
-                <p>• <b>91H</b> — індекс навантаження 91 (615 кг) та швидкості H (210 км/год).</p>
-              </div>
-              <div class="rounded-xl border p-3 space-y-1" style="border-color: var(--tg-border);">
-                <p class="font-bold">📐 Формули розрахунку</p>
-                <p>• Висота боковини: <span class="font-mono">H_мм = Ширина × (Профіль / 100)</span></p>
-                <p>• Зовнішній діаметр колеса: <span class="font-mono">D_мм = 2 × H_мм + Дюйми × 25.4</span></p>
-                <p>• Зміна кліренсу при заміні: <span class="font-mono">(D_нове − D_старе) / 2</span></p>
-                <p>• Рекомендований допуск зміни діаметра: <b>до ±3%</b>.</p>
-              </div>
-              <div class="rounded-xl border p-3 space-y-1" style="border-color: var(--tg-border);">
-                <p class="font-bold">🗓️ Код DOT</p>
-                <p>Останні 4 цифри в маркуванні <span class="font-mono">DOT ... WWYY</span> означають тиждень (<b>WW</b>) і рік (<b>YY</b>) виробництва. Наприклад, <span class="font-mono">3826</span> — 38-й тиждень 2026 року.</p>
-              </div>
-            </div>`;
+          area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2 text-xs leading-relaxed">
+            <h3 class="text-sm font-bold">📏 Розміри та DOT</h3>
+            <p>У розмірі <b>205/55R16 91H</b>: <b>205</b> — ширина (мм), <b>55</b> — висота профілю у % від ширини (112.75 мм), <b>R16</b> — посадковий діаметр 16 дюймів, <b>91H</b> — індекси навантаження і швидкості.</p>
+            <p><b>DOT ...3826</b> — 38-й тиждень 2026 року.</p>
+            <p><b>Діаметр:</b> <span class="font-mono">D = 2 × (Ширина × Профіль / 100) + Дюйми × 25.4</span>.</p>
+          </div>`;
         }
       }
+      document.getElementById("wikiSearchInput").addEventListener("input", e => { wikiQ = e.target.value; renderWiki(); });
+      document.querySelectorAll(".wiki-tab-btn").forEach(b => b.addEventListener("click", () => { wikiTab = b.dataset.wikitab; renderWiki(); }));
 
-      document.getElementById("wikiSearchInput").addEventListener("input", e => {
-        wikiQuery = e.target.value;
-        renderWiki();
-      });
-      document.querySelectorAll(".wiki-tab-btn").forEach(b => {
-        b.addEventListener("click", () => {
-          wikiTab = b.dataset.wikitab;
-          renderWiki();
-        });
-      });
-
-      // ---------- 3. ШИННИЙ 2048 ----------
-      let board = Array(16).fill(0);
-      let score2048 = 0;
-      let best2048 = 0;
+      // 2048
+      let board = Array(16).fill(0), score2048 = 0, best2048 = 0;
       try { best2048 = Number(localStorage.getItem("tire_2048_best") || 0); } catch (e) {}
       document.getElementById("pause2048Best").textContent = best2048;
-
-      const rimLabels = { 2: "R13", 4: "R14", 8: "R15", 16: "R16", 32: "R17", 64: "R18", 128: "R19", 256: "R20", 512: "SUV", 1024: "XL", 2048: "PRO" };
-
       function spawn2048() {
         const empty = board.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
-        if (!empty.length) return;
-        board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+        if (empty.length) board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
       }
-
       function render2048() {
-        const grid = document.getElementById("pause2048Grid");
-        grid.innerHTML = board.map(v => `
-          <div class="cell-2048 ${v ? "c-" + v : ""}">
-            ${v ? `<span>${v}</span><small>${rimLabels[v] || ""}</small>` : ""}
-          </div>
-        `).join("");
+        document.getElementById("pause2048Grid").innerHTML = board.map(v => `<div class="cell-2048 ${v ? "c-" + v : ""}">${v || ""}</div>`).join("");
         document.getElementById("pause2048Score").textContent = score2048;
-        if (score2048 > best2048) {
-          best2048 = score2048;
-          try { localStorage.setItem("tire_2048_best", best2048); } catch (e) {}
-          document.getElementById("pause2048Best").textContent = best2048;
-        }
+        if (score2048 > best2048) { best2048 = score2048; try { localStorage.setItem("tire_2048_best", best2048); } catch (e) {} document.getElementById("pause2048Best").textContent = best2048; }
       }
-
       function slide2048(row) {
         let arr = row.filter(v => v);
-        for (let i = 0; i < arr.length - 1; i++) {
-          if (arr[i] === arr[i + 1]) {
-            arr[i] *= 2;
-            score2048 += arr[i];
-            arr[i + 1] = 0;
-          }
-        }
+        for (let i = 0; i < arr.length - 1; i++) { if (arr[i] === arr[i + 1]) { arr[i] *= 2; score2048 += arr[i]; arr[i + 1] = 0; } }
         arr = arr.filter(v => v);
         while (arr.length < 4) arr.push(0);
         return arr;
       }
-
       function move2048(dir) {
         const prev = board.join(",");
         for (let i = 0; i < 4; i++) {
           let line = [];
-          for (let j = 0; j < 4; j++) {
-            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
-            line.push(board[idx]);
-          }
+          for (let j = 0; j < 4; j++) line.push(board[(dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i]);
           if (dir === "R" || dir === "D") line.reverse();
           line = slide2048(line);
           if (dir === "R" || dir === "D") line.reverse();
-          for (let j = 0; j < 4; j++) {
-            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
-            board[idx] = line[j];
-          }
+          for (let j = 0; j < 4; j++) board[(dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i] = line[j];
         }
-        if (prev !== board.join(",")) {
-          spawn2048();
-          render2048();
-        }
+        if (prev !== board.join(",")) { spawn2048(); render2048(); }
       }
-
-      function reset2048() {
-        board = Array(16).fill(0);
-        score2048 = 0;
-        spawn2048();
-        spawn2048();
-        render2048();
-      }
-
-      const grid2048El = document.getElementById("pause2048Grid");
-      let touchX = 0, touchY = 0;
-      grid2048El.addEventListener("touchstart", e => {
-        touchX = e.touches[0].clientX;
-        touchY = e.touches[0].clientY;
-      }, { passive: true });
-      grid2048El.addEventListener("touchend", e => {
-        const dx = e.changedTouches[0].clientX - touchX;
-        const dy = e.changedTouches[0].clientY - touchY;
+      function reset2048() { board = Array(16).fill(0); score2048 = 0; spawn2048(); spawn2048(); render2048(); }
+      const g2048 = document.getElementById("pause2048Grid");
+      let tx = 0, ty = 0;
+      g2048.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+      g2048.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "R" : "L");
-        else move2048(dy > 0 ? "D" : "U");
+        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "R" : "L"); else move2048(dy > 0 ? "D" : "U");
       });
       document.addEventListener("keydown", e => {
         if (state.activeTab !== "pause" || activePane !== "game2048") return;
@@ -846,383 +1137,192 @@
       document.getElementById("pause2048ResetBtn").addEventListener("click", reset2048);
       reset2048();
 
-      // ---------- 4. ЗМІЙКА НА СКЛАДІ ----------
+      // Змійка
       const canvas = document.getElementById("pauseSnakeCanvas");
       const ctx = canvas.getContext("2d");
-      const box = 14;
-      const cells = canvas.width / box;
-      let snake = [], snakeDir = "RIGHT", food = null, snakeScore = 0, snakeTimer = null;
-      let bestSnake = 0;
+      const box = 14, cells = canvas.width / box;
+      let snake = [], dir = "RIGHT", food = null, sScore = 0, sTimer = null, bestSnake = 0;
       try { bestSnake = Number(localStorage.getItem("tire_snake_best") || 0); } catch (e) {}
       document.getElementById("pauseSnakeBest").textContent = bestSnake;
-
-      function spawnSnakeFood() {
-        return { x: Math.floor(Math.random() * cells) * box, y: Math.floor(Math.random() * cells) * box };
-      }
-
+      function spawnFood() { return { x: Math.floor(Math.random() * cells) * box, y: Math.floor(Math.random() * cells) * box }; }
       function drawSnake() {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        snake.forEach((part, idx) => {
-          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
-          ctx.fillRect(part.x + 1, part.y + 1, box - 2, box - 2);
-        });
-
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2); ctx.fill();
+        snake.forEach((p, idx) => { ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7"; ctx.fillRect(p.x + 1, p.y + 1, box - 2, box - 2); });
         const head = { x: snake[0].x, y: snake[0].y };
-        if (snakeDir === "LEFT") head.x -= box;
-        if (snakeDir === "RIGHT") head.x += box;
-        if (snakeDir === "UP") head.y -= box;
-        if (snakeDir === "DOWN") head.y += box;
-
-        if (head.x < 0) head.x = canvas.width - box;
-        if (head.x >= canvas.width) head.x = 0;
-        if (head.y < 0) head.y = canvas.height - box;
-        if (head.y >= canvas.height) head.y = 0;
-
+        if (dir === "LEFT") head.x -= box; if (dir === "RIGHT") head.x += box; if (dir === "UP") head.y -= box; if (dir === "DOWN") head.y += box;
+        if (head.x < 0) head.x = canvas.width - box; if (head.x >= canvas.width) head.x = 0;
+        if (head.y < 0) head.y = canvas.height - box; if (head.y >= canvas.height) head.y = 0;
         if (snake.some(s => s.x === head.x && s.y === head.y)) {
-          clearInterval(snakeTimer);
-          snakeTimer = null;
-          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 16px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("Гру завершено! Зібрано: " + snakeScore, canvas.width / 2, canvas.height / 2);
+          clearInterval(sTimer); sTimer = null;
+          ctx.fillStyle = "rgba(15,23,42,0.78)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#fff"; ctx.font = "bold 16px Inter, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("Кінець гри! Рахунок: " + sScore, canvas.width / 2, canvas.height / 2);
           return;
         }
-
         snake.unshift(head);
         if (head.x === food.x && head.y === food.y) {
-          snakeScore += 1;
-          document.getElementById("pauseSnakeScore").textContent = snakeScore;
-          if (snakeScore > bestSnake) {
-            bestSnake = snakeScore;
-            try { localStorage.setItem("tire_snake_best", bestSnake); } catch (e) {}
-            document.getElementById("pauseSnakeBest").textContent = bestSnake;
-          }
-          food = spawnSnakeFood();
-        } else {
-          snake.pop();
-        }
+          sScore += 1; document.getElementById("pauseSnakeScore").textContent = sScore;
+          if (sScore > bestSnake) { bestSnake = sScore; try { localStorage.setItem("tire_snake_best", bestSnake); } catch (e) {} document.getElementById("pauseSnakeBest").textContent = bestSnake; }
+          food = spawnFood();
+        } else snake.pop();
       }
-
-      function startSnakeGame() {
-        clearInterval(snakeTimer);
-        snake = [{ x: 7 * box, y: 7 * box }];
-        snakeDir = "RIGHT";
-        snakeScore = 0;
-        document.getElementById("pauseSnakeScore").textContent = "0";
-        food = spawnSnakeFood();
-        snakeTimer = setInterval(drawSnake, 145);
-      }
-
-      document.querySelectorAll(".snake-dir-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const d = btn.dataset.snakedir;
-          if (d === "LEFT" && snakeDir !== "RIGHT") snakeDir = "LEFT";
-          if (d === "RIGHT" && snakeDir !== "LEFT") snakeDir = "RIGHT";
-          if (d === "UP" && snakeDir !== "DOWN") snakeDir = "UP";
-          if (d === "DOWN" && snakeDir !== "UP") snakeDir = "DOWN";
-        });
+      document.querySelectorAll(".snake-dir-btn").forEach(b => b.addEventListener("click", () => {
+        const d = b.dataset.snakedir;
+        if (d === "LEFT" && dir !== "RIGHT") dir = "LEFT";
+        if (d === "RIGHT" && dir !== "LEFT") dir = "RIGHT";
+        if (d === "UP" && dir !== "DOWN") dir = "UP";
+        if (d === "DOWN" && dir !== "UP") dir = "DOWN";
+      }));
+      document.getElementById("pauseSnakeStartBtn").addEventListener("click", () => {
+        clearInterval(sTimer); snake = [{ x: 7 * box, y: 7 * box }]; dir = "RIGHT"; sScore = 0;
+        document.getElementById("pauseSnakeScore").textContent = "0"; food = spawnFood(); sTimer = setInterval(drawSnake, 145);
       });
-      document.getElementById("pauseSnakeStartBtn").addEventListener("click", startSnakeGame);
 
-      // ---------- 5. РАУНД-ТАЙМЕР (3 ХВ / 1 ХВ) ----------
-      let roundSec = 180;
-      let isWorkRound = true;
-      let roundInterval = null;
-
-      function playRoundGong() {
-        try {
-          const ac = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(520, ac.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(180, ac.currentTime + 0.7);
-          gain.gain.setValueAtTime(0.3, ac.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.75);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start();
-          osc.stop(ac.currentTime + 0.75);
-        } catch (e) {}
+      // Таймер
+      let secLeft = 180, isWork = true, tInterval = null;
+      function renderTimer() {
+        const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
+        const s = String(secLeft % 60).padStart(2, "0");
+        document.getElementById("pauseTimerDisplay").textContent = `${m}:${s}`;
+        document.getElementById("pauseTimerPhase").textContent = isWork ? "Раунд (3 хв)" : "Перерва (1 хв)";
       }
-
-      function renderRoundTimer() {
-        const m = String(Math.floor(roundSec / 60)).padStart(2, "0");
-        const s = String(roundSec % 60).padStart(2, "0");
-        const disp = document.getElementById("pauseTimerDisplay");
-        const phase = document.getElementById("pauseTimerPhase");
-        disp.textContent = `${m}:${s}`;
-        if (isWorkRound) {
-          disp.className = "rounded-2xl bg-emerald-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300";
-          phase.className = "rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300";
-          phase.textContent = "Раунд (3 хв)";
-        } else {
-          disp.className = "rounded-2xl bg-amber-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-amber-600 dark:text-amber-300";
-          phase.className = "rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-300";
-          phase.textContent = "Перерва (1 хв)";
-        }
-      }
-
       document.getElementById("pauseTimerToggleBtn").addEventListener("click", function () {
-        if (roundInterval) {
-          clearInterval(roundInterval);
-          roundInterval = null;
-          this.textContent = "▶️ Продовжити";
-        } else {
+        if (tInterval) { clearInterval(tInterval); tInterval = null; this.textContent = "▶️ Продовжити"; }
+        else {
           this.textContent = "⏸️ Пауза";
-          roundInterval = setInterval(() => {
-            roundSec -= 1;
-            if (roundSec <= 0) {
-              playRoundGong();
-              isWorkRound = !isWorkRound;
-              roundSec = isWorkRound ? 180 : 60;
-            }
-            renderRoundTimer();
+          tInterval = setInterval(() => {
+            secLeft -= 1;
+            if (secLeft <= 0) { isWork = !isWork; secLeft = isWork ? 180 : 60; }
+            renderTimer();
           }, 1000);
         }
       });
-
       document.getElementById("pauseTimerResetBtn").addEventListener("click", () => {
-        clearInterval(roundInterval);
-        roundInterval = null;
-        isWorkRound = true;
-        roundSec = 180;
-        document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт";
-        renderRoundTimer();
+        clearInterval(tInterval); tInterval = null; isWork = true; secLeft = 180;
+        document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт"; renderTimer();
       });
     })();
 
-nst idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
-            line.push(board[idx]);
-          }
-          if (dir === "R" || dir === "D") line.reverse();
-          line = slide2048(line);
-          if (dir === "R" || dir === "D") line.reverse();
-          for (let j = 0; j < 4; j++) {
-            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
-            board[idx] = line[j];
-          }
-        }
-        if (prev !== board.join(",")) {
-          spawn2048();
-          render2048();
-        }
+    // Події основного інтерфейсу
+    document.getElementById("themeToggleBtn").addEventListener("click", () => applyTheme(!state.dark));
+    document.getElementById("refreshBtn").addEventListener("click", async () => { await syncFromBackend(); showToast("Оновлено"); });
+    document.getElementById("lowStockToggleBtn").addEventListener("click", () => { state.lowStockOnly = !state.lowStockOnly; renderFilterPills(); renderCatalog(); });
+    document.getElementById("toggleFiltersBtn").addEventListener("click", () => { state.filtersOpen = !state.filtersOpen; renderFilterPills(); });
+    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderCatalog(); });
+    document.getElementById("clearSearchBtn").addEventListener("click", () => { state.search = ""; document.getElementById("searchInput").value = ""; renderCatalog(); });
+    document.getElementById("locFilterSelect").addEventListener("change", e => { state.loc = e.target.value; renderCatalog(); });
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => { state.search = ""; state.season = "all"; state.rim = "all"; state.loc = "all"; state.lowStockOnly = false; document.getElementById("searchInput").value = ""; renderAll(); });
+    document.querySelectorAll(".season-pill").forEach(b => b.addEventListener("click", () => { state.season = b.dataset.season; renderFilterPills(); renderCatalog(); }));
+    document.querySelectorAll(".rim-pill").forEach(b => b.addEventListener("click", () => { state.rim = b.dataset.rim; renderFilterPills(); renderCatalog(); }));
+    document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".stat-menu-btn").forEach(b => b.addEventListener("click", () => { state.activeStat = b.dataset.stat; renderStats(); }));
+    document.querySelectorAll(".opt-mode-btn").forEach(b => b.addEventListener("click", () => { state.optMode = b.dataset.optmode; renderOptimize(); }));
+
+    document.getElementById("catalogList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const t = state.tires.find(x => x.id === id);
+      if (!t) return;
+      if (btn.dataset.action === "filter-loc") { state.loc = btn.dataset.loc; renderFilterPills(); renderCatalog(); }
+      else if (btn.dataset.action === "qty") applyQtyDelta(id, Number(btn.dataset.delta));
+      else if (btn.dataset.action === "open-exact") {
+        state.exactQtyTargetId = id;
+        document.getElementById("exactQtyTitle").textContent = `${locLabel(t.pallet)} • ${t.name}`;
+        document.getElementById("exactQtyInput").value = t.qty;
+        document.getElementById("exactQtyModal").classList.remove("hidden");
+        document.getElementById("exactQtyModal").classList.add("flex");
+      } else if (btn.dataset.action === "open-move") {
+        state.moveTargetId = id;
+        document.getElementById("moveItemTitle").textContent = `${locLabel(t.pallet)} • ${t.name} (${t.qty} шт.)`;
+        document.getElementById("moveQtyInput").value = Math.min(4, Math.max(1, t.qty));
+        document.getElementById("moveQtyInput").max = t.qty;
+        document.getElementById("moveItemModal").classList.remove("hidden");
+        document.getElementById("moveItemModal").classList.add("flex");
       }
+    });
 
-      function reset2048() {
-        board = Array(16).fill(0);
-        score2048 = 0;
-        spawn2048();
-        spawn2048();
-        render2048();
-      }
+    ["closeExactModalBtn", "cancelExactModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+      document.getElementById("exactQtyModal").classList.add("hidden"); document.getElementById("exactQtyModal").classList.remove("flex");
+    }));
+    document.getElementById("exactQtyForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const t = state.tires.find(x => x.id === state.exactQtyTargetId);
+      if (!t) return;
+      const newVal = Math.max(0, Number(document.getElementById("exactQtyInput").value || 0));
+      document.getElementById("exactQtyModal").classList.add("hidden"); document.getElementById("exactQtyModal").classList.remove("flex");
+      await applyQtyDelta(t.id, newVal - t.qty);
+    });
 
-      const grid2048El = document.getElementById("pause2048Grid");
-      let touchX = 0, touchY = 0;
-      grid2048El.addEventListener("touchstart", e => {
-        touchX = e.touches[0].clientX;
-        touchY = e.touches[0].clientY;
-      }, { passive: true });
-      grid2048El.addEventListener("touchend", e => {
-        const dx = e.changedTouches[0].clientX - touchX;
-        const dy = e.changedTouches[0].clientY - touchY;
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "R" : "L");
-        else move2048(dy > 0 ? "D" : "U");
-      });
-      document.addEventListener("keydown", e => {
-        if (state.activeTab !== "pause" || activePane !== "game2048") return;
-        if (e.key === "ArrowLeft") move2048("L");
-        if (e.key === "ArrowRight") move2048("R");
-        if (e.key === "ArrowUp") move2048("U");
-        if (e.key === "ArrowDown") move2048("D");
-      });
-      document.getElementById("pause2048ResetBtn").addEventListener("click", reset2048);
-      reset2048();
+    ["closeMoveModalBtn", "cancelMoveModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+      document.getElementById("moveItemModal").classList.add("hidden"); document.getElementById("moveItemModal").classList.remove("flex");
+    }));
+    document.getElementById("moveItemForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const t = state.tires.find(x => x.id === state.moveTargetId);
+      const to = document.getElementById("moveToInput").value.trim();
+      const qty = Math.min(t ? t.qty : 0, Number(document.getElementById("moveQtyInput").value));
+      if (!t || !to || qty <= 0) return;
+      t.qty -= qty;
+      const ex = state.tires.find(x => x.code === t.code && String(x.pallet).trim().toLowerCase() === to.toLowerCase());
+      if (ex) ex.qty += qty;
+      else state.tires.unshift({ id: state.nextId++, row: null, pallet: to, code: t.code, size: t.size, name: t.name, qty });
+      document.getElementById("moveItemModal").classList.add("hidden"); document.getElementById("moveItemModal").classList.remove("flex");
+      renderAll(); showToast("Переміщено");
+      try { await apiCall("/api/move", "POST", { from_row: t.row, code: t.code, size: t.size, name: t.name, to_pallet: to, qty }); await syncFromBackend(); } catch (err) {}
+    });
 
-      // 3. Змійка на складі
-      const canvas = document.getElementById("pauseSnakeCanvas");
-      const ctx = canvas.getContext("2d");
-      const box = 14;
-      const cells = canvas.width / box;
-      let snake = [], snakeDir = "RIGHT", food = null, snakeScore = 0, snakeTimer = null;
-      let bestSnake = 0;
-      try { bestSnake = Number(localStorage.getItem("tire_snake_best") || 0); } catch (e) {}
-      document.getElementById("pauseSnakeBest").textContent = bestSnake;
+    document.getElementById("openAddModalBtn").addEventListener("click", () => {
+      document.getElementById("addTireModal").classList.remove("hidden"); document.getElementById("addTireModal").classList.add("flex");
+    });
+    ["closeAddModalBtn", "cancelAddModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+      document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex");
+    }));
+    document.getElementById("addTireForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pallet = document.getElementById("newLocInput").value.trim();
+      const qty = Number(document.getElementById("newQtyInput").value);
+      const code = document.getElementById("newCodeInput").value.trim();
+      const size = document.getElementById("newSizeInput").value.trim();
+      const name = document.getElementById("newNameInput").value.trim();
+      if (!pallet || !qty || !code || !name) return;
+      state.tires.unshift({ id: state.nextId++, row: null, pallet, code, size, name, qty });
+      e.target.reset();
+      document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex");
+      renderAll(); showToast("Шину додано");
+      try { await apiCall("/api/add", "POST", { pallet, code, size, name, qty }); await syncFromBackend(); } catch (err) {}
+    });
 
-      function spawnSnakeFood() {
-        return { x: Math.floor(Math.random() * cells) * box, y: Math.floor(Math.random() * cells) * box };
-      }
+    document.getElementById("palletsGrid").addEventListener("click", e => { const b = e.target.closest("[data-open-loc]"); if (b) { state.loc = b.dataset.openLoc; switchTab("catalog"); } });
+    document.getElementById("specialLocsGrid").addEventListener("click", e => { const b = e.target.closest("[data-open-loc]"); if (b) { state.loc = b.dataset.openLoc; switchTab("catalog"); } });
+    document.getElementById("suggestPalletsBtn").addEventListener("click", () => {
+      const totals = getLocTotals();
+      const free = [];
+      for (let i = 1; i <= 44; i++) if ((totals[String(i)] || 0) === 0) free.push(i);
+      const box = document.getElementById("suggestBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `<b>Порожні палети:</b> ${free.slice(0, 12).map(n => `№${n}`).join(", ") || "немає"}`;
+    });
 
-      function drawSnake() {
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    document.getElementById("workerBtn").addEventListener("click", () => {
+      document.getElementById("workerInput").value = getWorkerName() === "Гість" ? "" : getWorkerName();
+      document.getElementById("workerModal").classList.remove("hidden"); document.getElementById("workerModal").classList.add("flex");
+    });
+    document.getElementById("closeWorkerBtn").addEventListener("click", () => {
+      document.getElementById("workerModal").classList.add("hidden"); document.getElementById("workerModal").classList.remove("flex");
+    });
+    document.getElementById("workerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const val = document.getElementById("workerInput").value.trim();
+      if (!val) return;
+      try { localStorage.setItem("tire_bot_worker_name", val); } catch (err) {}
+      updateWorkerBadge();
+      document.getElementById("workerModal").classList.add("hidden"); document.getElementById("workerModal").classList.remove("flex");
+      showToast(`Працівник: ${val}`);
+    });
 
-        ctx.fillStyle = "#facc15";
-        ctx.beginPath();
-        ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        snake.forEach((part, idx) => {
-          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
-          ctx.fillRect(part.x + 1, part.y + 1, box - 2, box - 2);
-        });
-
-        const head = { x: snake[0].x, y: snake[0].y };
-        if (snakeDir === "LEFT") head.x -= box;
-        if (snakeDir === "RIGHT") head.x += box;
-        if (snakeDir === "UP") head.y -= box;
-        if (snakeDir === "DOWN") head.y += box;
-
-        if (head.x < 0) head.x = canvas.width - box;
-        if (head.x >= canvas.width) head.x = 0;
-        if (head.y < 0) head.y = canvas.height - box;
-        if (head.y >= canvas.height) head.y = 0;
-
-        if (snake.some(s => s.x === head.x && s.y === head.y)) {
-          clearInterval(snakeTimer);
-          snakeTimer = null;
-          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 16px Inter, sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("Гру завершено! Зібрано: " + snakeScore, canvas.width / 2, canvas.height / 2);
-          return;
-        }
-
-        snake.unshift(head);
-        if (head.x === food.x && head.y === food.y) {
-          snakeScore += 1;
-          document.getElementById("pauseSnakeScore").textContent = snakeScore;
-          if (snakeScore > bestSnake) {
-            bestSnake = snakeScore;
-            try { localStorage.setItem("tire_snake_best", bestSnake); } catch (e) {}
-            document.getElementById("pauseSnakeBest").textContent = bestSnake;
-          }
-          food = spawnSnakeFood();
-        } else {
-          snake.pop();
-        }
-      }
-
-      function startSnakeGame() {
-        clearInterval(snakeTimer);
-        snake = [{ x: 7 * box, y: 7 * box }];
-        snakeDir = "RIGHT";
-        snakeScore = 0;
-        document.getElementById("pauseSnakeScore").textContent = "0";
-        food = spawnSnakeFood();
-        snakeTimer = setInterval(drawSnake, 145);
-      }
-
-      document.querySelectorAll(".snake-dir-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const d = btn.dataset.snakedir;
-          if (d === "LEFT" && snakeDir !== "RIGHT") snakeDir = "LEFT";
-          if (d === "RIGHT" && snakeDir !== "LEFT") snakeDir = "RIGHT";
-          if (d === "UP" && snakeDir !== "DOWN") snakeDir = "UP";
-          if (d === "DOWN" && snakeDir !== "UP") snakeDir = "DOWN";
-        });
-      });
-      document.getElementById("pauseSnakeStartBtn").addEventListener("click", startSnakeGame);
-
-      // 4. Шпаргалка маркувань та Раунд-таймер (3 хв / 1 хв)
-      let cardIdx = 0;
-      function renderFlashcard() {
-        const c = TIRE_FLASHCARDS[cardIdx];
-        document.getElementById("pauseCardCounter").textContent = `${cardIdx + 1} / ${TIRE_FLASHCARDS.length}`;
-        document.getElementById("pauseCardQuestion").textContent = c.q;
-        const aEl = document.getElementById("pauseCardAnswer");
-        aEl.textContent = c.a;
-        aEl.classList.add("hidden");
-      }
-      document.getElementById("pauseCardFlipBtn").addEventListener("click", () => {
-        document.getElementById("pauseCardAnswer").classList.toggle("hidden");
-      });
-      document.getElementById("pauseCardNextBtn").addEventListener("click", () => {
-        cardIdx = (cardIdx + 1) % TIRE_FLASHCARDS.length;
-        renderFlashcard();
-      });
-      renderFlashcard();
-
-      let roundSec = 180;
-      let isWorkRound = true;
-      let roundInterval = null;
-
-      function playRoundGong() {
-        try {
-          const ac = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ac.createOscillator();
-          const gain = ac.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(520, ac.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(180, ac.currentTime + 0.7);
-          gain.gain.setValueAtTime(0.3, ac.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.75);
-          osc.connect(gain);
-          gain.connect(ac.destination);
-          osc.start();
-          osc.stop(ac.currentTime + 0.75);
-        } catch (e) {}
-      }
-
-      function renderRoundTimer() {
-        const m = String(Math.floor(roundSec / 60)).padStart(2, "0");
-        const s = String(roundSec % 60).padStart(2, "0");
-        const disp = document.getElementById("pauseTimerDisplay");
-        const phase = document.getElementById("pauseTimerPhase");
-        disp.textContent = `${m}:${s}`;
-        if (isWorkRound) {
-          disp.className = "rounded-2xl bg-emerald-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300";
-          phase.className = "rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300";
-          phase.textContent = "Раунд (3 хв)";
-        } else {
-          disp.className = "rounded-2xl bg-amber-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-amber-600 dark:text-amber-300";
-          phase.className = "rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-300";
-          phase.textContent = "Перерва (1 хв)";
-        }
-      }
-
-      document.getElementById("pauseTimerToggleBtn").addEventListener("click", function () {
-        if (roundInterval) {
-          clearInterval(roundInterval);
-          roundInterval = null;
-          this.textContent = "▶️ Продовжити";
-        } else {
-          this.textContent = "⏸️ Пауза";
-          roundInterval = setInterval(() => {
-            roundSec -= 1;
-            if (roundSec <= 0) {
-              playRoundGong();
-              isWorkRound = !isWorkRound;
-              roundSec = isWorkRound ? 180 : 60;
-            }
-            renderRoundTimer();
-          }, 1000);
-        }
-      });
-
-      document.getElementById("pauseTimerResetBtn").addEventListener("click", () => {
-        clearInterval(roundInterval);
-        roundInterval = null;
-        isWorkRound = true;
-        roundSec = 180;
-        document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт";
-        renderRoundTimer();
-      });
-    })();
-
-    loadLocal();
+    state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
     updateWorkerBadge();
     initTelegram();
     renderAll();
