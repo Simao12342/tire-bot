@@ -233,9 +233,13 @@
 
     <!-- VIEW 5: ПАУЗА (ІГРИ, ВІКТОРИНА ПО АРТИКУЛАХ, ШПАРГАЛКА ТА ТАЙМЕР) -->
     <section id="viewPause" class="hidden space-y-3">
-      <div class="surface rounded-2xl border p-2 shadow-sm">
-        <div class="grid grid-cols-4 gap-1">
+      <div class="surface rounded-2xl border p-2 shadow-sm space-y-1">
+        <div class="grid grid-cols-3 gap-1">
           <button type="button" data-pausepane="quiz" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🎯 Артикули</button>
+          <button type="button" data-pausepane="megaquiz" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🧠 Квіз</button>
+          <button type="button" data-pausepane="wiki" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">📚 Енциклопедія</button>
+        </div>
+        <div class="grid grid-cols-3 gap-1">
           <button type="button" data-pausepane="game2048" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🛞 2048</button>
           <button type="button" data-pausepane="snake" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🐍 Змійка</button>
           <button type="button" data-pausepane="relax" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">☕ Корисне</button>
@@ -254,6 +258,55 @@
         <div id="pauseQuizQuestion" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs leading-relaxed"></div>
         <div id="pauseQuizOptions" class="grid grid-cols-2 gap-2"></div>
         <button id="pauseQuizNextBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">➡️ Наступне питання</button>
+      </div>
+
+      <!-- Sub-pane 1B: КВІЗ (ІНДЕКСИ НАВАНТАЖЕННЯ, ШВИДКОСТІ, DOT, ПОЗНАЧКИ ТА СКЛАД) -->
+      <div id="pausePaneMegaQuiz" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🧠 Шинний Квіз</h2>
+            <p class="text-hint text-[11px]">Індекси навантаження і швидкості, маркування та реальні дані складу</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="rounded-lg bg-amber-500/15 px-2 py-1 text-amber-600 dark:text-amber-300">Серія: <b id="megaQuizStreak">0</b></span>
+            <span class="rounded-lg bg-sky-500/15 px-2 py-1 text-sky-600 dark:text-sky-300">Бали: <b id="megaQuizScore">0</b></span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-mqcat="mixed" class="mqcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">🎲 Мікс</button>
+          <button type="button" data-mqcat="tech" class="mqcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">⚖️ Індекси і DOT</button>
+          <button type="button" data-mqcat="stock" class="mqcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">📦 Склад і палети</button>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-hint">
+          <span id="megaQuizTopic" class="rounded-full bg-slate-500/15 px-2.5 py-0.5 font-semibold">Тема: —</span>
+          <span id="megaQuizNum">Питання #1</span>
+        </div>
+        <div id="megaQuizQ" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs leading-relaxed"></div>
+        <div id="megaQuizOpts" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+        <div id="megaQuizExp" class="hidden rounded-xl border p-3 text-xs leading-relaxed" style="border-color: var(--tg-border);"></div>
+        <button id="megaQuizNextBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">➡️ Наступне питання</button>
+      </div>
+
+      <!-- Sub-pane 1C: МІНІ-ЕНЦИКЛОПЕДІЯ АВТОШИН -->
+      <div id="pausePaneWiki" class="hidden space-y-3">
+        <div class="surface rounded-2xl border p-3.5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">📚 Енциклопедія автошин</h2>
+            <span class="text-hint text-[11px]">Індекси, позначки, DOT</span>
+          </div>
+          <div class="relative">
+            <span class="text-hint pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs">🔎</span>
+            <input id="tireWikiSearch" type="text" placeholder="Пошук: 91, 98, H, T, XL, 3PMSF, DOT, 205/55R16..."
+              class="surface w-full rounded-xl border py-2 pl-8 pr-3 text-xs outline-none focus:ring-2 focus:ring-sky-500/40" />
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button type="button" data-twtab="load" class="tw-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">⚖️ Навантаження</button>
+            <button type="button" data-twtab="speed" class="tw-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">🚀 Швидкість</button>
+            <button type="button" data-twtab="marks" class="tw-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">🏷️ Позначки</button>
+            <button type="button" data-twtab="dims" class="tw-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">📏 Розміри і DOT</button>
+          </div>
+        </div>
+        <div id="tireWikiBody" class="space-y-2.5"></div>
       </div>
 
       <!-- Sub-pane 2: Шинний 2048 -->
@@ -2100,6 +2153,222 @@
         document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт";
         renderRoundTimer();
       });
+    })();
+
+
+    // ---------- КВІЗ ТА ЕНЦИКЛОПЕДІЯ АВТОШИН У ВКЛАДЦІ "ПАУЗА" ----------
+    (function setupQuizAndEncyclopedia() {
+      const LI_DATA = [
+        { li: "71", kg: 345, note: "Легкі малолітражні авто" },
+        { li: "75", kg: 387, note: "155/70R13 — популярний індекс" },
+        { li: "79", kg: 437, note: "Компактні легковики" },
+        { li: "82", kg: 475, note: "175/70R13, 185/60R14 — стандарт" },
+        { li: "84", kg: 500, note: "Рівно 500 кг на шину" },
+        { li: "85", kg: 515, note: "165/70R14 XL" },
+        { li: "86", kg: 530, note: "185/65R14 — ходовий індекс" },
+        { li: "88", kg: 560, note: "185/65R15, 185/60R15 XL" },
+        { li: "91", kg: 615, note: "195/65R15, 205/55R16 — найчастіший" },
+        { li: "92", kg: 630, note: "205/60R16, 185/65R15 XL" },
+        { li: "93", kg: 650, note: "215/55R16" },
+        { li: "94", kg: 670, note: "205/55R16 XL, 205/65R15" },
+        { li: "95", kg: 690, note: "215/60R16, 205/65R16" },
+        { li: "96", kg: 710, note: "205/60R16 XL, 215/60R17" },
+        { li: "97", kg: 730, note: "215/55R16 XL" },
+        { li: "98", kg: 750, note: "215/55R17, 215/65R16, 225/50R17" },
+        { li: "99", kg: 775, note: "205/65R15 XL, кросовери/мінівени" },
+        { li: "100", kg: 800, note: "Кросовери / SUV" },
+        { li: "102", kg: 850, note: "215/65R16 XL, SUV / комерц." }
+      ];
+
+      const SI_DATA = [
+        { code: "L", kmh: 120, note: "Спецтехніка / зимові шини" },
+        { code: "M", kmh: 130, note: "Рідкісні зимові" },
+        { code: "P", kmh: 150, note: "Міські легкові" },
+        { code: "Q", kmh: 160, note: "Зимові шини" },
+        { code: "R", kmh: 170, note: "Зимові шини (91R, 99R)" },
+        { code: "S", kmh: 180, note: "Стандартні авто" },
+        { code: "T", kmh: 190, note: "Дуже популярний (зима / 13–16\")" },
+        { code: "U", kmh: 200, note: "Легкові / SUV" },
+        { code: "H", kmh: 210, note: "Класичний для 195/65R15, 205/55R16" },
+        { code: "V", kmh: 240, note: "Динамічні авто та XL" },
+        { code: "W", kmh: 270, note: "Потужні авто" },
+        { code: "Y", kmh: 300, note: "Високошвидкісні" }
+      ];
+
+      const MARKS_DATA = [
+        { term: "XL / Extra Load", tag: "Посилена", desc: "Посилений каркас і боковина для більшого навантаження та вищого тиску." },
+        { term: "3PMSF (сніжинка в горі)", tag: "Зима (тест)", desc: "Підтверджує проходження сертифікованих тестів зчеплення на снігу." },
+        { term: "M+S (Mud and Snow)", tag: "Бруд і сніг", desc: "Позначення протектора для снігу та багна (без обов'язкового тесту 3PMSF)." },
+        { term: "DOT ...3826", tag: "Дата випуску", desc: "Останні 4 цифри — тиждень і рік виробництва: 3826 = 38-й тиждень 2026 року." },
+        { term: "OUTSIDE / INSIDE", tag: "Асиметрія", desc: "OUTSIDE встановлюється назовні від авто, INSIDE — усередину до кузова." },
+        { term: "Rotation / ↻", tag: "Напрямок", desc: "Стрілка напрямку обертання спрямованого протектора." },
+        { term: "TWI", tag: "Знос", desc: "Індикатори зносу протектора в канавках (мінімум для літа зазвичай 1,6 мм, для зими бажано ≥ 4 мм)." },
+        { term: "Tubeless (TL) / Tube Type (TT)", tag: "Камерність", desc: "TL — безкамерна шина; TT — потребує камери." },
+        { term: "RunFlat (RFT / SSR / ZP)", tag: "Без тиску", desc: "Посилена боковина дозволяє доїхати до шиномонтажу (зазвичай до 80 км при ≤ 80 км/год) після проколу." }
+      ];
+
+      const QUIZ_QUESTIONS = [
+        { topic: "Індекс навантаження", q: "Яке максимальне навантаження на одну шину відповідає індексу 91?", opts: ["615 кг", "560 кг", "670 кг", "750 кг"], ans: "615 кг", why: "Індекс 91 означає 615 кг на одну шину." },
+        { topic: "Індекс швидкості", q: "Яка максимальна дозволена швидкість для індексу H?", opts: ["210 км/год", "190 км/год", "240 км/год", "180 км/год"], ans: "210 км/год", why: "Індекс H = до 210 км/год (T = 190, V = 240, W = 270 км/год)." },
+        { topic: "Індекс швидкості", q: "Яка максимальна швидкість для індексу T?", opts: ["190 км/год", "170 км/год", "210 км/год", "240 км/год"], ans: "190 км/год", why: "Літера T відповідає максимуму 190 км/год." },
+        { topic: "Дата DOT", q: "Коли виготовлена шина з кодом DOT ...3826?", opts: ["На 38-му тижні 2026 року", "38-го числа 2026 року", "У 2038 році", "На 26-му тижні 2024 року"], ans: "На 38-му тижні 2026 року", why: "38 — номер тижня, 26 — рік (2026)." },
+        { topic: "Маркування шин", q: "Що означає маркування XL (Extra Load)?", opts: ["Посилений каркас і боковина", "Обов'язкові шипи", "Зменшений діаметр", "Тільки для причепів"], ans: "Посилений каркас і боковина", why: "XL витримує більше навантаження та тиск, ніж стандартна шина." },
+        { topic: "Зимові позначення", q: "Яка позначка офіційно підтверджує снігові тести?", opts: ["3PMSF", "M+S", "TL", "FR"], ans: "3PMSF", why: "3PMSF присвоюється після сертифікованих тестів на снігу." },
+        { topic: "Геометрія профілю", q: "У розмірі 205/55R16 число 55 — це:", opts: ["55% від ширини профілю 205 мм", "55 мм висоти боковини", "55% від діаметра диска", "55 psi тиску"], ans: "55% від ширини профілю 205 мм", why: "55% від 205 мм = 112,75 мм висоти боковини." }
+      ];
+
+      let curPane = "quiz";
+      function syncPausePanes() {
+        document.querySelectorAll(".pause-sub-btn").forEach(btn => {
+          const active = btn.dataset.pausepane === curPane;
+          btn.className = `pause-sub-btn rounded-xl py-2 text-xs font-semibold transition ${active ? "tg-btn shadow-sm" : "text-hint hover:opacity-80"}`;
+        });
+        const qBox = document.getElementById("pausePaneQuiz");
+        if (qBox) qBox.classList.toggle("hidden", curPane !== "quiz");
+        const mqBox = document.getElementById("pausePaneMegaQuiz");
+        if (mqBox) mqBox.classList.toggle("hidden", curPane !== "megaquiz");
+        const wBox = document.getElementById("pausePaneWiki");
+        if (wBox) wBox.classList.toggle("hidden", curPane !== "wiki");
+        const gBox = document.getElementById("pausePane2048");
+        if (gBox) gBox.classList.toggle("hidden", curPane !== "game2048");
+        const sBox = document.getElementById("pausePaneSnake");
+        if (sBox) sBox.classList.toggle("hidden", curPane !== "snake");
+        const rBox = document.getElementById("pausePaneRelax");
+        if (rBox) rBox.classList.toggle("hidden", curPane !== "relax");
+        if (curPane === "wiki") renderEncyclopedia();
+      }
+
+      document.querySelectorAll(".pause-sub-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          curPane = btn.dataset.pausepane;
+          syncPausePanes();
+        });
+      });
+
+      // Логіка Квізу
+      let mqCat = "mixed", mqScore = 0, mqStreak = 0, mqCount = 0;
+      try { mqScore = Number(localStorage.getItem("tire_mega_quiz_score") || 0); } catch (e) {}
+      document.getElementById("megaQuizScore").textContent = mqScore;
+
+      function renderMegaQuiz() {
+        document.querySelectorAll(".mqcat-btn").forEach(b => {
+          b.className = `mqcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${b.dataset.mqcat === mqCat ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+        });
+        let item = QUIZ_QUESTIONS[Math.floor(Math.random() * QUIZ_QUESTIONS.length)];
+        const stockPool = (typeof state !== "undefined" && Array.isArray(state.tires) && state.tires.length >= 4)
+          ? state.tires.filter(t => t.code && t.name)
+          : [];
+
+        if ((mqCat === "stock" || (mqCat === "mixed" && Math.random() > 0.5)) && stockPool.length >= 4) {
+          const target = stockPool[Math.floor(Math.random() * stockPool.length)];
+          const askPallet = Math.random() > 0.5 && String(target.pallet || "").trim() !== "";
+          const ans = askPallet ? locLabel(String(target.pallet).trim()) : String(target.code).trim();
+          const others = Array.from(new Set(
+            stockPool.map(x => askPallet ? locLabel(String(x.pallet).trim()) : String(x.code).trim()).filter(v => v && v !== ans)
+          ));
+          if (others.length >= 3) {
+            item = {
+              topic: askPallet ? "Склад • Палети" : "Склад • Артикули",
+              q: askPallet
+                ? `На якій локації знаходиться: <b>${target.name}</b> (${target.code})?`
+                : `Який артикул у позиції: <b>${target.name}</b> (${target.size || "—"})?`,
+              opts: [...others.sort(() => 0.5 - Math.random()).slice(0, 3), ans].sort(() => 0.5 - Math.random()),
+              ans,
+              why: `${target.name} • Код: ${target.code} • ${locLabel(target.pallet)}`
+            };
+          }
+        }
+
+        mqCount += 1;
+        document.getElementById("megaQuizTopic").textContent = `Тема: ${item.topic}`;
+        document.getElementById("megaQuizNum").textContent = `Питання #${mqCount}`;
+        document.getElementById("megaQuizQ").innerHTML = item.q;
+        const expEl = document.getElementById("megaQuizExp");
+        expEl.classList.add("hidden");
+
+        const optsEl = document.getElementById("megaQuizOpts");
+        optsEl.innerHTML = item.opts.map(opt => `
+          <button type="button" data-mqopt="${encodeURIComponent(opt)}" class="mq-opt surface rounded-xl border px-3 py-2 text-left text-xs font-semibold">${opt}</button>
+        `).join("");
+
+        let done = false;
+        optsEl.querySelectorAll(".mq-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (done) return;
+            done = true;
+            const chosen = decodeURIComponent(btn.dataset.mqopt);
+            if (chosen === item.ans) {
+              btn.className = "mq-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
+              mqScore += 1; mqStreak += 1;
+              try { localStorage.setItem("tire_mega_quiz_score", mqScore); } catch (e) {}
+              document.getElementById("megaQuizScore").textContent = mqScore;
+              document.getElementById("megaQuizStreak").textContent = mqStreak;
+              expEl.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300";
+              expEl.textContent = `✅ Правильно! ${item.why}`;
+            } else {
+              mqStreak = 0;
+              document.getElementById("megaQuizStreak").textContent = "0";
+              btn.className = "mq-opt rounded-xl border border-rose-500 bg-rose-500/20 px-3 py-2 text-left text-xs font-bold text-rose-500";
+              optsEl.querySelectorAll(".mq-opt").forEach(b => {
+                if (decodeURIComponent(b.dataset.mqopt) === item.ans) {
+                  b.className = "mq-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
+                }
+              });
+              expEl.className = "rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300";
+              expEl.textContent = `❌ Правильна відповідь: ${item.ans}. ${item.why}`;
+            }
+            expEl.classList.remove("hidden");
+          });
+        });
+      }
+
+      document.querySelectorAll(".mqcat-btn").forEach(b => b.addEventListener("click", () => { mqCat = b.dataset.mqcat; renderMegaQuiz(); }));
+      document.getElementById("megaQuizNextBtn").addEventListener("click", renderMegaQuiz);
+      renderMegaQuiz();
+
+      // Логіка Енциклопедії автошин
+      let twTab = "load", twQuery = "";
+      function renderEncyclopedia() {
+        document.querySelectorAll(".tw-tab-btn").forEach(b => {
+          b.className = `tw-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${b.dataset.twtab === twTab ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+        });
+        const q = twQuery.trim().toLowerCase();
+        const body = document.getElementById("tireWikiBody");
+
+        if (twTab === "load") {
+          const rows = LI_DATA.filter(r => !q || r.li.includes(q) || String(r.kg).includes(q) || r.note.toLowerCase().includes(q));
+          body.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+            <h3 class="text-sm font-bold">⚖️ Індекси навантаження (на 1 шину)</h3>
+            <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);"><table class="w-full text-left text-xs">
+              <thead class="bg-slate-500/10 text-[11px]"><tr><th class="px-3 py-2">Індекс</th><th class="px-3 py-2">Вага</th><th class="px-3 py-2">Примітка</th></tr></thead>
+              <tbody>${rows.map(r => `<tr class="border-t" style="border-color: var(--tg-border);"><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.li}</td><td class="px-3 py-1.5 font-bold">${r.kg} кг</td><td class="px-3 py-1.5 text-hint">${r.note}</td></tr>`).join("")}</tbody>
+            </table></div></div>`;
+        } else if (twTab === "speed") {
+          const rows = SI_DATA.filter(r => !q || r.code.toLowerCase().includes(q) || String(r.kmh).includes(q) || r.note.toLowerCase().includes(q));
+          body.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+            <h3 class="text-sm font-bold">🚀 Індекси швидкості</h3>
+            <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);"><table class="w-full text-left text-xs">
+              <thead class="bg-slate-500/10 text-[11px]"><tr><th class="px-3 py-2">Літера</th><th class="px-3 py-2">Макс.</th><th class="px-3 py-2">Примітка</th></tr></thead>
+              <tbody>${rows.map(r => `<tr class="border-t" style="border-color: var(--tg-border);"><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.code}</td><td class="px-3 py-1.5 font-bold">${r.kmh} км/год</td><td class="px-3 py-1.5 text-hint">${r.note}</td></tr>`).join("")}</tbody>
+            </table></div></div>`;
+        } else if (twTab === "marks") {
+          const items = MARKS_DATA.filter(m => !q || m.term.toLowerCase().includes(q) || m.tag.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
+          body.innerHTML = items.map(m => `<div class="surface rounded-2xl border p-3.5 shadow-sm space-y-1">
+            <div class="flex justify-between gap-2"><h4 class="text-xs font-bold">${m.term}</h4><span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-300">${m.tag}</span></div>
+            <p class="text-xs text-hint">${m.desc}</p>
+          </div>`).join("");
+        } else {
+          body.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2 text-xs leading-relaxed">
+            <h3 class="text-sm font-bold">📏 Розміри, формули та DOT</h3>
+            <p>У типорозмірі <b>205/55R16 91H</b>: <b>205</b> — ширина профілю (мм), <b>55</b> — висота профілю у % від ширини (205 × 0.55 = 112.75 мм), <b>R16</b> — діаметр обода 16 дюймів, <b>91H</b> — індекси навантаження і швидкості.</p>
+            <p><b>DOT ...3826</b> — останні 4 цифри означають тиждень і рік випуску (38-й тиждень 2026 року).</p>
+            <p><b>Зовнішній діаметр:</b> <span class="font-mono">D = 2 × (Ширина × Профіль / 100) + Дюйми × 25.4</span>.</p>
+          </div>`;
+        }
+      }
+
+      document.getElementById("tireWikiSearch").addEventListener("input", e => { twQuery = e.target.value; renderEncyclopedia(); });
+      document.querySelectorAll(".tw-tab-btn").forEach(b => b.addEventListener("click", () => { twTab = b.dataset.twtab; renderEncyclopedia(); }));
     })();
 
     loadLocal();
