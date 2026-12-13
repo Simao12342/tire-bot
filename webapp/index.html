@@ -40,6 +40,32 @@
     .tg-btn:hover { filter: brightness(1.06); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  
+    .cell-2048 {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--tg-text);
+      transition: transform 0.1s ease;
+    }
+    .cell-2048 small { font-size: 9px; font-weight: 600; opacity: 0.85; }
+    .c-2 { background: #f8fafc; color: #0f172a; }
+    .c-4 { background: #e0f2fe; color: #0369a1; }
+    .c-8 { background: #bae6fd; color: #0c4a6e; }
+    .c-16 { background: #fef08a; color: #854d0e; }
+    .c-32 { background: #fde047; color: #713f12; }
+    .c-64 { background: #fdba74; color: #7c2d12; }
+    .c-128 { background: #fb923c; color: #ffffff; }
+    .c-256 { background: #f87171; color: #ffffff; }
+    .c-512 { background: #ef4444; color: #ffffff; }
+    .c-1024 { background: #a855f7; color: #ffffff; }
+    .c-2048 { background: #16a34a; color: #ffffff; }
   </style>
 </head>
 <body class="min-h-screen pb-24 transition-colors duration-150">
@@ -204,22 +230,119 @@
 
       <div id="optMovesList" class="surface rounded-2xl border p-4 shadow-sm space-y-2"></div>
     </section>
+
+    <!-- VIEW 5: ПАУЗА (ІГРИ, ВІКТОРИНА ПО АРТИКУЛАХ, ШПАРГАЛКА ТА ТАЙМЕР) -->
+    <section id="viewPause" class="hidden space-y-3">
+      <div class="surface rounded-2xl border p-2 shadow-sm">
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" data-pausepane="quiz" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🎯 Артикули</button>
+          <button type="button" data-pausepane="game2048" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🛞 2048</button>
+          <button type="button" data-pausepane="snake" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🐍 Змійка</button>
+          <button type="button" data-pausepane="relax" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">☕ Корисне</button>
+        </div>
+      </div>
+
+      <!-- Sub-pane 1: Вікторина складу (на реальних даних state.tires) -->
+      <div id="pausePaneQuiz" class="surface rounded-2xl border p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🎯 Тренування складу</h2>
+            <p class="text-hint text-[11px]">Вгадай артикул або палету зі своєї таблиці</p>
+          </div>
+          <span class="rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-600 dark:text-sky-300">Бали: <b id="pauseQuizScore">0</b></span>
+        </div>
+        <div id="pauseQuizQuestion" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs leading-relaxed"></div>
+        <div id="pauseQuizOptions" class="grid grid-cols-2 gap-2"></div>
+        <button id="pauseQuizNextBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">➡️ Наступне питання</button>
+      </div>
+
+      <!-- Sub-pane 2: Шинний 2048 -->
+      <div id="pausePane2048" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🛞 Шинний 2048</h2>
+            <p class="text-hint text-[11px]">Свайпай по полю або тисни стрілки</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="rounded-lg bg-slate-500/15 px-2 py-1">Рахунок: <b id="pause2048Score">0</b></span>
+            <span class="rounded-lg bg-emerald-500/15 px-2 py-1 text-emerald-600 dark:text-emerald-300">Рекорд: <b id="pause2048Best">0</b></span>
+          </div>
+        </div>
+        <div id="pause2048Grid" class="grid grid-cols-4 gap-2 rounded-2xl border p-2.5 select-none touch-none" style="border-color: var(--tg-border);"></div>
+        <button id="pause2048ResetBtn" type="button" class="surface w-full rounded-xl border py-2 text-xs font-semibold active:scale-95">🔄 Нова гра</button>
+      </div>
+
+      <!-- Sub-pane 3: Змійка на складі -->
+      <div id="pausePaneSnake" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">🐍 Змійка на складі</h2>
+            <p class="text-hint text-[11px]">Збирай шини по залу</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="rounded-lg bg-slate-500/15 px-2 py-1">Шин: <b id="pauseSnakeScore">0</b></span>
+            <span class="rounded-lg bg-emerald-500/15 px-2 py-1 text-emerald-600 dark:text-emerald-300">Рекорд: <b id="pauseSnakeBest">0</b></span>
+          </div>
+        </div>
+        <canvas id="pauseSnakeCanvas" width="280" height="280" class="mx-auto block rounded-2xl bg-slate-900 max-w-full"></canvas>
+        <div class="mx-auto grid w-44 grid-cols-3 grid-rows-2 gap-1.5">
+          <div></div>
+          <button type="button" data-snakedir="UP" class="snake-dir-btn surface h-11 rounded-xl border text-base font-bold active:scale-95">⬆️</button>
+          <div></div>
+          <button type="button" data-snakedir="LEFT" class="snake-dir-btn surface h-11 rounded-xl border text-base font-bold active:scale-95">⬅️</button>
+          <button type="button" data-snakedir="DOWN" class="snake-dir-btn surface h-11 rounded-xl border text-base font-bold active:scale-95">⬇️</button>
+          <button type="button" data-snakedir="RIGHT" class="snake-dir-btn surface h-11 rounded-xl border text-base font-bold active:scale-95">➡️</button>
+        </div>
+        <button id="pauseSnakeStartBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">▶️ Старт / Перезапуск</button>
+      </div>
+
+      <!-- Sub-pane 4: Корисні картки-шпаргалки та Раунд-таймер -->
+      <div id="pausePaneRelax" class="hidden space-y-3">
+        <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">💡 Шпаргалка маркувань шин</h2>
+            <span id="pauseCardCounter" class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-600 dark:text-sky-300">1 / 7</span>
+          </div>
+          <div id="pauseCardQuestion" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs font-semibold leading-relaxed"></div>
+          <div id="pauseCardAnswer" class="hidden rounded-xl bg-emerald-500/15 p-3 text-xs leading-relaxed text-emerald-700 dark:text-emerald-300"></div>
+          <div class="flex gap-2">
+            <button id="pauseCardFlipBtn" type="button" class="surface flex-1 rounded-xl border py-2 text-xs font-semibold active:scale-95">👁️ Відповідь</button>
+            <button id="pauseCardNextBtn" type="button" class="tg-btn flex-1 rounded-xl py-2 text-xs font-semibold shadow-sm active:scale-95">Далі ➡️</button>
+          </div>
+        </div>
+
+        <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">⏱️ Раунд-таймер (3 хв / 1 хв)</h2>
+            <span id="pauseTimerPhase" class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">Раунд (3 хв)</span>
+          </div>
+          <div id="pauseTimerDisplay" class="rounded-2xl bg-emerald-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300">03:00</div>
+          <div class="flex gap-2">
+            <button id="pauseTimerToggleBtn" type="button" class="tg-btn flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">▶️ Старт</button>
+            <button id="pauseTimerResetBtn" type="button" class="surface flex-1 rounded-xl border py-2.5 text-xs font-semibold active:scale-95">🔄 Скинути</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Bottom Navigation (4 tabs) -->
-  <nav class="surface fixed bottom-0 left-0 right-0 z-30 border-t px-2 py-1.5 backdrop-blur">
-    <div class="mx-auto grid max-w-4xl grid-cols-4 gap-1">
-      <button type="button" data-tab="catalog" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold">
+  <!-- Bottom Navigation (5 tabs) -->
+  <nav class="surface fixed bottom-0 left-0 right-0 z-30 border-t px-1.5 py-1.5 backdrop-blur">
+    <div class="mx-auto grid max-w-4xl grid-cols-5 gap-1">
+      <button type="button" data-tab="catalog" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
         <span class="text-base leading-none mb-1">🔍</span><span>Склад</span>
       </button>
-      <button type="button" data-tab="pallets" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold">
+      <button type="button" data-tab="pallets" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
         <span class="text-base leading-none mb-1">📦</span><span>Палети</span>
       </button>
-      <button type="button" data-tab="stats" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold">
+      <button type="button" data-tab="stats" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
         <span class="text-base leading-none mb-1">📊</span><span>Статистика</span>
       </button>
-      <button type="button" data-tab="optimize" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold">
-        <span class="text-base leading-none mb-1">🧹</span><span>Оптимізація</span>
+      <button type="button" data-tab="optimize" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">🧹</span><span>Оптиміз.</span>
+      </button>
+      <button type="button" data-tab="pause" class="nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold">
+        <span class="text-base leading-none mb-1">☕</span><span>Пауза</span>
       </button>
     </div>
   </nav>
@@ -1152,7 +1275,8 @@
         catalog: document.getElementById("viewCatalog"),
         pallets: document.getElementById("viewPallets"),
         stats: document.getElementById("viewStats"),
-        optimize: document.getElementById("viewOptimize")
+        optimize: document.getElementById("viewOptimize"),
+        pause: document.getElementById("viewPause")
       };
       Object.entries(views).forEach(([k, el]) => el.classList.toggle("hidden", k !== state.activeTab));
       document.querySelectorAll(".nav-tab").forEach(btn => {
@@ -1616,6 +1740,367 @@
       document.getElementById("workerModal").classList.remove("flex");
       showToast(`Працівник: ${val}`);
     });
+
+
+    // ---------- VIEW 5: ПАУЗА (ВІКТОРИНА ПО СКЛАДУ, 2048, ЗМІЙКА, ШПАРГАЛКА ТА ТАЙМЕР) ----------
+    (function initPauseSection() {
+      const TIRE_FLASHCARDS = [
+        { q: "Що означає індекс швидкості H на шині?", a: "Максимальна допустима швидкість до 210 км/год (T — 190 км/год, V — 240 км/год, W — 270 км/год)." },
+        { q: "Як розшифрувати код DOT 3826 на боковині?", a: "Шина виготовлена на 38-му тижні 2026 року." },
+        { q: "Чим маркування 3PMSF (сніжинка в горі) відрізняється від M+S?", a: "3PMSF підтверджує проходження сертифікованих тестів гальмування й тяги на снігу, тоді як M+S ставиться виробником за малюнком протектора." },
+        { q: "Що означає цифра 55 у розмірі 205/55 R16?", a: "Висота профілю становить 55% від ширини шини 205 мм (≈ 112,75 мм)." },
+        { q: "Для чого потрібне маркування XL (Extra Load)?", a: "Посилена конструкція каркаса та боковини, розрахована на підвищений індекс навантаження і вищий тиск." },
+        { q: "Що означають написи OUTSIDE та INSIDE на асиметричній шині?", a: "OUTSIDE має бути на зовнішній стороні колеса після монтажу, INSIDE — всередину до кузова авто." },
+        { q: "Як правильно зберігати шини без дисків?", a: "Вертикально (стоячи) на стелажах і провертати раз на 3–4 тижні, щоб уникнути деформації протектора." }
+      ];
+
+      let activePane = "quiz";
+      function renderPauseSubnav() {
+        document.querySelectorAll(".pause-sub-btn").forEach(btn => {
+          const on = btn.dataset.pausepane === activePane;
+          btn.className = `pause-sub-btn rounded-xl py-2 text-xs font-semibold transition ${on ? "tg-btn shadow-sm" : "text-hint hover:opacity-80"}`;
+        });
+        document.getElementById("pausePaneQuiz").classList.toggle("hidden", activePane !== "quiz");
+        document.getElementById("pausePane2048").classList.toggle("hidden", activePane !== "game2048");
+        document.getElementById("pausePaneSnake").classList.toggle("hidden", activePane !== "snake");
+        document.getElementById("pausePaneRelax").classList.toggle("hidden", activePane !== "relax");
+      }
+
+      document.querySelectorAll(".pause-sub-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activePane = btn.dataset.pausepane;
+          renderPauseSubnav();
+        });
+      });
+      renderPauseSubnav();
+
+      // 1. Вікторина по реальних даних складу (state.tires)
+      let quizScore = 0;
+      try { quizScore = Number(localStorage.getItem("tire_quiz_score") || 0); } catch (e) {}
+      document.getElementById("pauseQuizScore").textContent = quizScore;
+
+      function renderQuizQuestion() {
+        const source = (state.tires && state.tires.length >= 4) ? state.tires : INITIAL_TIRES;
+        const valid = source.filter(t => t.code && t.name);
+        if (valid.length < 4) return;
+        const target = valid[Math.floor(Math.random() * valid.length)];
+        const askPallet = Math.random() > 0.5 && String(target.pallet || "").trim() !== "";
+        const correct = askPallet ? String(target.pallet).trim() : String(target.code).trim();
+
+        const pool = Array.from(new Set(
+          valid.map(x => askPallet ? String(x.pallet).trim() : String(x.code).trim()).filter(v => v && v !== correct)
+        ));
+        if (pool.length < 3) return;
+
+        const wrong = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+        const options = [...wrong, correct].sort(() => 0.5 - Math.random());
+
+        const qEl = document.getElementById("pauseQuizQuestion");
+        const optsEl = document.getElementById("pauseQuizOptions");
+        qEl.innerHTML = askPallet
+          ? `На якій локації / палеті знаходиться:<br><b>${target.name}</b> <span class="font-mono text-[11px]">(${target.code})</span>?`
+          : `Який артикул у позиції:<br><b>${target.name}</b> (${target.size})?`;
+
+        optsEl.innerHTML = options.map(opt => `
+          <button type="button" data-qval="${opt}" class="pause-q-opt surface rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition active:scale-95">
+            ${askPallet ? locLabel(opt) : opt}
+          </button>
+        `).join("");
+
+        let answered = false;
+        optsEl.querySelectorAll(".pause-q-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (answered) return;
+            answered = true;
+            if (btn.dataset.qval === correct) {
+              btn.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-2.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-300";
+              quizScore += 1;
+              try { localStorage.setItem("tire_quiz_score", quizScore); } catch (e) {}
+              document.getElementById("pauseQuizScore").textContent = quizScore;
+              showToast("✅ Вірно! +1 бал");
+            } else {
+              btn.className = "pause-q-opt rounded-xl border border-rose-500 bg-rose-500/20 px-2.5 py-2.5 text-xs font-bold text-rose-500";
+              optsEl.querySelectorAll(".pause-q-opt").forEach(b => {
+                if (b.dataset.qval === correct) {
+                  b.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-2.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-300";
+                }
+              });
+            }
+          });
+        });
+      }
+      document.getElementById("pauseQuizNextBtn").addEventListener("click", renderQuizQuestion);
+      renderQuizQuestion();
+
+      // 2. Шинний 2048
+      let board = Array(16).fill(0);
+      let score2048 = 0;
+      let best2048 = 0;
+      try { best2048 = Number(localStorage.getItem("tire_2048_best") || 0); } catch (e) {}
+      document.getElementById("pause2048Best").textContent = best2048;
+
+      const rimLabels = { 2: "R13", 4: "R14", 8: "R15", 16: "R16", 32: "R17", 64: "R18", 128: "R19", 256: "R20", 512: "SUV", 1024: "XL", 2048: "PRO" };
+
+      function spawn2048() {
+        const empty = board.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
+        if (!empty.length) return;
+        board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+      }
+
+      function render2048() {
+        const grid = document.getElementById("pause2048Grid");
+        grid.innerHTML = board.map(v => `
+          <div class="cell-2048 ${v ? "c-" + v : ""}">
+            ${v ? `<span>${v}</span><small>${rimLabels[v] || ""}</small>` : ""}
+          </div>
+        `).join("");
+        document.getElementById("pause2048Score").textContent = score2048;
+        if (score2048 > best2048) {
+          best2048 = score2048;
+          try { localStorage.setItem("tire_2048_best", best2048); } catch (e) {}
+          document.getElementById("pause2048Best").textContent = best2048;
+        }
+      }
+
+      function slide2048(row) {
+        let arr = row.filter(v => v);
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (arr[i] === arr[i + 1]) {
+            arr[i] *= 2;
+            score2048 += arr[i];
+            arr[i + 1] = 0;
+          }
+        }
+        arr = arr.filter(v => v);
+        while (arr.length < 4) arr.push(0);
+        return arr;
+      }
+
+      function move2048(dir) {
+        const prev = board.join(",");
+        for (let i = 0; i < 4; i++) {
+          let line = [];
+          for (let j = 0; j < 4; j++) {
+            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
+            line.push(board[idx]);
+          }
+          if (dir === "R" || dir === "D") line.reverse();
+          line = slide2048(line);
+          if (dir === "R" || dir === "D") line.reverse();
+          for (let j = 0; j < 4; j++) {
+            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
+            board[idx] = line[j];
+          }
+        }
+        if (prev !== board.join(",")) {
+          spawn2048();
+          render2048();
+        }
+      }
+
+      function reset2048() {
+        board = Array(16).fill(0);
+        score2048 = 0;
+        spawn2048();
+        spawn2048();
+        render2048();
+      }
+
+      const grid2048El = document.getElementById("pause2048Grid");
+      let touchX = 0, touchY = 0;
+      grid2048El.addEventListener("touchstart", e => {
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+      }, { passive: true });
+      grid2048El.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        const dy = e.changedTouches[0].clientY - touchY;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "R" : "L");
+        else move2048(dy > 0 ? "D" : "U");
+      });
+      document.addEventListener("keydown", e => {
+        if (state.activeTab !== "pause" || activePane !== "game2048") return;
+        if (e.key === "ArrowLeft") move2048("L");
+        if (e.key === "ArrowRight") move2048("R");
+        if (e.key === "ArrowUp") move2048("U");
+        if (e.key === "ArrowDown") move2048("D");
+      });
+      document.getElementById("pause2048ResetBtn").addEventListener("click", reset2048);
+      reset2048();
+
+      // 3. Змійка на складі
+      const canvas = document.getElementById("pauseSnakeCanvas");
+      const ctx = canvas.getContext("2d");
+      const box = 14;
+      const cells = canvas.width / box;
+      let snake = [], snakeDir = "RIGHT", food = null, snakeScore = 0, snakeTimer = null;
+      let bestSnake = 0;
+      try { bestSnake = Number(localStorage.getItem("tire_snake_best") || 0); } catch (e) {}
+      document.getElementById("pauseSnakeBest").textContent = bestSnake;
+
+      function spawnSnakeFood() {
+        return { x: Math.floor(Math.random() * cells) * box, y: Math.floor(Math.random() * cells) * box };
+      }
+
+      function drawSnake() {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        snake.forEach((part, idx) => {
+          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
+          ctx.fillRect(part.x + 1, part.y + 1, box - 2, box - 2);
+        });
+
+        const head = { x: snake[0].x, y: snake[0].y };
+        if (snakeDir === "LEFT") head.x -= box;
+        if (snakeDir === "RIGHT") head.x += box;
+        if (snakeDir === "UP") head.y -= box;
+        if (snakeDir === "DOWN") head.y += box;
+
+        if (head.x < 0) head.x = canvas.width - box;
+        if (head.x >= canvas.width) head.x = 0;
+        if (head.y < 0) head.y = canvas.height - box;
+        if (head.y >= canvas.height) head.y = 0;
+
+        if (snake.some(s => s.x === head.x && s.y === head.y)) {
+          clearInterval(snakeTimer);
+          snakeTimer = null;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 16px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Гру завершено! Зібрано: " + snakeScore, canvas.width / 2, canvas.height / 2);
+          return;
+        }
+
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          snakeScore += 1;
+          document.getElementById("pauseSnakeScore").textContent = snakeScore;
+          if (snakeScore > bestSnake) {
+            bestSnake = snakeScore;
+            try { localStorage.setItem("tire_snake_best", bestSnake); } catch (e) {}
+            document.getElementById("pauseSnakeBest").textContent = bestSnake;
+          }
+          food = spawnSnakeFood();
+        } else {
+          snake.pop();
+        }
+      }
+
+      function startSnakeGame() {
+        clearInterval(snakeTimer);
+        snake = [{ x: 7 * box, y: 7 * box }];
+        snakeDir = "RIGHT";
+        snakeScore = 0;
+        document.getElementById("pauseSnakeScore").textContent = "0";
+        food = spawnSnakeFood();
+        snakeTimer = setInterval(drawSnake, 145);
+      }
+
+      document.querySelectorAll(".snake-dir-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = btn.dataset.snakedir;
+          if (d === "LEFT" && snakeDir !== "RIGHT") snakeDir = "LEFT";
+          if (d === "RIGHT" && snakeDir !== "LEFT") snakeDir = "RIGHT";
+          if (d === "UP" && snakeDir !== "DOWN") snakeDir = "UP";
+          if (d === "DOWN" && snakeDir !== "UP") snakeDir = "DOWN";
+        });
+      });
+      document.getElementById("pauseSnakeStartBtn").addEventListener("click", startSnakeGame);
+
+      // 4. Шпаргалка маркувань та Раунд-таймер (3 хв / 1 хв)
+      let cardIdx = 0;
+      function renderFlashcard() {
+        const c = TIRE_FLASHCARDS[cardIdx];
+        document.getElementById("pauseCardCounter").textContent = `${cardIdx + 1} / ${TIRE_FLASHCARDS.length}`;
+        document.getElementById("pauseCardQuestion").textContent = c.q;
+        const aEl = document.getElementById("pauseCardAnswer");
+        aEl.textContent = c.a;
+        aEl.classList.add("hidden");
+      }
+      document.getElementById("pauseCardFlipBtn").addEventListener("click", () => {
+        document.getElementById("pauseCardAnswer").classList.toggle("hidden");
+      });
+      document.getElementById("pauseCardNextBtn").addEventListener("click", () => {
+        cardIdx = (cardIdx + 1) % TIRE_FLASHCARDS.length;
+        renderFlashcard();
+      });
+      renderFlashcard();
+
+      let roundSec = 180;
+      let isWorkRound = true;
+      let roundInterval = null;
+
+      function playRoundGong() {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(180, ac.currentTime + 0.7);
+          gain.gain.setValueAtTime(0.3, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.75);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.75);
+        } catch (e) {}
+      }
+
+      function renderRoundTimer() {
+        const m = String(Math.floor(roundSec / 60)).padStart(2, "0");
+        const s = String(roundSec % 60).padStart(2, "0");
+        const disp = document.getElementById("pauseTimerDisplay");
+        const phase = document.getElementById("pauseTimerPhase");
+        disp.textContent = `${m}:${s}`;
+        if (isWorkRound) {
+          disp.className = "rounded-2xl bg-emerald-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300";
+          phase.className = "rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300";
+          phase.textContent = "Раунд (3 хв)";
+        } else {
+          disp.className = "rounded-2xl bg-amber-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-amber-600 dark:text-amber-300";
+          phase.className = "rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-300";
+          phase.textContent = "Перерва (1 хв)";
+        }
+      }
+
+      document.getElementById("pauseTimerToggleBtn").addEventListener("click", function () {
+        if (roundInterval) {
+          clearInterval(roundInterval);
+          roundInterval = null;
+          this.textContent = "▶️ Продовжити";
+        } else {
+          this.textContent = "⏸️ Пауза";
+          roundInterval = setInterval(() => {
+            roundSec -= 1;
+            if (roundSec <= 0) {
+              playRoundGong();
+              isWorkRound = !isWorkRound;
+              roundSec = isWorkRound ? 180 : 60;
+            }
+            renderRoundTimer();
+          }, 1000);
+        }
+      });
+
+      document.getElementById("pauseTimerResetBtn").addEventListener("click", () => {
+        clearInterval(roundInterval);
+        roundInterval = null;
+        isWorkRound = true;
+        roundSec = 180;
+        document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт";
+        renderRoundTimer();
+      });
+    })();
 
     loadLocal();
     updateWorkerBadge();
