@@ -40,7 +40,7 @@
     .tg-btn:hover { filter: brightness(1.06); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
+  
     .cell-2048 {
       aspect-ratio: 1 / 1;
       border-radius: 0.75rem;
@@ -105,7 +105,7 @@
       <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Перевантажено: <b id="kpiOverload" class="tabular-nums">0</b></span>
     </section>
 
-    <!-- VIEW 1: СКЛАД -->
+    <!-- VIEW 1: СКЛАД (ПОШУК ТА КАРТКИ) -->
     <section id="viewCatalog" class="space-y-2.5">
       <div class="surface rounded-2xl border p-2.5 shadow-sm space-y-2">
         <div class="relative">
@@ -171,7 +171,7 @@
       <div id="palletsGrid" class="grid grid-cols-2 gap-2.5 sm:grid-cols-4"></div>
     </section>
 
-    <!-- VIEW 3: СТАТИСТИКА -->
+    <!-- VIEW 3: ПОВНИЙ БЛОК СТАТИСТИКИ (13 РОЗДІЛІВ ЯК У БОТІ) -->
     <section id="viewStats" class="hidden space-y-3">
       <div class="surface rounded-2xl border p-3.5 shadow-sm space-y-2.5">
         <div class="flex items-center justify-between">
@@ -195,16 +195,17 @@
           <button type="button" data-stat="full" class="stat-menu-btn col-span-2 sm:col-span-3 rounded-xl px-3 py-2 text-xs font-semibold text-center transition">📋 Повна</button>
         </div>
       </div>
+
       <div id="statsContentArea" class="space-y-3"></div>
     </section>
 
-    <!-- VIEW 4: ОПТИМІЗАЦІЯ -->
+    <!-- VIEW 4: ОПТИМІЗАЦІЯ (/optimize, /unload, /cleanup) -->
     <section id="viewOptimize" class="hidden space-y-3">
       <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold">🧹 Оптимізація палет (1–44)</h2>
-            <p class="text-hint text-xs">Усунення перевантаження (&gt;16 шт.) та ущільнення палет</p>
+            <p class="text-hint text-xs">Усунення перевантаження (&gt;16 шт.) та ущільнення палет як у команді /optimize</p>
           </div>
           <div class="flex gap-1.5">
             <button type="button" data-optmode="min" class="opt-mode-btn rounded-xl px-3 py-1.5 text-xs font-semibold transition">Мінімум палет</button>
@@ -213,77 +214,49 @@
         </div>
         <div id="optSummaryKPIs" class="grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
         <div class="flex flex-wrap gap-2 pt-1">
-          <button id="applyOptPlanBtn" type="button" class="tg-btn flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-sm disabled:opacity-40">✅ Застосувати план</button>
-          <button id="undoOptPlanBtn" type="button" class="surface hidden rounded-xl border px-4 py-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400">↩️ Скасувати оптимізацію</button>
+          <button id="applyOptPlanBtn" type="button" class="tg-btn flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-sm disabled:opacity-40">
+            ✅ Застосувати план
+          </button>
+          <button id="undoOptPlanBtn" type="button" class="surface hidden rounded-xl border px-4 py-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+            ↩️ Скасувати оптимізацію
+          </button>
+          <button id="exportOptPdfBtn" type="button" class="surface rounded-xl border px-3 py-2.5 text-xs font-semibold">📄 PDF</button>
           <button id="exportOptXlsxBtn" type="button" class="surface rounded-xl border px-3 py-2.5 text-xs font-semibold">📊 Excel</button>
-          <button id="cleanupZeroBtn" type="button" class="rounded-xl border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-500">🧹 Очистити 0 шт.</button>
+          <button id="cleanupZeroBtn" type="button" class="rounded-xl border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-500">
+            🧹 Очистити 0 шт.
+          </button>
         </div>
       </div>
+
       <div id="optMovesList" class="surface rounded-2xl border p-4 shadow-sm space-y-2"></div>
     </section>
 
-    <!-- VIEW 5: ПАУЗА (КВІЗ, МІНІ-ВІКІПЕДІЯ АВТОШИН, 2048, ЗМІЙКА, ТАЙМЕР) -->
+    <!-- VIEW 5: ПАУЗА (ІГРИ, ВІКТОРИНА ПО АРТИКУЛАХ, ШПАРГАЛКА ТА ТАЙМЕР) -->
     <section id="viewPause" class="hidden space-y-3">
       <div class="surface rounded-2xl border p-2 shadow-sm">
-        <div class="grid grid-cols-5 gap-1">
-          <button type="button" data-pausepane="quiz" class="pause-sub-btn rounded-xl py-2 text-[11px] font-semibold transition">🧠 Квіз</button>
-          <button type="button" data-pausepane="wiki" class="pause-sub-btn rounded-xl py-2 text-[11px] font-semibold transition">📚 Вікі</button>
-          <button type="button" data-pausepane="game2048" class="pause-sub-btn rounded-xl py-2 text-[11px] font-semibold transition">🛞 2048</button>
-          <button type="button" data-pausepane="snake" class="pause-sub-btn rounded-xl py-2 text-[11px] font-semibold transition">🐍 Змійка</button>
-          <button type="button" data-pausepane="relax" class="pause-sub-btn rounded-xl py-2 text-[11px] font-semibold transition">⏱️ Таймер</button>
+        <div class="grid grid-cols-4 gap-1">
+          <button type="button" data-pausepane="quiz" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🎯 Артикули</button>
+          <button type="button" data-pausepane="game2048" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🛞 2048</button>
+          <button type="button" data-pausepane="snake" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">🐍 Змійка</button>
+          <button type="button" data-pausepane="relax" class="pause-sub-btn rounded-xl py-2 text-xs font-semibold transition">☕ Корисне</button>
         </div>
       </div>
 
-      <!-- 1. КВІЗ -->
+      <!-- Sub-pane 1: Вікторина складу (на реальних даних state.tires) -->
       <div id="pausePaneQuiz" class="surface rounded-2xl border p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm font-bold">🧠 Шинний Квіз</h2>
-            <p class="text-hint text-[11px]">Індекси навантаження і швидкості, DOT, позначки та склад</p>
+            <h2 class="text-sm font-bold">🎯 Тренування складу</h2>
+            <p class="text-hint text-[11px]">Вгадай артикул або палету зі своєї таблиці</p>
           </div>
-          <div class="flex items-center gap-1.5 text-xs font-bold">
-            <span class="rounded-lg bg-amber-500/15 px-2 py-1 text-amber-600 dark:text-amber-300">Серія: <b id="pauseQuizStreak">0</b></span>
-            <span class="rounded-lg bg-sky-500/15 px-2 py-1 text-sky-600 dark:text-sky-300">Бали: <b id="pauseQuizScore">0</b></span>
-          </div>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" data-qcat="mixed" class="qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">🎲 Мікс</button>
-          <button type="button" data-qcat="tech" class="qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">⚖️ Індекси і DOT</button>
-          <button type="button" data-qcat="stock" class="qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition">📦 Склад і палети</button>
-        </div>
-        <div class="flex items-center justify-between text-[11px] text-hint">
-          <span id="pauseQuizTopicBadge" class="rounded-full bg-slate-500/15 px-2.5 py-0.5 font-semibold">Тема: —</span>
-          <span id="pauseQuizProgress">Питання #1</span>
+          <span class="rounded-full bg-sky-500/15 px-2.5 py-1 text-xs font-bold text-sky-600 dark:text-sky-300">Бали: <b id="pauseQuizScore">0</b></span>
         </div>
         <div id="pauseQuizQuestion" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs leading-relaxed"></div>
-        <div id="pauseQuizOptions" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
-        <div id="pauseQuizExplain" class="hidden rounded-xl border p-3 text-xs leading-relaxed" style="border-color: var(--tg-border);"></div>
+        <div id="pauseQuizOptions" class="grid grid-cols-2 gap-2"></div>
         <button id="pauseQuizNextBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">➡️ Наступне питання</button>
       </div>
 
-      <!-- 2. МІНІ-ВІКІПЕДІЯ АВТОШИН -->
-      <div id="pausePaneWiki" class="hidden space-y-3">
-        <div class="surface rounded-2xl border p-3.5 shadow-sm space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">📚 Міні-вікіпедія автошин</h2>
-            <span class="text-hint text-[11px]">Довідник</span>
-          </div>
-          <div class="relative">
-            <span class="text-hint pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs">🔎</span>
-            <input id="wikiSearchInput" type="text" placeholder="Пошук: 91H, XL, 3PMSF, DOT, 205/55R16..."
-              class="surface w-full rounded-xl border py-2 pl-8 pr-3 text-xs outline-none focus:ring-2 focus:ring-sky-500/40" />
-          </div>
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button type="button" data-wikitab="load" class="wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">⚖️ Навантаження (LI)</button>
-            <button type="button" data-wikitab="speed" class="wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">🚀 Швидкість (SI)</button>
-            <button type="button" data-wikitab="marks" class="wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">🏷️ Позначки</button>
-            <button type="button" data-wikitab="size" class="wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition">📏 Розміри і DOT</button>
-          </div>
-        </div>
-        <div id="wikiContentArea" class="space-y-2.5"></div>
-      </div>
-
-      <!-- 3. 2048 -->
+      <!-- Sub-pane 2: Шинний 2048 -->
       <div id="pausePane2048" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -299,7 +272,7 @@
         <button id="pause2048ResetBtn" type="button" class="surface w-full rounded-xl border py-2 text-xs font-semibold active:scale-95">🔄 Нова гра</button>
       </div>
 
-      <!-- 4. ЗМІЙКА -->
+      <!-- Sub-pane 3: Змійка на складі -->
       <div id="pausePaneSnake" class="hidden surface rounded-2xl border p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -323,8 +296,21 @@
         <button id="pauseSnakeStartBtn" type="button" class="tg-btn w-full rounded-xl py-2.5 text-xs font-semibold shadow-sm active:scale-95">▶️ Старт / Перезапуск</button>
       </div>
 
-      <!-- 5. ТАЙМЕР -->
+      <!-- Sub-pane 4: Корисні картки-шпаргалки та Раунд-таймер -->
       <div id="pausePaneRelax" class="hidden space-y-3">
+        <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">💡 Шпаргалка маркувань шин</h2>
+            <span id="pauseCardCounter" class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-bold text-sky-600 dark:text-sky-300">1 / 7</span>
+          </div>
+          <div id="pauseCardQuestion" class="rounded-xl border-l-4 border-sky-500 bg-sky-500/10 p-3 text-xs font-semibold leading-relaxed"></div>
+          <div id="pauseCardAnswer" class="hidden rounded-xl bg-emerald-500/15 p-3 text-xs leading-relaxed text-emerald-700 dark:text-emerald-300"></div>
+          <div class="flex gap-2">
+            <button id="pauseCardFlipBtn" type="button" class="surface flex-1 rounded-xl border py-2 text-xs font-semibold active:scale-95">👁️ Відповідь</button>
+            <button id="pauseCardNextBtn" type="button" class="tg-btn flex-1 rounded-xl py-2 text-xs font-semibold shadow-sm active:scale-95">Далі ➡️</button>
+          </div>
+        </div>
+
         <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-sm font-bold">⏱️ Раунд-таймер (3 хв / 1 хв)</h2>
@@ -389,6 +375,7 @@
             <input id="newSizeInput" type="text" required placeholder="205/55R16" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
           </div>
         </div>
+        <p id="addCodeLookupHint" class="hidden rounded-xl bg-sky-500/10 px-3 py-1.5 text-[11px] font-medium text-sky-700 dark:text-sky-300"></p>
         <div>
           <label for="newNameInput" class="mb-1 block text-xs font-semibold">Тип (модель) резини</label>
           <input id="newNameInput" type="text" required placeholder="Автошина 205/55R16 94H HANKOOK W636, зима" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
@@ -411,7 +398,7 @@
       <p id="moveItemTitle" class="text-xs font-semibold"></p>
       <form id="moveItemForm" class="space-y-3">
         <div>
-          <label for="moveToInput" class="mb-1 block text-xs font-semibold">Куди перемістити</label>
+          <label for="moveToInput" class="mb-1 block text-xs font-semibold">Куди перемістити (№ палети або вітрина зал/вулиця/фасад)</label>
           <input id="moveToInput" type="text" required placeholder="Напр. 14 або вітрина зал" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
         </div>
         <div>
@@ -426,7 +413,7 @@
     </div>
   </div>
 
-  <!-- Modal: Move Pallet -->
+  <!-- Modal: Move Entire Pallet -->
   <div id="movePalletModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
     <div class="surface w-full max-w-md rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
       <div class="flex items-center justify-between">
@@ -439,7 +426,7 @@
           <select id="mpFromSelect" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none"></select>
         </div>
         <div>
-          <label for="mpToInput" class="mb-1 block text-xs font-semibold">Куди</label>
+          <label for="mpToInput" class="mb-1 block text-xs font-semibold">Куди (№ палети або вітрина зал/вулиця/фасад)</label>
           <input id="mpToInput" type="text" required placeholder="Напр. 22" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
         </div>
         <div class="flex gap-2 pt-1">
@@ -465,6 +452,20 @@
           <button type="submit" class="tg-btn flex-1 rounded-xl py-2 text-xs font-semibold shadow-sm">Зберегти</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Analogs -->
+  <div id="analogsModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
+    <div class="surface flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl">
+      <div class="mb-3 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">🔁 Аналоги в наявності</h3>
+          <p id="analogsSubtitle" class="text-hint text-xs"></p>
+        </div>
+        <button id="closeAnalogsBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
+      </div>
+      <div id="analogsBody" class="flex-1 overflow-y-auto space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -505,17 +506,22 @@
           </div>
         </div>
         <div id="calcDiffBox" class="rounded-xl bg-sky-500/10 p-3 text-xs space-y-1"></div>
+        <div>
+          <h4 class="mb-1.5 text-xs font-bold">Допустимі заміни (&le; 3%) на складі:</h4>
+          <div id="calcStockMatches" class="space-y-1.5 text-xs"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Worker -->
+  <!-- Modal: Worker Name (for browser shortcut) -->
   <div id="workerModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
     <div class="surface w-full max-w-xs rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-bold">👤 Хто працює зі складом?</h3>
         <button id="closeWorkerBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
       </div>
+      <p class="text-hint text-xs">Це ім’я записуватиметься в аркуш «Історія» при роботі з ярлика браузера.</p>
       <form id="workerForm" class="space-y-3">
         <input id="workerInput" type="text" required placeholder="Наприклад: Сергій" class="surface w-full rounded-xl border px-3 py-2 text-sm font-semibold outline-none" />
         <button type="submit" class="tg-btn w-full rounded-xl py-2 text-xs font-semibold shadow-sm">Зберегти ім’я</button>
@@ -526,32 +532,30 @@
   <div id="toastEl" class="pointer-events-none fixed left-1/2 top-16 z-50 hidden -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-lg dark:bg-slate-100 dark:text-slate-900"></div>
 
   <script>
-    const FALLBACK_TIRES = [
-      { id: 1, row: 4, pallet: "2", code: "40769154", size: "205/55R16", name: "Автошина 205/55R16 91T AOSEN HW518+, зима", qty: 15 },
-      { id: 2, row: 5, pallet: "2", code: "40763672", size: "185/60R15", name: "Автошина 185/60R15 XL 88H TRIANGLE TW401, зима", qty: 4 },
-      { id: 3, row: 6, pallet: "3", code: "40763675", size: "205/55R16", name: "Автошина 205/55R16 91R MARSHAL KW31, зима", qty: 5 },
-      { id: 4, row: 7, pallet: "4", code: "40745801", size: "215/55R17", name: "Автошина 215/55R17 PETLAS W661 98T, зима", qty: 6 },
-      { id: 5, row: 8, pallet: "5", code: "40714523", size: "195/65R15", name: "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", qty: 8 },
-      { id: 6, row: 9, pallet: "вітрина зал", code: "40763596", size: "205/65R16", name: "Автошина 205/65R16 95H HANKOOK W462, зима", qty: 2 }
-    ];
-
+    const INITIAL_TIRES = [{"id": 1, "row": 4, "pallet": "2", "code": "40769154", "size": "205/55R16", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "qty": 15}, {"id": 2, "row": 5, "pallet": "2", "code": "40763672", "size": "185/60R15", "name": "Автошина 185/60R15 XL 88H TRIANGLE TW401 , зима", "qty": 1}, {"id": 3, "row": 6, "pallet": "3", "code": "40763675", "size": "205/55R16", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 5}, {"id": 4, "row": 7, "pallet": "3", "code": "40769020", "size": "205/55R16", "name": "Автошина 205/55R16 PREMIORRI Vimero 4Seasons 94V XL, літо", "qty": 1}, {"id": 5, "row": 8, "pallet": "3", "code": "40763645", "size": "165/70R14", "name": "Автошина 165/70R14 81T POWERTRAC SNOWTOUR PRO XL 85T, зима", "qty": 3}, {"id": 6, "row": 9, "pallet": "4", "code": "40745801", "size": "215/55R17", "name": "Автошина 215/55R17 PETLAS W661 98T, зима", "qty": 2}, {"id": 7, "row": 10, "pallet": "4", "code": "40745754", "size": "205/55R16", "name": "Автошина 205/55R16 91T PETLAS W661, зима", "qty": 1}, {"id": 8, "row": 11, "pallet": "4", "code": "40763628", "size": "185/65R14", "name": "Автошина 185/65R14 86T POWERTRAC SNOWTOUR PRO, зима", "qty": 1}, {"id": 9, "row": 12, "pallet": "4", "code": "40763779", "size": "205/65R15", "name": "Автошина 205/65R15 MARSHAL KW31 99R, зима", "qty": 1}, {"id": 10, "row": 13, "pallet": "4", "code": "40745905", "size": "185/60R14", "name": "Автошина 185/60R14 82T TRIANGLE TR777, зима", "qty": 1}, {"id": 11, "row": 14, "pallet": "5", "code": "40714523", "size": "195/65R15", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "qty": 2}, {"id": 12, "row": 15, "pallet": "5", "code": "40763622", "size": "205/65R15", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "qty": 8}, {"id": 13, "row": 16, "pallet": "6", "code": "40763629", "size": "185/70R14", "name": "Автошина 185/70R14 88T TRIANGLE TW401,зима", "qty": 1}, {"id": 14, "row": 17, "pallet": "6", "code": "40769204", "size": "215/65R16", "name": "Автошина 215/65R16 HIFLY WIN-TURI 212 98H,зима", "qty": 5}, {"id": 15, "row": 18, "pallet": "6", "code": "40763779", "size": "205/65R15", "name": "Автошина 205/65R15 MARSHAL KW31 99R,зима", "qty": 2}, {"id": 16, "row": 19, "pallet": "7", "code": "40763779", "size": "205/65R15", "name": "Автошина 205/65R15 MARSHAL KW31 99R,зима", "qty": 3}, {"id": 17, "row": 20, "pallet": "7", "code": "40763596", "size": "205/65R16", "name": "Автошина 205/65R16H 95H HANKOOK W462, зима", "qty": 3}, {"id": 18, "row": 21, "pallet": "7", "code": "40745816", "size": "205/65R15", "name": "Автошина 205/65R15 94T PETLAS W661,зима", "qty": 1}, {"id": 19, "row": 22, "pallet": "7", "code": "40769020", "size": "205/55R16", "name": "Автошина 205/55R16 PREMIORRI Vimero 4Seasons 94V XL, літо", "qty": 1}, {"id": 20, "row": 23, "pallet": "7", "code": "40745903", "size": "175/65R14", "name": "Автошина 175/65R14 86T HANKOOK W462 XL,зима", "qty": 2}, {"id": 21, "row": 24, "pallet": "7", "code": "40763668", "size": "175/65R14", "name": "Автошина 175/65R14 82T PETLAS SNOWMASTER 2,зима", "qty": 1}, {"id": 22, "row": 25, "pallet": "7", "code": "40745926", "size": "185/60R14", "name": "Автошина 185/60R14 82H PETLAS SNOWMASTER 2,зима", "qty": 1}, {"id": 23, "row": 26, "pallet": "8", "code": "40763622", "size": "205/65R15", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "qty": 5}, {"id": 24, "row": 27, "pallet": "8", "code": "40745925", "size": "185/60R14", "name": "Автошина 185/60R14 82T POWERTRAC SNOWTOUR PRO, зима", "qty": 1}, {"id": 25, "row": 28, "pallet": "9", "code": "40745905", "size": "185/60R14", "name": "Автошина 185/60R14 82T TRIANGLE TR777,зима", "qty": 12}, {"id": 26, "row": 29, "pallet": "10", "code": "40769153", "size": "195/65R15", "name": "Автошина 195/65R15 91T AOSEN HW518+, зима", "qty": 8}, {"id": 27, "row": 30, "pallet": "11", "code": "40745640", "size": "205/60R16", "name": "Автошина 205/60/R16 92H PREMIORRI VIAMAGGIORE Z PLUS,зима", "qty": 6}, {"id": 28, "row": 31, "pallet": "11", "code": "40769160", "size": "205/60R16", "name": "Автошина 205/60R16 92T AOSEN HW518+, зима", "qty": 2}, {"id": 29, "row": 32, "pallet": "11", "code": "40769153", "size": "195/65R15", "name": "Автошина 195/65R15 91T AOSEN HW518+, зима", "qty": 2}, {"id": 30, "row": 33, "pallet": "12", "code": "40714805", "size": "185/65R14", "name": "Автошина 185/65R14 86T TRIANGLE TR777", "qty": 3}, {"id": 31, "row": 34, "pallet": "12", "code": "40763699", "size": "205/55R16", "name": "Автошина 205/55R16 94H HANKOOK W636 XL,зима", "qty": 3}, {"id": 32, "row": 35, "pallet": "13", "code": "40763777", "size": "195/65R15", "name": "Автошина 195/65R15 TRIANGLE TR777 91T,зима", "qty": 4}, {"id": 33, "row": 36, "pallet": "13", "code": "40745183", "size": "205/60R16", "name": "Автошина 205/60R16 96R TRIANGLE PL01", "qty": 4}, {"id": 34, "row": 37, "pallet": "13", "code": "40763565", "size": "175/65R14", "name": "Автошина 175/65R14 82T PETLAS W661,зима", "qty": 3}, {"id": 35, "row": 38, "pallet": "16", "code": "40745183", "size": "205/60R16", "name": "Автошина 205/60R16 96R TRIANGLE PL01", "qty": 2}, {"id": 36, "row": 39, "pallet": "16", "code": "40763699", "size": "205/55R16", "name": "Автошина 205/55R16 94H HANKOOK W636 XL,зима", "qty": 3}, {"id": 37, "row": 40, "pallet": "18", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 2}, {"id": 38, "row": 41, "pallet": "18", "code": "40763827", "size": "185/65R15", "name": "Автошина 185/65R15 TRIANGLE TR777 92T, XLзима", "qty": 3}, {"id": 39, "row": 42, "pallet": "18", "code": "40763742", "size": "215/55R17", "name": "Автошина 215/55R17 98V PETLAS SNOWMASTER 2 SPORT XL,зима", "qty": 4}, {"id": 40, "row": 43, "pallet": "19", "code": "40714519", "size": "185/60R14", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "qty": 2}, {"id": 41, "row": 44, "pallet": "19", "code": "40763699", "size": "205/55R16", "name": "Автошина 205/55R16 94H HANKOOK W636 XL,зима", "qty": 2}, {"id": 42, "row": 45, "pallet": "19", "code": "40769193", "size": "185/60R14", "name": "Автошина 185/60R14 HIFLY WIN-TURI 212 82T,зима", "qty": 3}, {"id": 43, "row": 46, "pallet": "20", "code": "40763802", "size": "215/65R16", "name": "Автошина 215/65R16 102H TRIANGLE TW401 XL,зима", "qty": 16}, {"id": 44, "row": 47, "pallet": "21", "code": "40763802", "size": "215/65R16", "name": "Автошина 215/65R16 102H TRIANGLE TW401 XL,зима", "qty": 15}, {"id": 45, "row": 48, "pallet": "23", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 18}, {"id": 46, "row": 49, "pallet": "24", "code": "40745904", "size": "175/70R14", "name": "Автошина 175/70R14 88T TRIANGLE TR777 XL,зима", "qty": 1}, {"id": 47, "row": 50, "pallet": "26", "code": "40769155", "size": "215/55R16", "name": "Автошина 215/55R16 93T AOSEN HW518, зима", "qty": 6}, {"id": 48, "row": 51, "pallet": "26", "code": "40769159", "size": "225/50R17", "name": "Автошина 225/50R17 94T AOSEN HW518, зима", "qty": 2}, {"id": 49, "row": 52, "pallet": "27", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 1}, {"id": 50, "row": 53, "pallet": "27", "code": "40763671", "size": "185/60R15", "name": "Автошина 185/60R15 XL 88H POWERTRAC SNOWTOUR PRO, зима", "qty": 1}, {"id": 51, "row": 54, "pallet": "27", "code": "40745375", "size": "185/65R14", "name": "Автошина 185/65R14 Estrada Samurai 86T , зима", "qty": 6}, {"id": 52, "row": 55, "pallet": "27", "code": "40763675", "size": "205/55R16", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 2}, {"id": 53, "row": 56, "pallet": "27", "code": "40763622", "size": "205/65R15", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "qty": 2}, {"id": 54, "row": 57, "pallet": "27", "code": "40763672", "size": "185/60R15", "name": "Автошина 185/60R15 XL 88H TRIANGLE TW401 , зима", "qty": 1}, {"id": 55, "row": 58, "pallet": "28", "code": "40745903", "size": "175/65R14", "name": "Автошина 175/65R14 86T HANKOOK W462 XL,зима", "qty": 4}, {"id": 56, "row": 59, "pallet": "28", "code": "40745908", "size": "185/65R15", "name": "Автошина 185/65R15 92T HANKOOK XL IZ2 W462,зима", "qty": 1}, {"id": 57, "row": 60, "pallet": "28", "code": "40763596", "size": "205/65R16", "name": "Автошина 205/65R16H 95H HANKOOK W462, зима", "qty": 8}, {"id": 58, "row": 61, "pallet": "29", "code": "40763675", "size": "205/55R16", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 3}, {"id": 59, "row": 62, "pallet": "29", "code": "40763779", "size": "205/65/R15", "name": "Автошина 205/65R15 MARSHAL KW31 99R,зима", "qty": 1}, {"id": 60, "row": 63, "pallet": "29", "code": "40745800", "size": "215/55R16", "name": "Автошина 215/55R16 PETLAS W661 97T XL,зима", "qty": 4}, {"id": 61, "row": 64, "pallet": "29", "code": "40745801", "size": "215/55R17", "name": "Автошина 215/55R17 PETLAS W661 98T,зима", "qty": 1}, {"id": 62, "row": 65, "pallet": "29", "code": "40745803", "size": "215/55R17", "name": "Автошина 225/50/R17 98T W661 PETLAS,зима", "qty": 3}, {"id": 63, "row": 66, "pallet": "29", "code": "40745816", "size": "205/65R15", "name": "Автошина 205/65R15 94T PETLAS W661,зима", "qty": 2}, {"id": 64, "row": 67, "pallet": "30", "code": "40763622", "size": "205/65R15", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "qty": 16}, {"id": 65, "row": 68, "pallet": "31", "code": "40769020", "size": "205/55R16", "name": "Автошина 205/55R16 PREMIORRI Vimero 4Seasons 94V XL, літо", "qty": 3}, {"id": 66, "row": 69, "pallet": "31", "code": "40763772", "size": "225/50R17", "name": "Автошина 225/50R17 94H Horizon HW508, зима", "qty": 1}, {"id": 67, "row": 70, "pallet": "31", "code": "40763668", "size": "175/65R14", "name": "Автошина 175/65R14 82T PETLAS SNOWMASTER 2,зима", "qty": 1}, {"id": 68, "row": 71, "pallet": "32", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 9}, {"id": 69, "row": 72, "pallet": "32", "code": "40763643", "size": "195/65R15", "name": "Автошина 195/65R15 MARSHAL KW31 91R,зима", "qty": 6}, {"id": 70, "row": 73, "pallet": "вітрина вулиця", "code": "40714519", "size": "185/60R14", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "qty": 1}, {"id": 71, "row": 74, "pallet": "вітрина вулиця", "code": "40714523", "size": "195/65R15", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "qty": 1}, {"id": 72, "row": 75, "pallet": "вітрина вулиця", "code": "40735206", "size": "175/70R13", "name": "Автошина 175/70R13 82T Rosava БЦ-20, всесезонка", "qty": 1}, {"id": 73, "row": 76, "pallet": "вітрина вулиця", "code": "40763668", "size": "175/65R14", "name": "Автошина 175/65R14 82T PETLAS SNOWMASTER 2,зима", "qty": 1}, {"id": 74, "row": 77, "pallet": "вітрина вулиця", "code": "40745375", "size": "185/65R14", "name": "Автошина 185/65R14 Estrada Samurai 86T , зима", "qty": 1}, {"id": 75, "row": 78, "pallet": "вітрина вулиця", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 1}, {"id": 76, "row": 79, "pallet": "вітрина вулиця", "code": "40745633", "size": "185/65R15", "name": "Автошина 185/65R15 88H PREMIORRI VIAMAGGIORE Z PLUS,зима", "qty": 1}, {"id": 77, "row": 80, "pallet": "вітрина вулиця", "code": "40745706", "size": "175/65R14", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "qty": 1}, {"id": 78, "row": 81, "pallet": "вітрина вулиця", "code": "40769195", "size": "185/65R14", "name": "Автошина 185/65R14 HIFLY WIN-TURI 212 86T,зима", "qty": 1}, {"id": 79, "row": 82, "pallet": "вітрина вулиця", "code": "40769153", "size": "195/65R15", "name": "Автошина 195/65R15 91T AOSEN HW518+, зима", "qty": 1}, {"id": 80, "row": 83, "pallet": "вітрина вулиця", "code": "40763777", "size": "195/65R15", "name": "Автошина 195/65R15 TRIANGLE TR777 91T,зима", "qty": 1}, {"id": 81, "row": 84, "pallet": "вітрина вулиця", "code": "40769198", "size": "205/55R16", "name": "Автошина 205/55R16 HIFLY WIN-TURI 212 91H,зима", "qty": 1}, {"id": 82, "row": 85, "pallet": "вітрина вулиця", "code": "40769160", "size": "205/60R16", "name": "Автошина 205/60R16 92T AOSEN HW518+, зима", "qty": 1}, {"id": 83, "row": 86, "pallet": "вітрина вулиця", "code": "40769199", "size": "205/60R16", "name": "Автошина 205/60R16 HIFLY WIN-TURI 212 92H,зима", "qty": 1}, {"id": 84, "row": 87, "pallet": "вітрина вулиця", "code": "40769200", "size": "205/65R15", "name": "Автошина 205/65R15 HIFLY WIN-TURI 212 94H,зима", "qty": 1}, {"id": 85, "row": 88, "pallet": "вітрина вулиця", "code": "40769155", "size": "215/55R16", "name": "Автошина 215/55R16 93T AOSEN HW518, зима", "qty": 1}, {"id": 86, "row": 89, "pallet": "вітрина вулиця", "code": "40769203", "size": "215/60R17", "name": "Автошина 215/60R17 HIFLY WIN-TURI 212 96H,зима", "qty": 1}, {"id": 87, "row": 90, "pallet": "вітрина вулиця", "code": "40769159", "size": "225/50R17", "name": "Автошина 225/50R17 94T AOSEN HW518, зима", "qty": 1}, {"id": 88, "row": 91, "pallet": "вітрина вулиця", "code": "40745922", "size": "175/70R13", "name": "Автошина 175/70R13 82T PETLAS SNOWMASTER 2, зима", "qty": 1}, {"id": 89, "row": 92, "pallet": "вітрина вулиця", "code": "40745926", "size": "185/60R14", "name": "Автошина 185/60R14 82H PETLAS SNOWMASTER 2,зима", "qty": 2}, {"id": 90, "row": 93, "pallet": "вітрина вулиця", "code": "40752325", "size": "195/65R15", "name": "Автошина 195/65R15 MATADOR MP62 ALL WHETHER EVO 91H, всесезона", "qty": 1}, {"id": 91, "row": 94, "pallet": "вітрина зал", "code": "40745186", "size": "155/70R13", "name": "Автошина 155/70R13 75T ROSAVA WQ-101,зима", "qty": 1}, {"id": 92, "row": 95, "pallet": "вітрина зал", "code": "40735206", "size": "175/70R13", "name": "Автошина 175/70R13 82T Rosava БЦ-20, всесезонка", "qty": 1}, {"id": 93, "row": 96, "pallet": "вітрина зал", "code": "40745922", "size": "175/70R13", "name": "Автошина 175/70R13 82T PETLAS SNOWMASTER 2, зима", "qty": 1}, {"id": 94, "row": 97, "pallet": "вітрина зал", "code": "40769191", "size": "175/70R13", "name": "Автошина 175/70R13 HIFLY WIN-TURI 212 82T,зима", "qty": 3}, {"id": 95, "row": 98, "pallet": "вітрина зал", "code": "40745757", "size": "175/70R13", "name": "Автошина 175/70R13 82T PETLAS W661 , зима", "qty": 1}, {"id": 96, "row": 99, "pallet": "вітрина зал", "code": "40745318", "size": "175/70R13", "name": "Автошина 175/70R13 ESTRADA SAMURAI 82T,зима", "qty": 1}, {"id": 97, "row": 100, "pallet": "вітрина зал", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 1}, {"id": 98, "row": 101, "pallet": "вітрина зал", "code": "40763645", "size": "165/70R14", "name": "Автошина 165/70R14 81T POWERTRAC SNOWTOUR PRO XL 85T, зима", "qty": 1}, {"id": 99, "row": 102, "pallet": "вітрина зал", "code": "40745706", "size": "175/65R14", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "qty": 1}, {"id": 100, "row": 103, "pallet": "вітрина зал", "code": "40745903", "size": "175/65R14", "name": "Автошина 175/65R14 86T HANKOOK W462 XL,зима", "qty": 1}, {"id": 101, "row": 104, "pallet": "вітрина зал", "code": "40763668", "size": "175/65R14", "name": "Автошина 175/65R14 82T PETLAS SNOWMASTER 2,зима", "qty": 1}, {"id": 102, "row": 105, "pallet": "вітрина зал", "code": "40769150", "size": "175/65R14", "name": "Автошина 175/65R14 82T AOSEN DW02, зима", "qty": 1}, {"id": 103, "row": 106, "pallet": "вітрина зал", "code": "40763807", "size": "175/65R14", "name": "Автошина 175/65R14 86H PREMIORRI Vimero 4Seasons, в.с", "qty": 1}, {"id": 104, "row": 107, "pallet": "вітрина зал", "code": "40714805", "size": "185/65R14", "name": "Автошина 185/65R14 86T TRIANGLE TR777", "qty": 2}, {"id": 105, "row": 108, "pallet": "вітрина зал", "code": "40745375", "size": "185/65R14", "name": "Автошина 185/65R14 Estrada Samurai 86T , зима", "qty": 1}, {"id": 106, "row": 109, "pallet": "вітрина зал", "code": "40769195", "size": "185/65R14", "name": "Автошина 185/65R14 HIFLY WIN-TURI 212 86T,зима", "qty": 1}, {"id": 107, "row": 110, "pallet": "вітрина зал", "code": "40745926", "size": "185/60R14", "name": "Автошина 185/60R14 82H PETLAS SNOWMASTER 2,зима", "qty": 1}, {"id": 108, "row": 111, "pallet": "вітрина зал", "code": "40763628", "size": "185/65R14", "name": "Автошина 185/65R14 86T POWERTRAC SNOWTOUR PRO,зима", "qty": 1}, {"id": 109, "row": 112, "pallet": "вітрина зал", "code": "40745905", "size": "185/60R14", "name": "Автошина 185/60R14 82T TRIANGLE TR777,зима", "qty": 1}, {"id": 110, "row": 113, "pallet": "вітрина зал", "code": "40745925", "size": "185/60R14", "name": "Автошина 185/60R14 82T POWERTRAC SNOWTOUR PRO, зима", "qty": 1}, {"id": 111, "row": 114, "pallet": "вітрина зал", "code": "40745645", "size": "175/70R14", "name": "Автошина 175/70R14 88T ESTRADA Winterri,зима", "qty": 1}, {"id": 112, "row": 115, "pallet": "вітрина зал", "code": "40745904", "size": "175/70R14", "name": "Автошина 175/70R14 88T TRIANGLE TR777 XL,зима", "qty": 1}, {"id": 113, "row": 116, "pallet": "вітрина зал", "code": "40763672", "size": "185/60R15", "name": "Автошина 185/60R15 XL 88H TRIANGLE TW401 , зима", "qty": 1}, {"id": 114, "row": 117, "pallet": "вітрина зал", "code": "40763671", "size": "185/60R15", "name": "Автошина 185/60R15 XL 88H POWERTRAC SNOWTOUR PRO, зима", "qty": 1}, {"id": 115, "row": 118, "pallet": "вітрина зал", "code": "40745908", "size": "185/65R15", "name": "Автошина 185/65R15 92T HANKOOK XL IZ2 W462,зима", "qty": 1}, {"id": 116, "row": 119, "pallet": "вітрина зал", "code": "40763673", "size": "185/65R15", "name": "Автошина 185/65R15 92R MARSHAL KW31 XL ,зима", "qty": 1}, {"id": 117, "row": 120, "pallet": "вітрина зал", "code": "40752325", "size": "195/65R15", "name": "Автошина 195/65R15 MATADOR MP62 ALL WHETHER EVO 91H, всесезона", "qty": 1}, {"id": 118, "row": 121, "pallet": "вітрина зал", "code": "40763764", "size": "195/65R15", "name": "Автошина 195/65R15 91T Horizon HW508, зима [ЧВ-10%]/ Акц. - ПАК", "qty": 1}, {"id": 119, "row": 122, "pallet": "вітрина зал", "code": "40769153", "size": "195/65R15", "name": "Автошина 195/65R15 91T AOSEN HW518+, зима", "qty": 1}, {"id": 120, "row": 123, "pallet": "вітрина зал", "code": "40714523", "size": "195/65R15", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "qty": 1}, {"id": 121, "row": 124, "pallet": "вітрина зал", "code": "40763622", "size": "205/65R15", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "qty": 1}, {"id": 122, "row": 125, "pallet": "вітрина зал", "code": "40745816", "size": "205/65R15", "name": "Автошина 205/65R15 94T PETLAS W661,зима", "qty": 1}, {"id": 123, "row": 126, "pallet": "вітрина зал", "code": "40763675", "size": "205/55R16", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 1}, {"id": 124, "row": 127, "pallet": "вітрина зал", "code": "40763779", "size": "205/65R15", "name": "Автошина 205/65R15 MARSHAL KW31 99R,зима", "qty": 1}, {"id": 125, "row": 128, "pallet": "вітрина зал", "code": "40769020", "size": "205/55R16", "name": "Автошина 205/55R16 PREMIORRI Vimero 4Seasons 94V XL, літо", "qty": 1}, {"id": 126, "row": 129, "pallet": "вітрина зал", "code": "40769154", "size": "205/55R16", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "qty": 1}, {"id": 127, "row": 130, "pallet": "вітрина зал", "code": "40769160", "size": "205/60R16", "name": "Автошина 205/60R16 92T AOSEN HW518+, зима", "qty": 1}, {"id": 128, "row": 131, "pallet": "вітрина зал", "code": "40745754", "size": "205/55R16", "name": "Автошина 205/55R16 91T PETLAS W661,зима", "qty": 1}, {"id": 129, "row": 132, "pallet": "вітрина зал", "code": "40763596", "size": "205/65R16", "name": "Автошина 205/65R16H 95H HANKOOK W462, зима", "qty": 1}, {"id": 130, "row": 133, "pallet": "вітрина зал", "code": "40745801", "size": "215/55R17", "name": "Автошина 215/55R17 PETLAS W661 98T,зима", "qty": 1}, {"id": 131, "row": 134, "pallet": "вітрина зал", "code": "40763713", "size": "215/65R16", "name": "Автошина 215/65R16 102T HANKOOK W636 XL,зима", "qty": 1}, {"id": 132, "row": 135, "pallet": "вітрина зал", "code": "40714527", "size": "215/65R16", "name": "Автошина 215/65R16 98T Premiorri ViaMaggiore, зима", "qty": 1}, {"id": 133, "row": 136, "pallet": "вітрина зал", "code": "40763767", "size": "215/60R16", "name": "Автошина 215/60R16 95T Horizon HW508, зима [ЧВ-10%]/ Акц. - ПАК", "qty": 1}, {"id": 134, "row": 137, "pallet": "вітрина зал", "code": "40769159", "size": "225/50R17", "name": "Автошина 225/50R17 94T AOSEN HW518, зима", "qty": 1}, {"id": 135, "row": 138, "pallet": "вітрина зал", "code": "40763772", "size": "225/50R17", "name": "Автошина 225/50R17 94H Horizon HW508, зима [ЧВ-10%]/ Акц. - ПАК", "qty": 1}, {"id": 136, "row": 139, "pallet": "вітрина зал", "code": "40745803", "size": "225/50R17", "name": "Автошина 225/50/R17 98T W661 PETLAS,зима", "qty": 1}, {"id": 137, "row": 140, "pallet": "вітрина зал", "code": "40769203", "size": "215/60R17", "name": "Автошина 215/60R17 HIFLY WIN-TURI 212 96H,зима", "qty": 1}, {"id": 138, "row": 141, "pallet": "вітрина зал", "code": "40763768", "size": "205/55R16", "name": "Автошина 205/55R16 91T Horizon HW508, зима", "qty": 1}, {"id": 139, "row": 142, "pallet": "палети фасад", "code": "40745751", "size": "195/65R15", "name": "Автошина 195/65R15 91T PETLAS W661, зима", "qty": 4}, {"id": 140, "row": 143, "pallet": "палети фасад", "code": "40745801", "size": "215/55R17", "name": "Автошина 215/55R17 PETLAS W661 98T,зима", "qty": 4}, {"id": 141, "row": 144, "pallet": "палети фасад", "code": "40745928", "size": "185/65R14", "name": "Автошина 185/65R14 86T PETLAS SNOWMASTER 2,зима", "qty": 2}, {"id": 142, "row": 145, "pallet": "палети фасад", "code": "40769150", "size": "175/65R14", "name": "Автошина 175/65R14 82T AOSEN DW02, зима", "qty": 4}, {"id": 143, "row": 146, "pallet": "палети фасад", "code": "40769153", "size": "195/65R15", "name": "Автошина 195/65R15 91T AOSEN HW518+, зима", "qty": 4}, {"id": 144, "row": 147, "pallet": "палети фасад", "code": "40769159", "size": "225/50R17", "name": "Автошина 225/50R17 94T AOSEN HW518, зима", "qty": 4}, {"id": 145, "row": 148, "pallet": "палети фасад", "code": "40769190", "size": "175/65R14", "name": "Автошина 175/65R14 HIFLY WIN-TURI 212 82T,зима", "qty": 4}, {"id": 146, "row": 149, "pallet": "палети фасад", "code": "40769191", "size": "175/70R13", "name": "Автошина 175/70R13 HIFLY WIN-TURI 212 82T,зима", "qty": 4}, {"id": 147, "row": 150, "pallet": "палети фасад", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 4}, {"id": 148, "row": 151, "pallet": "палети фасад", "code": "40714805", "size": "185/65R14", "name": "Автошина 185/65R14 86T TRIANGLE TR777", "qty": 4}, {"id": 149, "row": 152, "pallet": "палети фасад", "code": "40745633", "size": "185/65R15", "name": "Автошина 185/65R15 88H PREMIORRI VIAMAGGIORE Z PLUS,зима", "qty": 2}, {"id": 150, "row": 153, "pallet": "палети фасад", "code": "40714523", "size": "195/65R15", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "qty": 0}, {"id": 151, "row": 154, "pallet": "палети фасад", "code": "40763777", "size": "195/65R15", "name": "Автошина 195/65R15 TRIANGLE TR777 91T,зима", "qty": 4}, {"id": 152, "row": 155, "pallet": "палети фасад", "code": "40714401", "size": "205/55R16", "name": "Автошина 205/55R16 91T Premiorri ViaMaggiore, зима", "qty": 4}, {"id": 153, "row": 156, "pallet": "палети фасад", "code": "40745640", "size": "205/60R16", "name": "Автошина 205/60/R16 92H PREMIORRI VIAMAGGIORE Z PLUS,зима", "qty": 4}, {"id": 154, "row": 157, "pallet": "палети фасад", "code": "40745183", "size": "205/60R16", "name": "Автошина 205/60R16 96R TRIANGLE PL01", "qty": 4}, {"id": 155, "row": 158, "pallet": "7", "code": "40763675", "size": "205/55R16", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 1}, {"id": 156, "row": 159, "pallet": "вітрина зал", "code": "40745817", "size": "215/55 R16", "name": "Автошина 215/55R16 97H PREMIORRI VIAMAGGIORE Z Plus, зима", "qty": 1}, {"id": 157, "row": 160, "pallet": "вітрина зал", "code": "40745903", "size": "175/65R14", "name": "Автошина 175/65R14 86T HANKOOK W462 XL,зима", "qty": 2}, {"id": 158, "row": 161, "pallet": "вітрина зал", "code": "40763675", "size": "205/55R16", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 2}, {"id": 159, "row": 162, "pallet": "вітрина зал", "code": "40769155", "size": "215/55R16", "name": "Автошина 215/55R16 93T AOSEN HW518, зима", "qty": 1}, {"id": 160, "row": 163, "pallet": "вітрина зал", "code": "40769204", "size": "215/65R16", "name": "Автошина 215/65R16 HIFLY WIN-TURI 212 98H,зима", "qty": 1}, {"id": 161, "row": 164, "pallet": "вітрина зал", "code": "40769198", "size": "205/55R16", "name": "Автошина 205/55R16 HIFLY WIN-TURI 212 91H,зима", "qty": 1}, {"id": 162, "row": 165, "pallet": "вітрина зал", "code": "40745625", "size": "205/55R16", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "qty": 1}, {"id": 163, "row": 166, "pallet": "вітрина зал", "code": "40763802", "size": "215/65R16", "name": "Автошина 215/65R16 102H TRIANGLE TW401 XL,зима", "qty": 1}, {"id": 164, "row": 167, "pallet": "вітрина зал", "code": "40769196", "size": "185/65R15", "name": "Автошина 185/65R15 HIFLY WIN-TURI 212 88T,зима", "qty": 1}, {"id": 165, "row": 168, "pallet": "вітрина зал", "code": "40763643", "size": "195/65R15", "name": "Автошина 195/65R15 MARSHAL KW31 91R,зима", "qty": 1}, {"id": 166, "row": 169, "pallet": "вітрина зал", "code": "40763777", "size": "195/65R15", "name": "Автошина 195/65R15 TRIANGLE TR777 91T,зима", "qty": 1}, {"id": 167, "row": 170, "pallet": "вітрина зал", "code": "40745751", "size": "195/65R15", "name": "Автошина 195/65R15 91T PETLAS W661, зима", "qty": 1}, {"id": 168, "row": 171, "pallet": "вітрина зал", "code": "40769193", "size": "185/60R14", "name": "Автошина 185/60R14 HIFLY WIN-TURI 212 82T,зима", "qty": 1}, {"id": 169, "row": 172, "pallet": "вітрина зал", "code": "40714519", "size": "185/60R14", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "qty": 1}, {"id": 170, "row": 173, "pallet": "вітрина зал", "code": "40769190", "size": "175/65R14", "name": "Автошина 175/65R14 HIFLY WIN-TURI 212 82T,зима", "qty": 1}, {"id": 171, "row": 174, "pallet": "вітрина зал", "code": "40763827", "size": "185/65R15", "name": "Автошина 185/65R15 TRIANGLE TR777 92T, XLзима", "qty": 1}, {"id": 172, "row": 175, "pallet": "вітрина зал", "code": "40769199", "size": "205/60R16", "name": "Автошина 205/60R16 HIFLY WIN-TURI 212 92H,зима", "qty": 1}, {"id": 173, "row": 176, "pallet": "вітрина зал", "code": "40769156", "size": "215/60R16", "name": "Автошина 215/60R16 95T AOSEN HW508,зима", "qty": 1}, {"id": 174, "row": 177, "pallet": "вітрина зал", "code": "40769205", "size": "225/50R17", "name": "Автошина 225/50/R17 HIFLY WIN-TURI 216 98H, XL,зима", "qty": 1}, {"id": 175, "row": 178, "pallet": "8", "code": "40714805", "size": "185/65R14", "name": "Автошина 185/65R14 86T TRIANGLE TR777", "qty": 1}, {"id": 176, "row": 179, "pallet": "вітрина зал", "code": "40763565", "size": "175/65R14", "name": "Автошина 175/65R14 82T PETLAS W661,зима", "qty": 1}, {"id": 177, "row": 180, "pallet": "вітрина зал", "code": "40763629", "size": "185/70R14", "name": "Автошина 185/70R14 88T TRIANGLE TW401,зима", "qty": 1}, {"id": 178, "row": 181, "pallet": "палети фасад", "code": "40769020", "size": "205/55R16", "name": "Автошина 205/55R16 PREMIORRI Vimero 4Seasons 94V XL, літо", "qty": 4}, {"id": 179, "row": 182, "pallet": "палети фасад", "code": "40735206", "size": "175/70R13", "name": "Автошина 175/70/R13 82T Rosava БЦ-20, всесезонка", "qty": 4}, {"id": 180, "row": 183, "pallet": "палети фасад", "code": "40745922", "size": "175/70R13", "name": "Автошина 175/70R13 82T PETLAS SNOWMASTER 2, зима", "qty": 4}, {"id": 181, "row": 184, "pallet": "палети фасад", "code": "40769199", "size": "205/60R16", "name": "Автошина 205/60R16 HIFLY WIN-TURI 212 92H,зима", "qty": 4}, {"id": 182, "row": 185, "pallet": "палети фасад", "code": "40769196", "size": "185/65R15", "name": "Автошина 185/65R15 HIFLY WIN-TURI 212 88T,зима", "qty": 4}, {"id": 183, "row": 186, "pallet": "вітрина вулиця", "code": "40769191", "size": "175/70R13", "name": "Автошина 175/70R13 HIFLY WIN-TURI 212 82T,зима", "qty": 1}, {"id": 184, "row": 187, "pallet": "вітрина вулиця", "code": "40745757", "size": "175/70R13", "name": "Автошина 175/70R13 82T PETLAS W661 , зима", "qty": 1}, {"id": 185, "row": 188, "pallet": "вітрина вулиця", "code": "40745903", "size": "175/65R14", "name": "Автошина 175/65R14 86T HANKOOK W462 XL,зима", "qty": 1}, {"id": 186, "row": 189, "pallet": "вітрина вулиця", "code": "40763643", "size": "195/65R15", "name": "Автошина 195/65R15 MARSHAL KW31 91R,зима", "qty": 1}, {"id": 187, "row": 190, "pallet": "вітрина вулиця", "code": "40745751", "size": "195/65R15", "name": "Автошина 195/65R15 91T PETLAS W661, зима", "qty": 1}, {"id": 188, "row": 191, "pallet": "вітрина вулиця", "code": "40769205", "size": "225/50R17", "name": "Автошина 225/50/R17 HIFLY WIN-TURI 216 98H, XL,зима", "qty": 1}, {"id": 189, "row": 192, "pallet": "4", "code": "40769195", "size": "185/65R14", "name": "Автошина 185/65R14 HIFLY WIN-TURI 212 86T,зима", "qty": 2}, {"id": 190, "row": 193, "pallet": "7", "code": "40769150", "size": "175/65R14", "name": "Автошина 175/65R14 82T AOSEN DW02, зима", "qty": 1}, {"id": 191, "row": 194, "pallet": "13", "code": "40763778", "size": "205/60R16", "name": "Автошина 205/60R16 MARSHAL KW31 XL 96R,зима", "qty": 4}, {"id": 192, "row": 195, "pallet": "1", "code": "40769156", "size": "215/60R16", "name": "Автошина 215/60R16 95T AOSEN HW508,зима", "qty": 7}, {"id": 193, "row": 196, "pallet": "14", "code": "40769196", "size": "185/65R15", "name": "Автошина 185/65R15 HIFLY WIN-TURI 212 88T,зима", "qty": 10}, {"id": 194, "row": 197, "pallet": "15", "code": "40769199", "size": "205/60R16", "name": "Автошина 205/60R16 HIFLY WIN-TURI 212 92H,зима", "qty": 11}, {"id": 195, "row": 198, "pallet": "16", "code": "40745623", "size": "175/70R13", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 6}, {"id": 196, "row": 199, "pallet": "17", "code": "40769190", "size": "175/65R14", "name": "Автошина 175/65/R14 HIFLY WIN-TURI 212 82T,зима", "qty": 6}, {"id": 197, "row": 200, "pallet": "17", "code": "40735206", "size": "175/70R13", "name": "Автошина 175/70/R13 82T Rosava БЦ-20, всесезонка", "qty": 6}, {"id": 198, "row": 201, "pallet": "17", "code": "40745922", "size": "175/70R13", "name": "Автошина 175/70R13 82T PETLAS SNOWMASTER 2, зима", "qty": 2}, {"id": 199, "row": 202, "pallet": "22", "code": "40769205", "size": "225/50R17", "name": "Автошина 225/50/R17 HIFLY WIN-TURI 216 98H, XL,зима", "qty": 2}, {"id": 200, "row": 203, "pallet": "22", "code": "40735206", "size": "175/70R13", "name": "Автошина 175/70/R13 82T Rosava БЦ-20, всесезонка", "qty": 3}, {"id": 201, "row": 204, "pallet": "22", "code": "40763673", "size": "185/65R15", "name": "Автошина 185/65R15 92R MARSHAL KW31 XL ,зима", "qty": 4}, {"id": 202, "row": 205, "pallet": "22", "code": "40769203", "size": "215/60R17", "name": "Автошина 215/60R17 HIFLY WIN-TURI 212 96H,зима", "qty": 2}, {"id": 203, "row": 206, "pallet": "22", "code": "40769190", "size": "175/65R14", "name": "Автошина 175/65R14 HIFLY WIN-TURI 212 82T,зима", "qty": 1}, {"id": 204, "row": 207, "pallet": "25", "code": "40763713", "size": "215/65R16", "name": "Автошина 215/65R16 102T HANKOOK W636 XL,зима", "qty": 4}, {"id": 205, "row": 208, "pallet": "25", "code": "40752325", "size": "195/65R15", "name": "Автошина 195/65R15 MATADOR MP62 ALL WHETHER EVO 91H, всесезона", "qty": 2}, {"id": 206, "row": 209, "pallet": "25", "code": "40769200", "size": "205/65R15", "name": "Автошина 205/65R15 HIFLY WIN-TURI 212 94H,зима", "qty": 7}, {"id": 207, "row": 210, "pallet": "33", "code": "40769196", "size": "185/65R15", "name": "Автошина 185/65R15 HIFLY WIN-TURI 212 88T,зима", "qty": 9}, {"id": 208, "row": 211, "pallet": "31", "code": "40769199", "size": "205/60R16", "name": "Автошина 205/60R16 HIFLY WIN-TURI 212 92H,зима", "qty": 5}, {"id": 209, "row": 212, "pallet": "34", "code": "40745625", "size": "205/55R16", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "qty": 11}, {"id": 210, "row": 213, "pallet": "вітрина вулиця", "code": "40769158", "size": "215/55R17", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "qty": 1}, {"id": 211, "row": 214, "pallet": "24", "code": "40769158", "size": "215/55R17", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "qty": 5}];
+    const INITIAL_HISTORY = [{"time": "2026-11-21 10:46", "user": "@soliinyk20", "code": "40769196", "action": "Встановлено точну кількість", "was": 14, "became": 10, "diff": -4, "loc": "палета 14", "name": "Автошина 185/65R15 HIFLY WIN-TURI 212 88T,зима", "size": "185/65R15"}, {"time": "2026-11-21 10:39", "user": "@soliinyk20", "code": "40714523", "action": "Встановлено точну кількість", "was": 4, "became": 0, "diff": -4, "loc": "палети фасад", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "size": "195/65R15"}, {"time": "2026-11-20 11:29", "user": "Roman (ID: 1064852880)", "code": "40714523", "action": "Зменшено (-1)", "was": 3, "became": 2, "diff": -1, "loc": "палета 5", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "size": "195/65R15"}, {"time": "2026-11-20 11:29", "user": "Roman (ID: 1064852880)", "code": "40714523", "action": "Зменшено (-1)", "was": 4, "became": 3, "diff": -1, "loc": "палета 5", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "size": "195/65R15"}, {"time": "2026-11-20 03:30", "user": "@авто-очищення", "code": "40714401", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 7", "name": "Автошина 205/55R16 91T Premiorri ViaMaggiore, зима", "size": "205/55R16"}, {"time": "2026-11-20 03:30", "user": "@авто-очищення", "code": "40714519", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палети фасад", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "size": "185/60R14"}, {"time": "2026-11-20 03:30", "user": "@авто-очищення", "code": "40745706", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 24", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "size": "175/65R14"}, {"time": "2026-11-19 13:02", "user": "Tanya (ID: 954609785)", "code": "40745706", "action": "Зменшено (-1)", "was": 1, "became": 0, "diff": -1, "loc": "палета 24", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "size": "175/65R14"}, {"time": "2026-11-19 13:02", "user": "Tanya (ID: 954609785)", "code": "40745706", "action": "Зменшено (-1)", "was": 2, "became": 1, "diff": -1, "loc": "палета 24", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "size": "175/65R14"}, {"time": "2026-11-19 13:02", "user": "Tanya (ID: 954609785)", "code": "40745706", "action": "Зменшено (-1)", "was": 3, "became": 2, "diff": -1, "loc": "палета 24", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "size": "175/65R14"}, {"time": "2026-11-19 13:02", "user": "Tanya (ID: 954609785)", "code": "40745706", "action": "Зменшено (-1)", "was": 4, "became": 3, "diff": -1, "loc": "палета 24", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "size": "175/65R14"}, {"time": "2026-11-19 10:09", "user": "Tanya (ID: 954609785)", "code": "40714401", "action": "Зменшено (-1)", "was": 1, "became": 0, "diff": -1, "loc": "палета 7", "name": "Автошина 205/55R16 91T Premiorri ViaMaggiore, зима", "size": "205/55R16"}, {"time": "2026-11-19 10:09", "user": "Tanya (ID: 954609785)", "code": "40714401", "action": "Зменшено (-1)", "was": 2, "became": 1, "diff": -1, "loc": "палета 7", "name": "Автошина 205/55R16 91T Premiorri ViaMaggiore, зима", "size": "205/55R16"}, {"time": "2026-11-19 08:11", "user": "Roman (ID: 1064852880)", "code": "40714519", "action": "Зменшено (-1)", "was": 1, "became": 0, "diff": -1, "loc": "палети фасад", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "size": "185/60R14"}, {"time": "2026-11-19 08:11", "user": "Roman (ID: 1064852880)", "code": "40714519", "action": "Зменшено (-1)", "was": 2, "became": 1, "diff": -1, "loc": "палети фасад", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "size": "185/60R14"}, {"time": "2026-11-19 08:11", "user": "Roman (ID: 1064852880)", "code": "40714519", "action": "Зменшено (-1)", "was": 3, "became": 2, "diff": -1, "loc": "палети фасад", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "size": "185/60R14"}, {"time": "2026-11-19 08:11", "user": "Roman (ID: 1064852880)", "code": "40714519", "action": "Зменшено (-1)", "was": 4, "became": 3, "diff": -1, "loc": "палети фасад", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "size": "185/60R14"}, {"time": "2026-11-19 03:30", "user": "@авто-очищення", "code": "40769158", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 29", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-19 03:30", "user": "@авто-очищення", "code": "40769158", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "вітрина зал", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:49", "user": "Tanya (ID: 954609785)", "code": "40769154", "action": "Додано (+1)", "was": 14, "became": 15, "diff": 1, "loc": "палета 2", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "size": "205/55R16"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769154", "action": "Додано (+1)", "was": 13, "became": 14, "diff": 1, "loc": "палета 2", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "size": "205/55R16"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769154", "action": "Додано (+1)", "was": 12, "became": 13, "diff": 1, "loc": "палета 2", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "size": "205/55R16"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769154", "action": "Додано (+1)", "was": 11, "became": 12, "diff": 1, "loc": "палета 2", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "size": "205/55R16"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Додано (+1)", "was": 4, "became": 5, "diff": 1, "loc": "палета 24", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Додано (+1)", "was": 3, "became": 4, "diff": 1, "loc": "палета 24", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Додано (+1)", "was": 2, "became": 3, "diff": 1, "loc": "палета 24", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Додано (+1)", "was": 1, "became": 2, "diff": 1, "loc": "палета 24", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:48", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Переміщення (+)", "was": 0, "became": 1, "diff": 1, "loc": "палета 24", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:47", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Переміщення (−)", "was": 1, "became": 0, "diff": -1, "loc": "палета 29", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:47", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Скасовано зміну", "was": 0, "became": 1, "diff": 1, "loc": "палета 29", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:46", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Зменшено (-1)", "was": 1, "became": 0, "diff": -1, "loc": "палета 29", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:46", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Скасовано зміну", "was": 0, "became": 1, "diff": 1, "loc": "палета 29", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:46", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Переміщення (+)", "was": 0, "became": 1, "diff": 1, "loc": "вітрина вулиця", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:46", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Переміщення (−)", "was": 1, "became": 0, "diff": -1, "loc": "вітрина зал", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-18 14:45", "user": "Tanya (ID: 954609785)", "code": "40769158", "action": "Зменшено (-1)", "was": 1, "became": 0, "diff": -1, "loc": "палета 29", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "size": "215/55R17"}, {"time": "2026-11-17 09:16", "user": "Roman (ID: 1064852880)", "code": "40763622", "action": "Зменшено (-1)", "was": 9, "became": 8, "diff": -1, "loc": "палета 5", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "size": "205/65R15"}, {"time": "2026-11-17 09:16", "user": "Roman (ID: 1064852880)", "code": "40763622", "action": "Зменшено (-1)", "was": 10, "became": 9, "diff": -1, "loc": "палета 5", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "size": "205/65R15"}, {"time": "2026-11-17 09:16", "user": "Roman (ID: 1064852880)", "code": "40763622", "action": "Зменшено (-1)", "was": 11, "became": 10, "diff": -1, "loc": "палета 5", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "size": "205/65R15"}, {"time": "2026-11-17 09:16", "user": "Roman (ID: 1064852880)", "code": "40763622", "action": "Зменшено (-1)", "was": 12, "became": 11, "diff": -1, "loc": "палета 5", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "size": "205/65R15"}, {"time": "2026-11-16 13:32", "user": "@soliinyk20", "code": "40745335", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 4", "name": "Автошина 205/55R16 91H PREMIORRI VIAMAGGIORI Z PLUS,зима", "size": "205/55R16"}, {"time": "2026-11-16 08:16", "user": "@soliinyk20", "code": "40745625", "action": "Переміщення (+)", "was": 0, "became": 11, "diff": 11, "loc": "палета 34", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "size": "205/55R16"}, {"time": "2026-11-16 08:16", "user": "@soliinyk20", "code": "40745625", "action": "Переміщення (−)", "was": 11, "became": 0, "diff": -11, "loc": "палета 35", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "size": "205/55R16"}, {"time": "2026-11-16 08:16", "user": "@soliinyk20", "code": "40745625", "action": "Переміщення (+)", "was": 0, "became": 11, "diff": 11, "loc": "палета 35", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "size": "205/55R16"}, {"time": "2026-11-16 08:16", "user": "@soliinyk20", "code": "40745625", "action": "Переміщення (−)", "was": 11, "became": 0, "diff": -11, "loc": "палета 34", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "size": "205/55R16"}, {"time": "2026-11-16 08:12", "user": "Roman (ID: 1064852880)", "code": "40745335", "action": "Зменшено (-1)", "was": 1, "became": 0, "diff": -1, "loc": "палета 4", "name": "Автошина 205/55R16 91H PREMIORRI VIAMAGGIORI Z PLUS,зима", "size": "205/55R16"}, {"time": "2026-11-16 08:12", "user": "Roman (ID: 1064852880)", "code": "40745335", "action": "Зменшено (-1)", "was": 2, "became": 1, "diff": -1, "loc": "палета 4", "name": "Автошина 205/55R16 91H PREMIORRI VIAMAGGIORI Z PLUS,зима", "size": "205/55R16"}, {"time": "2026-11-16 07:47", "user": "@soliinyk20", "code": "40769190", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 39", "name": "Автошина 175/65R14 HIFLY WIN-TURI 212 82T,зима", "size": "175/65R14"}, {"time": "2026-11-16 07:47", "user": "@soliinyk20", "code": "40763673", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 39", "name": "Автошина 185/65R15 92R MARSHAL KW31 XL ,зима", "size": "185/65R15"}, {"time": "2026-11-16 07:47", "user": "@soliinyk20", "code": "40745922", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 40", "name": "Автошина 175/70R13 82T PETLAS SNOWMASTER 2, зима", "size": "175/70R13"}, {"time": "2026-11-16 07:47", "user": "@soliinyk20", "code": "40769203", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 39", "name": "Автошина 215/60R17 HIFLY WIN-TURI 212 96H,зима", "size": "215/60R17"}, {"time": "2026-11-16 07:47", "user": "@soliinyk20", "code": "40769191", "action": "Видалено рядок з 0 шт.", "was": 0, "became": 0, "diff": 0, "loc": "палета 2", "name": "Автошина 175/70R13 HIFLY WIN-TURI 212 82T,зима", "size": "175/70R13"}, {"time": "2026-11-15 15:16", "user": "@soliinyk20", "code": "40745625", "action": "Переміщення (+)", "was": 0, "became": 11, "diff": 11, "loc": "палета 34", "name": "", "size": ""}, {"time": "2026-11-15 15:16", "user": "@soliinyk20", "code": "40745625", "action": "Переміщення (−)", "was": 11, "became": 0, "diff": -11, "loc": "палета 35", "name": "", "size": ""}, {"time": "2026-11-15 15:15", "user": "@soliinyk20", "code": "40769199", "action": "Переміщення (+)", "was": 0, "became": 5, "diff": 5, "loc": "палета 31", "name": "", "size": ""}, {"time": "2026-11-15 15:15", "user": "@soliinyk20", "code": "40769199", "action": "Переміщення (−)", "was": 5, "became": 0, "diff": -5, "loc": "палета 34", "name": "", "size": ""}, {"time": "2026-11-15 15:13", "user": "@soliinyk20", "code": "40769196", "action": "Переміщення (+)", "was": 0, "became": 9, "diff": 9, "loc": "палета 33", "name": "", "size": ""}, {"time": "2026-11-15 15:12", "user": "@soliinyk20", "code": "40769196", "action": "Переміщення (−)", "was": 9, "became": 0, "diff": -9, "loc": "палета 36", "name": "", "size": ""}, {"time": "2026-11-15 15:10", "user": "@soliinyk20", "code": "40769200", "action": "Переміщення (+)", "was": 0, "became": 7, "diff": 7, "loc": "палета 25", "name": "", "size": ""}, {"time": "2026-11-15 15:10", "user": "@soliinyk20", "code": "40769200", "action": "Переміщення (−)", "was": 7, "became": 0, "diff": -7, "loc": "палета 37", "name": "", "size": ""}, {"time": "2026-11-15 15:10", "user": "@soliinyk20", "code": "40752325", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 25", "name": "", "size": ""}, {"time": "2026-11-15 15:10", "user": "@soliinyk20", "code": "40752325", "action": "Переміщення (−)", "was": 2, "became": 0, "diff": -2, "loc": "палета 37", "name": "", "size": ""}, {"time": "2026-11-15 15:09", "user": "@soliinyk20", "code": "40763713", "action": "Переміщення (+)", "was": 0, "became": 4, "diff": 4, "loc": "палета 25", "name": "", "size": ""}, {"time": "2026-11-15 15:09", "user": "@soliinyk20", "code": "40763713", "action": "Переміщення (−)", "was": 4, "became": 0, "diff": -4, "loc": "палета 37", "name": "", "size": ""}, {"time": "2026-11-15 15:07", "user": "@soliinyk20", "code": "40769190", "action": "Переміщення (+)", "was": 0, "became": 1, "diff": 1, "loc": "палета 22", "name": "", "size": ""}, {"time": "2026-11-15 15:07", "user": "@soliinyk20", "code": "40769190", "action": "Переміщення (−)", "was": 1, "became": 0, "diff": -1, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:07", "user": "@soliinyk20", "code": "40769203", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 22", "name": "", "size": ""}, {"time": "2026-11-15 15:07", "user": "@soliinyk20", "code": "40769203", "action": "Переміщення (−)", "was": 2, "became": 0, "diff": -2, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:07", "user": "@soliinyk20", "code": "40763673", "action": "Переміщення (+)", "was": 0, "became": 4, "diff": 4, "loc": "палета 22", "name": "", "size": ""}, {"time": "2026-11-15 15:07", "user": "@soliinyk20", "code": "40763673", "action": "Переміщення (−)", "was": 4, "became": 0, "diff": -4, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:06", "user": "@soliinyk20", "code": "40735206", "action": "Переміщення (+)", "was": 0, "became": 3, "diff": 3, "loc": "палета 22", "name": "", "size": ""}, {"time": "2026-11-15 15:06", "user": "@soliinyk20", "code": "40735206", "action": "Переміщення (−)", "was": 3, "became": 0, "diff": -3, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:06", "user": "@soliinyk20", "code": "40769205", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 22", "name": "", "size": ""}, {"time": "2026-11-15 15:06", "user": "@soliinyk20", "code": "40769205", "action": "Переміщення (−)", "was": 2, "became": 0, "diff": -2, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:04", "user": "@soliinyk20", "code": "40769190", "action": "Переміщення (+)", "was": 0, "became": 1, "diff": 1, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:04", "user": "@soliinyk20", "code": "40769190", "action": "Переміщення (−)", "was": 1, "became": 0, "diff": -1, "loc": "палета 38", "name": "", "size": ""}, {"time": "2026-11-15 15:02", "user": "@soliinyk20", "code": "40763673", "action": "Переміщення (+)", "was": 0, "became": 4, "diff": 4, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 15:02", "user": "@soliinyk20", "code": "40763673", "action": "Переміщення (−)", "was": 4, "became": 0, "diff": -4, "loc": "палета 38", "name": "", "size": ""}, {"time": "2026-11-15 15:00", "user": "@soliinyk20", "code": "40745922", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 17", "name": "", "size": ""}, {"time": "2026-11-15 15:00", "user": "@soliinyk20", "code": "40745922", "action": "Переміщення (−)", "was": 2, "became": 0, "diff": -2, "loc": "палета 40", "name": "", "size": ""}, {"time": "2026-11-15 14:59", "user": "@soliinyk20", "code": "40735206", "action": "Переміщення (+)", "was": 0, "became": 6, "diff": 6, "loc": "палета 17", "name": "", "size": ""}, {"time": "2026-11-15 14:59", "user": "@soliinyk20", "code": "40735206", "action": "Переміщення (−)", "was": 6, "became": 0, "diff": -6, "loc": "палета 40", "name": "", "size": ""}, {"time": "2026-11-15 14:59", "user": "@soliinyk20", "code": "40769190", "action": "Переміщення (+)", "was": 0, "became": 6, "diff": 6, "loc": "палета 17", "name": "", "size": ""}, {"time": "2026-11-15 14:59", "user": "@soliinyk20", "code": "40769190", "action": "Переміщення (−)", "was": 6, "became": 0, "diff": -6, "loc": "палета 40", "name": "", "size": ""}, {"time": "2026-11-15 14:54", "user": "@soliinyk20", "code": "40745623", "action": "Переміщення (+)", "was": 0, "became": 6, "diff": 6, "loc": "палета 16", "name": "", "size": ""}, {"time": "2026-11-15 14:54", "user": "@soliinyk20", "code": "40745623", "action": "Переміщення (−)", "was": 6, "became": 0, "diff": -6, "loc": "палета 17", "name": "", "size": ""}, {"time": "2026-11-15 14:53", "user": "@soliinyk20", "code": "40769199", "action": "Переміщення (+)", "was": 0, "became": 11, "diff": 11, "loc": "палета 15", "name": "", "size": ""}, {"time": "2026-11-15 14:52", "user": "@soliinyk20", "code": "40769199", "action": "Переміщення (−)", "was": 11, "became": 0, "diff": -11, "loc": "палета 42", "name": "", "size": ""}, {"time": "2026-11-15 14:49", "user": "@soliinyk20", "code": "40769196", "action": "Переміщення (+)", "was": 0, "became": 14, "diff": 14, "loc": "палета 14", "name": "", "size": ""}, {"time": "2026-11-15 14:49", "user": "@soliinyk20", "code": "40769196", "action": "Переміщення (−)", "was": 14, "became": 0, "diff": -14, "loc": "палета 43", "name": "", "size": ""}, {"time": "2026-11-15 14:46", "user": "@soliinyk20", "code": "40769156", "action": "Переміщення (+)", "was": 0, "became": 7, "diff": 7, "loc": "палета 1", "name": "", "size": ""}, {"time": "2026-11-15 14:46", "user": "@soliinyk20", "code": "40769156", "action": "Переміщення (−)", "was": 7, "became": 0, "diff": -7, "loc": "палета 44", "name": "", "size": ""}, {"time": "2026-11-15 14:42", "user": "@soliinyk20", "code": "40745623", "action": "Переміщення (+)", "was": 16, "became": 18, "diff": 2, "loc": "палета 23", "name": "", "size": ""}, {"time": "2026-11-15 14:42", "user": "@soliinyk20", "code": "40745623", "action": "Переміщення (−)", "was": 3, "became": 1, "diff": -2, "loc": "палета 27", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "—", "action": "Оптимізація складу", "was": 20, "became": 5, "diff": -15, "loc": "палети 1–44", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "40745922", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 40", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "40769203", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 39", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "40769158", "action": "Переміщення (+)", "was": 0, "became": 1, "diff": 1, "loc": "палета 29", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "40763778", "action": "Переміщення (+)", "was": 0, "became": 4, "diff": 4, "loc": "палета 13", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "40769150", "action": "Переміщення (+)", "was": 0, "became": 1, "diff": 1, "loc": "палета 7", "name": "", "size": ""}, {"time": "2026-11-15 14:40", "user": "@soliinyk20", "code": "40714401", "action": "Переміщення (+)", "was": 0, "became": 2, "diff": 2, "loc": "палета 7", "name": "", "size": ""}];
+    const INITIAL_SKLAD = [{"code": "40745186", "name": "Автошина 155/70R13 75T ROSAVA WQ-101,зима", "qty": 1}, {"code": "40714527", "name": "Автошина 215/65R16 98T Premiorri ViaMaggiore, зима", "qty": 1}, {"code": "40745318", "name": "Автошина 175/70R13 ESTRADA SAMURAI 82T,зима", "qty": 0}, {"code": "40745796", "name": "Автошина 185/60R15 PETLAS W661 88T,зима", "qty": 0}, {"code": "40745800", "name": "Автошина 215/55R16 PETLAS W661 97T XL,зима", "qty": 4}, {"code": "40745801", "name": "Автошина 215/55R17 PETLAS W661 98T,зима", "qty": 4}, {"code": "40745803", "name": "Автошина 225/50/R17 98T W661 PETLAS,зима", "qty": 4}, {"code": "40745813", "name": "Автошина 185/65R15 88T PETLAS W661, зима", "qty": 0}, {"code": "40745816", "name": "Автошина 205/65R15 94T PETLAS W661,зима", "qty": 4}, {"code": "40745908", "name": "Автошина 185/65R15 92T HANKOOK XL IZ2 W462,зима", "qty": 2}, {"code": "40763596", "name": "Автошина 205/65R16H 95H HANKOOK W462, зима", "qty": 12}, {"code": "40745925", "name": "Автошина 185/60R14 82T POWERTRAC SNOWTOUR PRO, зима", "qty": 2}, {"code": "40763645", "name": "Автошина 165/70R14 81T POWERTRAC SNOWTOUR PRO XL 85T, зима", "qty": 4}, {"code": "40752941", "name": "Автошина 215/65R16 TRIANGLE TA01 XL 102H , в/с", "qty": 0}, {"code": "40763673", "name": "Автошина 185/65R15 92R MARSHAL KW31 XL ,зима", "qty": 1}, {"code": "40745754", "name": "Автошина 205/55R16 91T PETLAS W661,зима", "qty": 2}, {"code": "40763713", "name": "Автошина 215/65R16 102T HANKOOK W636 XL,зима", "qty": 1}, {"code": "40763672", "name": "Автошина 185/60R15 XL 88H TRIANGLE TW401 , зима", "qty": 3}, {"code": "40735206", "name": "Автошина 175/70R13 82T Rosava БЦ-20, всесезонка", "qty": 15}, {"code": "40752325", "name": "Автошина 195/65R15 MATADOR MP62 ALL WHETHER EVO 91H, всесезона", "qty": 4}, {"code": "40763807", "name": "Автошина 175/65R14 86H PREMIORRI Vimero 4Seasons, в.с", "qty": 1}, {"code": "40769020", "name": "Автошина 205/55R16 PREMIORRI Vimero 4Seasons 94V XL, літо", "qty": 10}, {"code": "40714401", "name": "Автошина 205/55R16 91T Premiorri ViaMaggiore, зима", "qty": 6}, {"code": "40714519", "name": "Автошина 185/60R14 82T Premiorri ViaMaggiore, зима", "qty": 8}, {"code": "40714523", "name": "Автошина 195/65R15 91T Premiorri ViaMaggiore, зима", "qty": 10}, {"code": "40714805", "name": "Автошина 185/65R14 86T TRIANGLE TR777", "qty": 10}, {"code": "40745183", "name": "Автошина 205/60R16 96R TRIANGLE PL01", "qty": 10}, {"code": "40745318", "name": "Автошина 175/70R13 ESTRADA SAMURAI 82T,зима", "qty": 1}, {"code": "40745335", "name": "Автошина 205/55R16 91H PREMIORRI VIAMAGGIORI Z PLUS,зима", "qty": 2}, {"code": "40745375", "name": "Автошина 185/65R14 Estrada Samurai 86T , зима", "qty": 8}, {"code": "40745623", "name": "Автошина 175/70R13 82T TRIANGLE TR777 , зима", "qty": 42}, {"code": "40745625", "name": "Автошина 205/55R16 94V TRIANGLE TR777 XL, зима", "qty": 12}, {"code": "40745633", "name": "Автошина 185/65R15 88H PREMIORRI VIAMAGGIORE Z PLUS,зима", "qty": 3}, {"code": "40745640", "name": "Автошина 205/60/R16 92H PREMIORRI VIAMAGGIORE Z PLUS,зима", "qty": 10}, {"code": "40745645", "name": "Автошина 175/70R14 88T ESTRADA Winterri,зима", "qty": 1}, {"code": "40745706", "name": "Автошина 175/65R14 86T TRIANGLE TR777 XL,зима", "qty": 6}, {"code": "40745751", "name": "Автошина 195/65R15 91T PETLAS W661, зима", "qty": 6}, {"code": "40745757", "name": "Автошина 175/70R13 82T PETLAS W661 , зима", "qty": 2}, {"code": "40745801", "name": "Автошина 215/55R17 PETLAS W661 98T,зима", "qty": 4}, {"code": "40745813", "name": "Автошина 185/65R15 88T PETLAS W661, зима", "qty": -8}, {"code": "40745817", "name": "Автошина 215/55R16 97H PREMIORRI VIAMAGGIORE Z Plus, зима", "qty": 1}, {"code": "40745903", "name": "Автошина 175/65R14 86T HANKOOK W462 XL,зима", "qty": 10}, {"code": "40745904", "name": "Автошина 175/70R14 88T TRIANGLE TR777 XL,зима", "qty": 2}, {"code": "40745905", "name": "Автошина 185/60R14 82T TRIANGLE TR777,зима", "qty": 14}, {"code": "40745922", "name": "Автошина 175/70R13 82T PETLAS SNOWMASTER 2, зима", "qty": 8}, {"code": "40745926", "name": "Автошина 185/60R14 82H PETLAS SNOWMASTER 2,зима", "qty": 4}, {"code": "40745928", "name": "Автошина 185/65R14 86T PETLAS SNOWMASTER 2,зима", "qty": 2}, {"code": "40763565", "name": "Автошина 175/65R14 82T PETLAS W661,зима", "qty": 4}, {"code": "40763622", "name": "Автошина 205/65R15 94H POWERTRAC SNOWTOUR PRO,зима", "qty": 36}, {"code": "40763628", "name": "Автошина 185/65R14 86T POWERTRAC SNOWTOUR PRO,зима", "qty": 2}, {"code": "40763629", "name": "Автошина 185/70R14 88T TRIANGLE TW401,зима", "qty": 2}, {"code": "40763643", "name": "Автошина 195/65R15 MARSHAL KW31 91R, зима", "qty": 10}, {"code": "40763668", "name": "Автошина 175/65R14 82T PETLAS SNOWMASTER 2,зима", "qty": 4}, {"code": "40763671", "name": "Автошина 185/60R15 XL 88H POWERTRAC SNOWTOUR PRO, зима", "qty": 2}, {"code": "40763673", "name": "Автошина 185/65R15 92R MARSHAL KW31 XL ,зима", "qty": 4}, {"code": "40763675", "name": "Автошина 205/55R16 91R MARSHAL KW31 ,зима", "qty": 14}, {"code": "40763699", "name": "Автошина 205/55R16 94H HANKOOK W636 XL,зима", "qty": 8}, {"code": "40763713", "name": "Автошина 215/65R16 102T HANKOOK W636 XL,зима", "qty": 4}, {"code": "40763742", "name": "Автошина 215/55R17 98V PETLAS SNOWMASTER 2 SPORT XL,зима", "qty": 4}, {"code": "40763764", "name": "Автошина 195/65R15 91T Horizon HW508, зима", "qty": 1}, {"code": "40763767", "name": "Автошина 215/60R16 95T Horizon HW508, зима", "qty": 1}, {"code": "40763768", "name": "Автошина 205/55R16 91T Horizon HW508, зима", "qty": 1}, {"code": "40763772", "name": "Автошина 225/50R17 94H Horizon HW508, зима", "qty": 2}, {"code": "40763777", "name": "Автошина 195/65R15 TRIANGLE TR777 91T,зима", "qty": 10}, {"code": "40763778", "name": "Автошина 205/60R16 MARSHAL KW31 XL 96R,зима", "qty": 4}, {"code": "40763779", "name": "Автошина 205/65R15 MARSHAL KW31 99R,зима", "qty": 8}, {"code": "40763802", "name": "Автошина 215/65R16 102H TRIANGLE TW401 XL,зима", "qty": 32}, {"code": "40763827", "name": "Автошина 185/65R15 TRIANGLE TR777 92T, XLзима", "qty": 4}, {"code": "40769150", "name": "Автошина 175/65R14 82T AOSEN DW02, зима", "qty": 6}, {"code": "40769153", "name": "Автошина 195/65R15 91T AOSEN HW518+, зима", "qty": 16}, {"code": "40769154", "name": "Автошина 205/55R16 91T AOSEN HW518+, зима", "qty": 12}, {"code": "40769155", "name": "Автошина 215/55R16 93T AOSEN HW518, зима", "qty": 8}, {"code": "40769156", "name": "Автошина 215/60R16 95T AOSEN HW518, зима", "qty": 8}, {"code": "40769158", "name": "Автошина 215/55R17 94S AOSEN HW518+, зима", "qty": 2}, {"code": "40769159", "name": "Автошина 225/50R17 94T AOSEN HW518, зима", "qty": 8}, {"code": "40769160", "name": "Автошина 205/60R16 92T AOSEN HW518+, зима", "qty": 4}, {"code": "40769190", "name": "Автошина 175/65R14 HIFLY WIN-TURI 212 82T,зима", "qty": 12}, {"code": "40769191", "name": "Автошина 175/70R13 HIFLY WIN-TURI 212 82T,зима", "qty": 8}, {"code": "40769193", "name": "Автошина 185/60R14 HIFLY WIN-TURI 212 82T,зима", "qty": 4}, {"code": "40769195", "name": "Автошина 185/65R14 HIFLY WIN-TURI 212 86T,зима", "qty": 4}, {"code": "40769196", "name": "Автошина 185/65R15 HIFLY WIN-TURI 212 88T,зима", "qty": 28}, {"code": "40769198", "name": "Автошина 205/55R16 HIFLY WIN-TURI 212 91H,зима", "qty": 2}, {"code": "40769199", "name": "Автошина 205/60R16 HIFLY WIN-TURI 212 92H,зима", "qty": 22}, {"code": "40769200", "name": "Автошина 205/65R15 HIFLY WIN-TURI 212 94H,зима", "qty": 8}, {"code": "40769203", "name": "Автошина 215/60R17 HIFLY WIN-TURI 212 96H,зима", "qty": 4}, {"code": "40769204", "name": "Автошина 215/65R16 HIFLY WIN-TURI 212 98H,зима", "qty": 6}, {"code": "40769205", "name": "Автошина 225/50R17 HIFLY WIN-TURI 216 98H, XL,зима", "qty": 4}];
+    const PHOTO_THUMBS = {"aosen": {"filename": "AOSEN.jpeg", "dataUri": ""}, "estrada sa": {"filename": "ESTRADA Sa.jpg", "dataUri": ""}, "estrada win": {"filename": "ESTRADA Win.jpg", "dataUri": ""}, "hw508": {"filename": "HW508.jpeg", "dataUri": ""}, "hifly": {"filename": "Hifly.jpeg", "dataUri": ""}, "marshal": {"filename": "Marshal.jpeg", "dataUri": ""}, "matador": {"filename": "Matador.jpeg", "dataUri": ""}, "powertrac": {"filename": "Powertrac.jpeg", "dataUri": ""}, "rosava бц": {"filename": "Rosava БЦ.jpg", "dataUri": ""}, "snowgard": {"filename": "Snowgard.jpeg", "dataUri": ""}, "snowmaster 2": {"filename": "Snowmaster 2.jpeg", "dataUri": ""}, "triangle": {"filename": "Triangle.jpeg", "dataUri": ""}, "viamaggiore z plus": {"filename": "ViaMaggiore Z Plus.jpeg", "dataUri": ""}, "viamaggiore": {"filename": "ViaMaggiore.jpeg", "dataUri": ""}, "vimero 4seasons": {"filename": "Vimero 4Seasons.jpeg", "dataUri": ""}, "w462": {"filename": "W462.jpeg", "dataUri": ""}, "w636": {"filename": "W636.jpeg", "dataUri": ""}, "w661": {"filename": "W661.jpeg", "dataUri": ""}};
     const PALLET_MAX = 16;
     const SPECIAL_LOCS = ["вітрина зал", "вітрина вулиця", "палети фасад"];
     const BRAND_ALIASES = {
-      "петлас": "petlas", "хенкук": "hankook", "ханкук": "hankook",
+      "петлас": "petlas", "хенкук": "hankook", "ханкук": "hankook", "хенкок": "hankook",
       "тріангл": "triangle", "трайангл": "triangle", "триангл": "triangle",
-      "маршал": "marshal", "росава": "rosava", "аосен": "aosen",
-      "хайфлай": "hifly", "хіфлай": "hifly", "преміорі": "premiorri",
-      "естрада": "estrada", "горизонт": "horizon", "павертрак": "powertrac"
+      "маршал": "marshal", "росава": "rosava", "аосен": "aosen", "хайфлай": "hifly", "хіфлай": "hifly",
+      "преміорі": "premiorri", "премиорри": "premiorri", "премьорі": "premiorri", "естрада": "estrada",
+      "горизонт": "horizon", "хорайзон": "horizon", "павертрак": "powertrac", "пауертрак": "powertrac",
+      "матадор": "matador", "мішлен": "michelin", "бріджстоун": "bridgestone", "нокіан": "nokian"
     };
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     const isInTelegram = Boolean(tg && tg.initData);
+    const hasBackendApi = true;
 
     const state = {
       tires: [],
       history: [],
       sklad: [],
+      catalog: {},
       undoStack: [],
       optSnapshot: null,
       optMode: "min",
@@ -564,10 +568,38 @@
       lowStockOnly: false,
       filtersOpen: false,
       exactQtyTargetId: null,
-      moveTargetId: null,
       dark: false,
-      nextId: 500
+      nextId: INITIAL_TIRES.length + 1,
+      moveTargetId: null
     };
+
+    function saveLocal() {
+      if (hasBackendApi) return;
+      try {
+        localStorage.setItem("tire_bot_full_v7", JSON.stringify({
+          tires: state.tires, history: state.history.slice(0, 100), nextId: state.nextId
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem("tire_bot_full_v7");
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (Array.isArray(p.tires) && p.tires.length) {
+            state.tires = p.tires;
+            state.history = p.history || INITIAL_HISTORY.map(h => ({ ...h }));
+            state.sklad = INITIAL_SKLAD.map(s => ({ ...s }));
+            state.nextId = p.nextId || (state.tires.length + 1);
+            return;
+          }
+        }
+      } catch (e) {}
+      state.tires = INITIAL_TIRES.map(t => ({ ...t }));
+      state.history = INITIAL_HISTORY.map(h => ({ ...h }));
+      state.sklad = INITIAL_SKLAD.map(s => ({ ...s }));
+    }
 
     function getWorkerName() {
       const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -580,23 +612,49 @@
       if (el) el.textContent = getWorkerName();
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toastEl");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add("hidden"), 2200);
+    async function apiCall(path, method = "GET", body = null) {
+      const headers = {
+        "Content-Type": "application/json",
+        "X-Worker-Name": encodeURIComponent(getWorkerName())
+      };
+      if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
+      const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null });
+      if (!res.ok) throw new Error(await res.text());
+      return res.json();
     }
 
-    function pushHistory(action, code, was, became, loc, name = "") {
-      const time = new Date().toISOString().slice(0, 16).replace("T", " ");
-      state.history.unshift({ time, user: getWorkerName(), code, action, was, became, diff: became - was, loc, name });
-      if (state.history.length > 120) state.history.pop();
+    async function syncFromBackend() {
+      if (!hasBackendApi) return;
+      try {
+        const res = await fetch("/api/tires?t=" + Date.now(), {
+          method: "GET",
+          cache: "no-store",
+          headers: tg && tg.initData ? { "X-Telegram-Init-Data": tg.initData } : {}
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          state.tires = data.items;
+          if (Array.isArray(data.history)) state.history = data.history;
+          if (Array.isArray(data.sklad)) state.sklad = data.sklad;
+          if (data.catalog && typeof data.catalog === "object") state.catalog = data.catalog;
+          const tm = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+          document.getElementById("userSubtitle").textContent = `Live Sheets ✓ (${tm}) • ${state.tires.length} поз.`;
+          renderAll();
+        }
+      } catch (e) {
+        showToast("Помилка оновлення: " + e.message);
+      }
     }
 
-    function locLabel(p) {
-      const s = String(p || "").trim();
-      return /^\d+$/.test(s) ? `Палета №${s}` : s;
+    function getTirePhotoSrc(name) {
+      const low = String(name || "").toLowerCase();
+      for (const [kw, info] of Object.entries(PHOTO_THUMBS)) {
+        if (kw.length >= 3 && low.includes(kw)) {
+          return hasBackendApi ? `/photo/${encodeURIComponent(info.filename)}` : info.dataUri;
+        }
+      }
+      return null;
     }
 
     function detectSeason(name) {
@@ -620,7 +678,7 @@
     }
 
     function detectBrand(name) {
-      const known = ["HANKOOK", "PETLAS", "HIFLY", "TRIANGLE", "POWERTRAC", "PREMIORRI", "ESTRADA", "MARSHAL", "ROSAVA", "AOSEN", "MATADOR", "HORIZON"];
+      const known = ["HANKOOK", "PETLAS", "HIFLY", "TRIANGLE", "POWERTRAC", "PREMIORRI", "ESTRADA", "MARSHAL", "ROSAVA", "AOSEN", "MATADOR", "HORIZON", "VIAMAGGIORE"];
       const up = String(name || "").toUpperCase();
       for (const b of known) if (up.includes(b)) return b;
       return "ІНШІ";
@@ -629,6 +687,12 @@
     function normalizeToken(tok) {
       let s = tok.trim().toLowerCase();
       for (const [ua, en] of Object.entries(BRAND_ALIASES)) s = s.replaceAll(ua, en);
+      if (!/^\d{7,}$/.test(s)) {
+        const sm = s.match(/^(1\d{2}|2\d{2}|3\d{2})[/\-.xх\s]+(\d{2})[/\-.\s]*[rрz]?(\d{2})$/);
+        if (sm) return `${sm[1]}/${sm[2]}r${sm[3]}`;
+        const rm = s.match(/^[rр](\d{2})$/);
+        if (rm) return `r${rm[1]}`;
+      }
       return s;
     }
 
@@ -636,7 +700,30 @@
       const q = rawQuery.trim().toLowerCase();
       if (!q) return true;
       const hay = `${item.pallet} ${item.code} ${item.size} ${item.name}`.toLowerCase();
-      return q.split(/\s+/).map(normalizeToken).filter(Boolean).every(tok => hay.includes(tok));
+      const hayCompact = hay.replace(/\/r/g, "r");
+      const fullSize = q.match(/^(1\d{2}|2\d{2}|3\d{2})\s+(\d{2})\s+[rрz]?\s*(\d{2})$/);
+      if (fullSize) return hayCompact.includes(`${fullSize[1]}/${fullSize[2]}r${fullSize[3]}`);
+      const tokens = q.split(/\s+/).map(normalizeToken).filter(Boolean);
+      return tokens.every(tok => hay.includes(tok) || hayCompact.includes(tok));
+    }
+
+    function locLabel(p) {
+      const s = String(p || "").trim();
+      return /^\d+$/.test(s) ? `Палета №${s}` : s;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+
+    function pushHistory(action, code, was, became, loc, name = "") {
+      const time = new Date().toISOString().slice(0, 16).replace("T", " ");
+      state.history.unshift({ time, user: getWorkerName(), code, action, was, became, diff: became - was, loc, name });
+      if (state.history.length > 120) state.history.pop();
     }
 
     function applyTheme(dark) {
@@ -651,51 +738,26 @@
         tg.ready();
         tg.expand();
         if (tg.colorScheme === "dark") applyTheme(true);
-        if (isInTelegram && tg.BackButton) {
+        const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+        if (u) {
+          const fn = [u.first_name, u.last_name].filter(Boolean).join(" ");
+          document.getElementById("userSubtitle").textContent = `${fn} • Склад автошини`;
+        }
+        if (isInTelegram) {
           tg.BackButton.onClick(() => switchTab("catalog"));
         }
       } catch (e) {}
     }
 
-    async function apiCall(path, method = "GET", body = null) {
-      const headers = {
-        "Content-Type": "application/json",
-        "X-Worker-Name": encodeURIComponent(getWorkerName())
-      };
-      if (tg && tg.initData) headers["X-Telegram-Init-Data"] = tg.initData;
-      const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null });
-      if (!res.ok) throw new Error(await res.text());
-      return res.json();
-    }
-
-    async function syncFromBackend() {
-      try {
-        const res = await fetch("/api/tires?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
-        if (Array.isArray(data.items) && data.items.length > 0) {
-          state.tires = data.items;
-          if (Array.isArray(data.history)) state.history = data.history;
-          if (Array.isArray(data.sklad)) state.sklad = data.sklad;
-          const tm = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
-          document.getElementById("userSubtitle").textContent = `Live Sheets ✓ (${tm}) • ${state.tires.length} поз.`;
-          renderAll();
-        } else {
-          if (!state.tires.length) {
-            state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
-            renderAll();
-          }
-          if (data.error) {
-            document.getElementById("userSubtitle").textContent = "Помилка таблиці: " + data.error;
-          }
-        }
-      } catch (e) {
-        if (!state.tires.length) {
-          state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
-          renderAll();
-        }
-        document.getElementById("userSubtitle").textContent = "Локальний режим / кеш";
-      }
+    function getFilteredTires() {
+      return state.tires.filter(item => {
+        if (state.loc !== "all" && String(item.pallet).trim().toLowerCase() !== state.loc.toLowerCase()) return false;
+        if (state.season !== "all" && detectSeason(item.name) !== state.season) return false;
+        if (state.rim !== "all" && detectRim(item) !== state.rim) return false;
+        if (state.lowStockOnly && (item.qty <= 0 || item.qty >= 4)) return false;
+        if (!matchesSearch(item, state.search)) return false;
+        return true;
+      });
     }
 
     function getLocTotals() {
@@ -732,9 +794,9 @@
       });
       const opts = locs.map(l => `<option value="${l}">${locLabel(l)}</option>`).join("");
       const filterEl = document.getElementById("locFilterSelect");
-      const cur = state.loc;
+      const curFilter = state.loc;
       filterEl.innerHTML = `<option value="all">Усі локації (${locs.length})</option>` + opts;
-      filterEl.value = locs.includes(cur) ? cur : "all";
+      filterEl.value = locs.includes(curFilter) ? curFilter : "all";
       document.getElementById("mpFromSelect").innerHTML = opts;
     }
 
@@ -748,21 +810,11 @@
       const fBtn = document.getElementById("toggleFiltersBtn");
       const hasExtra = state.loc !== "all" || state.rim !== "all";
       fBtn.className = `ml-auto shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold transition ${(state.filtersOpen || hasExtra) ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+      fBtn.textContent = hasExtra ? "⚙️ Фільтри •" : "⚙️ Фільтри";
       document.getElementById("extraFiltersPanel").classList.toggle("hidden", !state.filtersOpen);
       document.querySelectorAll(".rim-pill").forEach(btn => {
         const active = btn.dataset.rim === state.rim;
         btn.className = `rim-pill shrink-0 rounded-lg px-2.5 py-1 text-xs font-medium transition ${active ? "tg-btn shadow-sm" : "surface border text-hint"}`;
-      });
-    }
-
-    function getFilteredTires() {
-      return state.tires.filter(item => {
-        if (state.loc !== "all" && String(item.pallet).trim().toLowerCase() !== state.loc.toLowerCase()) return false;
-        if (state.season !== "all" && detectSeason(item.name) !== state.season) return false;
-        if (state.rim !== "all" && detectRim(item) !== state.rim) return false;
-        if (state.lowStockOnly && (item.qty <= 0 || item.qty >= 4)) return false;
-        if (!matchesSearch(item, state.search)) return false;
-        return true;
       });
     }
 
@@ -779,30 +831,41 @@
         return;
       }
 
-      listEl.innerHTML = items.slice(0, 80).map(item => `
-        <article class="surface rounded-2xl border p-3.5 shadow-sm">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" data-action="filter-loc" data-loc="${item.pallet}" class="rounded-lg bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300">${locLabel(item.pallet)}</button>
-                <span class="text-hint font-mono text-[11px]">${item.code}</span>
-                <span class="text-hint text-[11px]">${item.size || ""}</span>
+      listEl.innerHTML = items.slice(0, 80).map(item => {
+        const photoSrc = getTirePhotoSrc(item.name);
+        const season = detectSeason(item.name);
+        const sBadge = season === "зима" ? "❄️ Зима" : season === "літо" ? "☀️ Літо" : season === "всесезон" ? "🌦️ Всесезон" : "";
+        return `
+          <article class="surface rounded-2xl border p-3.5 shadow-sm">
+            <div class="flex gap-3">
+              ${photoSrc ? `<img src="${photoSrc}" alt="Протектор" class="h-16 w-16 shrink-0 rounded-xl border object-cover" style="border-color: var(--tg-border);" />` : `<div class="surface flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border text-2xl">🛞</div>`}
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-action="filter-loc" data-loc="${item.pallet}" class="rounded-lg bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300 hover:opacity-80">${locLabel(item.pallet)}</button>
+                    <span class="text-hint font-mono text-[11px]">${item.code}</span>
+                    ${sBadge ? `<span class="text-[11px] font-medium text-hint">${sBadge}</span>` : ""}
+                  </div>
+                  <button type="button" data-action="open-exact" data-id="${item.id}" title="Ввести точну кількість" class="rounded-lg px-2 py-0.5 text-xs font-bold transition hover:opacity-80 ${item.qty > 0 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/15 text-rose-500"}">${item.qty} шт. ✏️</button>
+                </div>
+                <h3 class="mt-1.5 text-sm font-semibold leading-snug">${item.name}</h3>
               </div>
-              <h3 class="mt-1.5 text-sm font-semibold leading-snug">${item.name}</h3>
             </div>
-            <button type="button" data-action="open-exact" data-id="${item.id}" class="rounded-lg px-2.5 py-1 text-xs font-bold ${item.qty > 0 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-rose-500/15 text-rose-500"}">${item.qty} шт. ✏️</button>
-          </div>
-          <div class="mt-2.5 flex items-center justify-between gap-1 border-t pt-2.5" style="border-color: var(--tg-border);">
-            <div class="flex items-center gap-1">
-              <button type="button" data-action="qty" data-delta="-4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold">−4</button>
-              <button type="button" data-action="qty" data-delta="-1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold">−1</button>
-              <button type="button" data-action="qty" data-delta="1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold">+1</button>
-              <button type="button" data-action="qty" data-delta="4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold">+4</button>
+            <div class="mt-2.5 flex items-center justify-between gap-1 border-t pt-2.5" style="border-color: var(--tg-border);">
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="qty" data-delta="-4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold active:scale-95">−4</button>
+                <button type="button" data-action="qty" data-delta="-1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold active:scale-95">−1</button>
+                <button type="button" data-action="qty" data-delta="1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold active:scale-95">+1</button>
+                <button type="button" data-action="qty" data-delta="4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold active:scale-95">+4</button>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-action="open-analogs" data-id="${item.id}" class="surface h-7 whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold active:scale-95">🔁 Аналоги</button>
+                <button type="button" data-action="open-move" data-id="${item.id}" class="surface h-7 whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold active:scale-95">🚚 Перем.</button>
+              </div>
             </div>
-            <button type="button" data-action="open-move" data-id="${item.id}" class="surface h-7 rounded-lg border px-2.5 text-[11px] font-semibold">🚚 Перем.</button>
-          </div>
-        </article>
-      `).join("");
+          </article>
+        `;
+      }).join("") + (items.length > 80 ? `<p class="text-hint py-2 text-center text-xs">Показано перші 80 з ${items.length} результатів.</p>` : "");
     }
 
     function renderPallets() {
@@ -810,7 +873,7 @@
       document.getElementById("specialLocsGrid").innerHTML = SPECIAL_LOCS.map(loc => {
         const q = totals[loc] || 0;
         return `
-          <button type="button" data-open-loc="${loc}" class="surface rounded-2xl border p-3.5 text-left shadow-sm">
+          <button type="button" data-open-loc="${loc}" class="surface rounded-2xl border p-3.5 text-left shadow-sm transition hover:border-sky-500/60">
             <div class="flex items-center justify-between">
               <span class="text-sm font-bold capitalize">🏬 ${loc}</span>
               <span class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-bold text-sky-600 dark:text-sky-300">${q} шт.</span>
@@ -824,7 +887,7 @@
         const pct = Math.min(100, Math.round((q / PALLET_MAX) * 100));
         const barColor = q > PALLET_MAX ? "bg-rose-500" : q >= 12 ? "bg-amber-500" : q > 0 ? "bg-emerald-500" : "bg-slate-400/30";
         cells.push(`
-          <button type="button" data-open-loc="${i}" class="surface rounded-2xl border p-3 text-left shadow-sm">
+          <button type="button" data-open-loc="${i}" class="surface rounded-2xl border p-3 text-left shadow-sm transition hover:border-sky-500/60">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold">Палета №${i}</span>
               <span class="text-xs font-bold tabular-nums ${q > PALLET_MAX ? "text-rose-500" : ""}">${q}/${PALLET_MAX}</span>
@@ -838,6 +901,7 @@
       document.getElementById("palletsGrid").innerHTML = cells.join("");
     }
 
+    // ---------- STATS (ALL 13 SECTIONS) ----------
     function barListCard(title, entries, unit = "шт.") {
       const maxV = Math.max(1, ...entries.map(e => e[1]));
       return `
@@ -855,8 +919,24 @@
     }
 
     function downloadServerFile(path, filename) {
+      if (!hasBackendApi) {
+        showToast("У прев’ю доступний лише CSV; .xlsx та .pdf працюють на сервері Render");
+        return;
+      }
       const sep = path.includes("?") ? "&" : "?";
       const fullUrl = `${window.location.origin}${path}${sep}t=${Date.now()}`;
+      if (isInTelegram && tg) {
+        try {
+          if (typeof tg.downloadFile === "function") {
+            tg.downloadFile({ url: fullUrl, file_name: filename });
+            return;
+          }
+          if (typeof tg.openLink === "function") {
+            tg.openLink(fullUrl);
+            return;
+          }
+        } catch (e) {}
+      }
       const a = document.createElement("a");
       a.href = fullUrl;
       a.download = filename;
@@ -866,13 +946,73 @@
       showToast(`Завантаження ${filename}...`);
     }
 
+    function exportDashboardCsv() {
+      const header = "№ палети,Код товару,Розмір,Тип (модель) резини,Кількість";
+      const rows = state.tires.map(t => `${t.pallet},${t.code},"${t.size}","${t.name.replace(/"/g, '""')}",${t.qty}`);
+      const blob = new Blob(["\uFEFF" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "tire-bot-dashboard.csv"; a.click();
+      URL.revokeObjectURL(url);
+      showToast("Дашборд експортовано у CSV");
+    }
+
     function renderStats() {
       document.querySelectorAll(".stat-menu-btn").forEach(b => {
         const active = b.dataset.stat === state.activeStat;
         b.className = `stat-menu-btn ${b.dataset.stat === "full" ? "col-span-2 sm:col-span-3 text-center" : "text-left"} rounded-xl px-3 py-2 text-xs font-semibold transition ${
-          active ? "tg-btn shadow-sm" : "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300"
+          active ? "tg-btn shadow-sm" : "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600/25"
         }`;
       });
+      const labels = {
+        sizes: "📏 Розміри", brands: "🏭 Бренди", locations: "📍 Локації", movement: "🔄 Рух",
+        quality: "🧪 Якість даних", sklad: "⚖️ Склад", zal: "🪟 Вітрина зал", charts: "📈 Графіки",
+        sales: "💰 Звірка продажів", excel: "📥 Excel-дашборд", zakupivlya: "🛒 Закупівля",
+        plan: "🧮 План перевірок", recent10: "🕒 Останні 10 змін", full: "📋 Повна"
+      };
+      document.getElementById("statsActiveLabel").textContent = labels[state.activeStat] || "";
+
+      const area = document.getElementById("statsContentArea");
+      const nameByCode = {};
+      state.tires.forEach(t => { if (t.code && t.name) nameByCode[t.code] = t.name; });
+
+      const buildRecent10Html = () => {
+        const last10 = state.history.slice(0, 10);
+        const soldSum = last10.filter(h => h.diff < 0).reduce((s, h) => s + Math.abs(h.diff), 0);
+        const addedSum = last10.filter(h => h.diff > 0).reduce((s, h) => s + h.diff, 0);
+        return `
+          <div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">🕒 Останні 10 змін / продажів</h3>
+              <div class="flex gap-1.5 text-[11px] font-bold">
+                <span class="rounded-lg bg-rose-500/15 px-2 py-0.5 text-rose-500">Списано: −${soldSum}</span>
+                <span class="rounded-lg bg-emerald-500/15 px-2 py-0.5 text-emerald-600 dark:text-emerald-300">Додано: +${addedSum}</span>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              ${last10.map(h => {
+                const title = h.name || nameByCode[h.code] || "Позиція";
+                const diffBadge = h.diff < 0
+                  ? `<span class="rounded-lg bg-rose-500/15 px-2 py-0.5 font-bold text-rose-500">${h.diff}</span>`
+                  : h.diff > 0
+                    ? `<span class="rounded-lg bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-600 dark:text-emerald-300">+${h.diff}</span>`
+                    : `<span class="rounded-lg bg-slate-500/15 px-2 py-0.5 font-bold text-hint">0</span>`;
+                return `
+                  <div class="rounded-xl border p-2.5 space-y-1" style="border-color: var(--tg-border);">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-semibold">${h.action || "Зміна"} • <span class="font-mono">${h.code}</span></span>
+                      ${diffBadge}
+                    </div>
+                    <p class="truncate text-hint">${title}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-hint">
+                      <span>${h.was} → <b>${h.became} шт.</b>${h.loc ? ` • ${h.loc}` : ""}</span>
+                      <span>${h.user ? `${h.user} • ` : ""}${h.time}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("") || "<p class='text-hint'>Записів історії поки немає.</p>"}
+            </div>
+          </div>`;
+      };
       const seasons = {}, rims = {}, sizes = {}, brands = {}, locs = {};
       state.tires.forEach(t => {
         const q = Number(t.qty || 0);
@@ -882,29 +1022,153 @@
         const br = detectBrand(t.name); brands[br] = (brands[br] || 0) + q;
         const lc = locLabel(t.pallet); locs[lc] = (locs[lc] || 0) + q;
       });
-      const area = document.getElementById("statsContentArea");
-      if (state.activeStat === "excel") {
-        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5">
-          <h3 class="text-sm font-bold">📥 Вивантаження Excel звітів</h3>
-          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <button type="button" onclick="downloadServerFile('/api/export/dashboard.xlsx','dashboard.xlsx')" class="tg-btn rounded-xl px-3.5 py-2.5 text-xs font-semibold text-left">📊 Excel-дашборд (.xlsx)</button>
-            <button type="button" onclick="downloadServerFile('/api/export/table.xlsx','tires_table.xlsx')" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">📋 Повна таблиця (.xlsx)</button>
-            <button type="button" onclick="downloadServerFile('/api/export/zvirka.xlsx','zvirka_sklad.xlsx')" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">⚖️ Звірка зі складом (.xlsx)</button>
-            <button type="button" onclick="downloadServerFile('/api/export/sales.xlsx','zvirka_prodazhiv.xlsx')" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">💰 Звірка продажів (.xlsx)</button>
-          </div>
+
+      const sec = state.activeStat;
+      if (sec === "sizes") {
+        const topSizes = Object.entries(sizes).sort((a, b) => b[1] - a[1]);
+        area.innerHTML = barListCard("📏 Розміри (за кількістю шин)", topSizes.slice(0, 25));
+      } else if (sec === "brands") {
+        area.innerHTML = barListCard("🏭 Бренди на складі", Object.entries(brands).sort((a, b) => b[1] - a[1]));
+      } else if (sec === "locations") {
+        area.innerHTML = barListCard("📍 Розподіл по локаціях", Object.entries(locs).sort((a, b) => b[1] - a[1]).slice(0, 30));
+      } else if (sec === "movement") {
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+          <h3 class="text-sm font-bold">🔄 Останній рух по журналу (${state.history.length} записів)</h3>
+          <div class="max-h-96 overflow-y-auto space-y-1.5 text-xs">
+            ${state.history.slice(0, 40).map(h => `<div class="flex justify-between gap-2 border-b pb-1" style="border-color: var(--tg-border);"><span><b>${h.code}</b> · ${h.action} (${h.was} → ${h.became})</span><span class="text-hint shrink-0">${h.time}</span></div>`).join("") || "<p class='text-hint'>Записів руху немає.</p>"}
+          </div></div>`;
+      } else if (sec === "quality") {
+        const zeros = state.tires.filter(t => t.qty === 0);
+        const dupMap = {};
+        state.tires.forEach(t => {
+          const k = `${t.code}__${String(t.pallet).trim().toLowerCase()}`;
+          dupMap[k] = (dupMap[k] || 0) + 1;
+        });
+        const dups = Object.entries(dupMap).filter(([, c]) => c > 1);
+        const noSize = state.tires.filter(t => !detectRim(t));
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5 text-xs">
+          <h3 class="text-sm font-bold">🧪 Якість даних таблиці</h3>
+          <p>• Рядків із кількістю 0 шт.: <b>${zeros.length}</b></p>
+          <p>• Дублів (однаковий код на одній локації): <b>${dups.length}</b></p>
+          <p>• Позицій без розпізнаного радіуса: <b>${noSize.length}</b></p>
+          ${dups.length ? `<div class="pt-1 text-amber-600 dark:text-amber-400">Дублі: ${dups.map(([k]) => k.replace("__", " @ ")).join(", ")}</div>` : ""}
         </div>`;
-        return;
+      } else if (sec === "sklad") {
+        const ourByCode = {};
+        state.tires.forEach(t => { if (t.code) ourByCode[t.code] = (ourByCode[t.code] || 0) + Number(t.qty || 0); });
+        const diffs = [];
+        state.sklad.forEach(sk => {
+          const ours = ourByCode[sk.code] || 0;
+          if (ours !== sk.qty) diffs.push({ code: sk.code, name: sk.name, ours, sklad: sk.qty, diff: ours - sk.qty });
+        });
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between"><div class="flex items-center gap-2"><h3 class="text-sm font-bold">⚖️ Звірка з аркушем «Склад»</h3><button type="button" onclick="downloadServerFile('/api/export/zvirka.xlsx', 'zvirka_sklad.xlsx')" class="surface rounded-lg border px-2 py-0.5 text-[11px] font-semibold">📥 Excel</button></div><span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-300">Розбіжностей: ${diffs.length}</span></div>
+          <div class="max-h-96 overflow-y-auto space-y-1.5 text-xs">
+            ${diffs.map(d => `<div class="flex justify-between gap-2 border-b pb-1" style="border-color: var(--tg-border);"><span class="truncate"><b>${d.code}</b> · ${d.name}</span><span class="shrink-0 font-bold ${d.diff < 0 ? "text-rose-500" : "text-emerald-600"}">У нас: ${d.ours} / Склад: ${d.sklad}</span></div>`).join("") || "<p class='text-emerald-600 font-semibold'>Все збігається!</p>"}
+          </div></div>`;
+      } else if (sec === "zal") {
+        const zalCodes = new Set(state.tires.filter(t => String(t.pallet).trim().toLowerCase() === "вітрина зал" && t.qty > 0).map(t => t.code));
+        const byCode = {};
+        state.tires.forEach(t => {
+          if (t.qty > 0 && !zalCodes.has(t.code)) {
+            if (!byCode[t.code]) byCode[t.code] = { code: t.code, name: t.name, total: 0, bestItem: t, locs: [] };
+            byCode[t.code].total += t.qty;
+            if (t.qty > byCode[t.code].bestItem.qty) byCode[t.code].bestItem = t;
+            byCode[t.code].locs.push(`${locLabel(t.pallet)} (${t.qty})`);
+          }
+        });
+        const missing = Object.values(byCode).sort((a, b) => b.total - a.total);
+        const kits = missing.filter(m => m.total >= 4);
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">🪟 Ранковий список: виставити на вітрину (${missing.length})</h3>
+            <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300">Комплектів &ge;4 шт.: ${kits.length}</span>
+          </div>
+          <div class="max-h-[420px] overflow-y-auto space-y-2 text-xs">
+            ${missing.slice(0, 40).map(m => `
+              <div class="flex items-center justify-between gap-2 rounded-xl border p-2.5" style="border-color: var(--tg-border);">
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold truncate">${m.total >= 4 ? "✅ " : ""}${m.code} · ${m.name}</p>
+                  <p class="text-hint text-[11px]">Склад (${m.total} шт.): ${m.locs.join(", ")}</p>
+                </div>
+                <button type="button" data-put-zal-id="${m.bestItem.id}" class="tg-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold">На вітрину (1)</button>
+              </div>`).join("") || "<p class='text-emerald-600 font-semibold'>Усі наявні позиції вже є на вітрині!</p>"}
+          </div></div>`;
+        area.querySelectorAll("[data-put-zal-id]").forEach(btn => btn.addEventListener("click", async () => {
+          const item = state.tires.find(x => x.id === Number(btn.dataset.putZalId));
+          if (!item || item.qty <= 0) return;
+          item.qty -= 1;
+          const existing = state.tires.find(x => x.code === item.code && String(x.pallet).trim().toLowerCase() === "вітрина зал");
+          if (existing) existing.qty += 1;
+          else state.tires.unshift({ id: state.nextId++, row: null, pallet: "вітрина зал", code: item.code, size: item.size, name: item.name, qty: 1 });
+          pushHistory("На вітрину", item.code, item.qty + 1, item.qty, `${locLabel(item.pallet)} → вітрина зал`, item.name);
+          saveLocal(); renderAll(); showToast("1 шт. виставлено на вітрину");
+          if (hasBackendApi) try { await apiCall("/api/move", "POST", { from_row: item.row, from_pallet: item.pallet, code: item.code, size: item.size, name: item.name, to_pallet: "вітрина зал", qty: 1 }); await syncFromBackend(); } catch (e) {}
+        }));
+      } else if (sec === "charts") {
+        area.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          ${barListCard("📈 За сезонами", Object.entries(seasons).sort((a, b) => b[1] - a[1]))}
+          ${barListCard("📈 За радіусами", Object.entries(rims).sort((a, b) => b[1] - a[1]))}
+        </div>`;
+      } else if (sec === "sales") {
+        const outByCode = {};
+        state.history.forEach(h => {
+          if (h.diff < 0 && h.code && /^\d+$/.test(h.code)) {
+            outByCode[h.code] = (outByCode[h.code] || 0) + Math.abs(h.diff);
+          }
+        });
+        const rows = Object.entries(outByCode).sort((a, b) => b[1] - a[1]);
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2"><h3 class="text-sm font-bold">💰 Звірка продажів / списань</h3><button type="button" onclick="downloadServerFile('/api/export/sales.xlsx', 'zvirka_prodazhiv.xlsx')" class="surface rounded-lg border px-2 py-0.5 text-[11px] font-semibold">📥 Excel</button></div>
+          <div class="max-h-96 overflow-y-auto space-y-1.5 text-xs">
+            ${rows.slice(0, 30).map(([c, q]) => `<div class="flex justify-between border-b pb-1" style="border-color: var(--tg-border);"><span class="font-mono font-semibold">${c}</span><span class="font-bold text-rose-500">−${q} шт.</span></div>`).join("") || "<p class='text-hint'>Списань у журналі немає.</p>"}
+          </div></div>`;
+      } else if (sec === "excel") {
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold">📥 Вивантаження Excel та PDF звітів</h3>
+          <p class="text-hint text-xs">Оберіть потрібний звіт — файли формуються на сервері так само, як у боті.</p>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <button type="button" data-dl="/api/export/dashboard.xlsx" data-fn="dashboard.xlsx" class="tg-btn rounded-xl px-3.5 py-2.5 text-xs font-semibold shadow-sm text-left">📊 Excel-дашборд (.xlsx)</button>
+            <button type="button" data-dl="/api/export/table.xlsx" data-fn="tires_table.xlsx" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">📋 Повна таблиця залишків (.xlsx)</button>
+            <button type="button" data-dl="/api/export/zvirka.xlsx" data-fn="zvirka_sklad.xlsx" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">⚖️ Звірка зі складом (.xlsx)</button>
+            <button type="button" data-dl="/api/export/sales.xlsx" data-fn="zvirka_prodazhiv.xlsx" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">💰 Звірка продажів (.xlsx)</button>
+            <button type="button" data-dl="/api/export/zal.xlsx" data-fn="vitrina_zal.xlsx" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">🪟 Вітрина зал (.xlsx)</button>
+            <button id="statsExportBtn" type="button" class="surface rounded-xl border px-3.5 py-2.5 text-xs font-semibold text-left">⬇️ Швидкий CSV</button>
+          </div></div>`;
+        document.getElementById("statsExportBtn").addEventListener("click", exportDashboardCsv);
+        area.querySelectorAll("[data-dl]").forEach(b => b.addEventListener("click", () => downloadServerFile(b.dataset.dl, b.dataset.fn)));
+      } else if (sec === "zakupivlya") {
+        const byCode = {};
+        state.tires.forEach(t => {
+          if (!byCode[t.code]) byCode[t.code] = { code: t.code, name: t.name, qty: 0 };
+          byCode[t.code].qty += t.qty;
+        });
+        const low = Object.values(byCode).filter(x => x.qty <= 2).sort((a, b) => a.qty - b.qty);
+        area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
+          <h3 class="text-sm font-bold">🛒 Закупівля — позиції з низьким залишком (&le; 2 шт.)</h3>
+          <div class="max-h-96 overflow-y-auto space-y-1.5 text-xs">
+            ${low.slice(0, 40).map(x => `<div class="flex justify-between gap-2 border-b pb-1" style="border-color: var(--tg-border);"><span class="truncate"><b>${x.code}</b> · ${x.name}</span><span class="shrink-0 font-bold text-rose-500">${x.qty} шт.</span></div>`).join("")}
+          </div></div>`;
+      } else if (sec === "plan") {
+        const totals = getLocTotals();
+        const prio = Object.entries(totals).filter(([, q]) => q > 0).sort((a, b) => b[1] - a[1]).slice(0, 15);
+        area.innerHTML = barListCard("🧮 План перевірок (найбільш завантажені локації)", prio.map(([k, v]) => [locLabel(k), v]));
+      } else if (sec === "recent10") {
+        area.innerHTML = buildRecent10Html();
+      } else {
+        // full
+        area.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          ${barListCard("❄️☀️ За сезонами", Object.entries(seasons).sort((a, b) => b[1] - a[1]))}
+          ${barListCard("📏 За радіусами", Object.entries(rims).sort((a, b) => b[1] - a[1]))}
+          ${barListCard("🏭 Топ-8 брендів", Object.entries(brands).sort((a, b) => b[1] - a[1]).slice(0, 8))}
+          ${barListCard("📍 Топ-8 локацій", Object.entries(locs).sort((a, b) => b[1] - a[1]).slice(0, 8))}
+        </div>` + buildRecent10Html();
       }
-      area.innerHTML = `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        ${barListCard("❄️☀️ За сезонами", Object.entries(seasons).sort((a, b) => b[1] - a[1]))}
-        ${barListCard("📏 За радіусами", Object.entries(rims).sort((a, b) => b[1] - a[1]))}
-        ${barListCard("🏭 Бренди", Object.entries(brands).sort((a, b) => b[1] - a[1]).slice(0, 8))}
-        ${barListCard("📍 Локації", Object.entries(locs).sort((a, b) => b[1] - a[1]).slice(0, 8))}
-      </div>`;
     }
 
+    // ---------- OPTIMIZE (/optimize) ----------
     function computeOptimizePlan(mode) {
-      const sim = {};
+      const sim = {}; // { "1": { code: {qty, size, name} } }
       for (let i = 1; i <= 44; i++) sim[String(i)] = {};
       state.tires.forEach(t => {
         const p = String(t.pallet || "").trim();
@@ -915,6 +1179,8 @@
       });
       const totOf = p => Object.values(sim[p]).reduce((s, v) => s + v.qty, 0);
       const moves = [];
+
+      // 1. Розвантаження перевантажених (>16)
       for (let i = 1; i <= 44; i++) {
         const p = String(i);
         while (totOf(p) > PALLET_MAX) {
@@ -925,7 +1191,7 @@
           let target = null;
           for (let j = 1; j <= 44; j++) {
             const tp = String(j);
-            if (tp !== p && totOf(tp) < PALLET_MAX) { target = tp; break; }
+            if (tp !== p && totOf(tp) + 1 <= PALLET_MAX) { target = tp; break; }
           }
           if (!target) break;
           const take = Math.min(excess, PALLET_MAX - totOf(target));
@@ -936,7 +1202,41 @@
           moves.push({ from: p, to: target, code: c, name: sim[target][c].name, qty: take });
         }
       }
-      return { moves, sim };
+
+      // 2. Ущільнення (mode === "min")
+      if (mode === "min") {
+        const nonEmpty = Array.from({ length: 44 }, (_, i) => String(i + 1)).filter(p => totOf(p) > 0).sort((a, b) => totOf(a) - totOf(b));
+        for (const src of nonEmpty) {
+          const need = totOf(src);
+          if (need === 0) continue;
+          const freeSpace = Array.from({ length: 44 }, (_, i) => String(i + 1))
+            .filter(dst => dst !== src && totOf(dst) > 0 && totOf(dst) < PALLET_MAX)
+            .reduce((s, dst) => s + (PALLET_MAX - totOf(dst)), 0);
+          if (freeSpace >= need) {
+            for (const c of Object.keys(sim[src])) {
+              let rem = sim[src][c].qty;
+              for (let j = 1; j <= 44 && rem > 0; j++) {
+                const dst = String(j);
+                if (dst === src || totOf(dst) === 0 || totOf(dst) >= PALLET_MAX) continue;
+                const take = Math.min(rem, PALLET_MAX - totOf(dst));
+                if (take > 0) {
+                  if (!sim[dst][c]) sim[dst][c] = { qty: 0, size: sim[src][c].size, name: sim[src][c].name };
+                  sim[dst][c].qty += take;
+                  rem -= take;
+                  moves.push({ from: src, to: dst, code: c, name: sim[dst][c].name, qty: take });
+                }
+              }
+              delete sim[src][c];
+            }
+          }
+        }
+      }
+
+      const usedBefore = Array.from({ length: 44 }, (_, i) => String(i + 1)).filter(p => state.tires.some(t => String(t.pallet).trim() === p && t.qty > 0)).length;
+      const usedAfter = Array.from({ length: 44 }, (_, i) => String(i + 1)).filter(p => totOf(p) > 0).length;
+      const overBefore = Array.from({ length: 44 }, (_, i) => String(i + 1)).filter(p => state.tires.filter(t => String(t.pallet).trim() === p).reduce((s, t) => s + t.qty, 0) > PALLET_MAX).length;
+      const overAfter = Array.from({ length: 44 }, (_, i) => String(i + 1)).filter(p => totOf(p) > PALLET_MAX).length;
+      return { moves, usedBefore, usedAfter, overBefore, overAfter, freed: Math.max(0, usedBefore - usedAfter), sim };
     }
 
     function renderOptimize() {
@@ -944,12 +1244,30 @@
         const active = b.dataset.optmode === state.optMode;
         b.className = `opt-mode-btn rounded-xl px-3 py-1.5 text-xs font-semibold transition ${active ? "tg-btn shadow-sm" : "surface border text-hint"}`;
       });
+
       const plan = computeOptimizePlan(state.optMode);
+      document.getElementById("optSummaryKPIs").innerHTML = `
+        <div class="surface rounded-xl border p-2.5"><p class="text-hint text-[10px]">Переміщень</p><p class="text-base font-bold">${plan.moves.length}</p></div>
+        <div class="surface rounded-xl border p-2.5"><p class="text-hint text-[10px]">Палет (було → стане)</p><p class="text-base font-bold">${plan.usedBefore} → ${plan.usedAfter}</p></div>
+        <div class="surface rounded-xl border p-2.5"><p class="text-hint text-[10px]">Звільниться</p><p class="text-base font-bold text-emerald-600">+${plan.freed}</p></div>
+        <div class="surface rounded-xl border p-2.5"><p class="text-hint text-[10px]">Перевантаж. (було → стане)</p><p class="text-base font-bold">${plan.overBefore} → ${plan.overAfter}</p></div>
+      `;
+
       document.getElementById("applyOptPlanBtn").disabled = plan.moves.length === 0;
       document.getElementById("undoOptPlanBtn").classList.toggle("hidden", !state.optSnapshot);
-      document.getElementById("optMovesList").innerHTML = plan.moves.length
-        ? plan.moves.map((m, i) => `<div class="flex justify-between border-b pb-1.5 text-xs" style="border-color: var(--tg-border);"><span><b>${i + 1}.</b> Палета №${m.from} → <b>Палета №${m.to}</b> · ${m.code}</span><b>${m.qty} шт.</b></div>`).join("")
-        : `<p class="text-emerald-600 text-sm font-semibold text-center py-4">✅ Палети 1–44 в нормі!</p>`;
+
+      const listEl = document.getElementById("optMovesList");
+      listEl.innerHTML = plan.moves.length ? `
+        <h3 class="text-sm font-bold mb-2">План переміщень (${plan.moves.length} кроків)</h3>
+        <div class="max-h-96 overflow-y-auto space-y-1.5 text-xs">
+          ${plan.moves.map((m, idx) => `
+            <div class="flex items-center justify-between gap-2 border-b pb-1.5" style="border-color: var(--tg-border);">
+              <span class="truncate"><b>${idx + 1}.</b> Палета №${m.from} → <b>Палета №${m.to}</b> · ${m.code} (${m.name})</span>
+              <span class="shrink-0 rounded-lg bg-sky-500/15 px-2 py-0.5 font-bold text-sky-600 dark:text-sky-300">${m.qty} шт.</span>
+            </div>
+          `).join("")}
+        </div>
+      ` : `<p class="text-emerald-600 text-sm font-semibold text-center py-4">✅ Палети 1–44 вже оптимальні!</p>`;
     }
 
     function renderTabs() {
@@ -963,7 +1281,7 @@
       Object.entries(views).forEach(([k, el]) => el.classList.toggle("hidden", k !== state.activeTab));
       document.querySelectorAll(".nav-tab").forEach(btn => {
         const active = btn.dataset.tab === state.activeTab;
-        btn.className = `nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[10px] font-semibold transition ${
+        btn.className = `nav-tab flex flex-col items-center justify-center rounded-xl py-1.5 text-[11px] font-semibold transition ${
           active ? "bg-sky-500/15 text-sky-600 dark:text-sky-400" : "text-hint hover:opacity-80"
         }`;
       });
@@ -989,7 +1307,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    async function applyQtyDelta(id, delta) {
+    async function applyQtyDelta(id, delta, reason = "Коригування") {
       const tire = state.tires.find(t => t.id === id);
       if (!tire) return;
       const oldQty = tire.qty;
@@ -997,225 +1315,609 @@
       if (newQty === oldQty) return;
       state.undoStack.push({ type: "qty", id, oldQty, newQty });
       tire.qty = newQty;
-      renderAll();
-      try { await apiCall("/api/qty", "POST", { row: tire.row, code: tire.code, new_qty: newQty, delta: newQty - oldQty }); } catch (e) {}
+      pushHistory(reason, tire.code, oldQty, newQty, locLabel(tire.pallet), tire.name);
+      saveLocal(); renderAll();
+      if (hasBackendApi) try { await apiCall("/api/qty", "POST", { row: tire.row, code: tire.code, new_qty: newQty, delta: newQty - oldQty, reason }); } catch (e) { showToast("Помилка синхронізації з Google Sheets"); }
     }
 
-    // ---------- ВКЛАДКА ПАУЗА: КВІЗ, МІНІ-ВІКІПЕДІЯ, 2048, ЗМІЙКА, ТАЙМЕР ----------
+    // Listeners
+    document.getElementById("themeToggleBtn").addEventListener("click", () => applyTheme(!state.dark));
+    document.getElementById("refreshBtn").addEventListener("click", async () => {
+      if (hasBackendApi) {
+        showToast("Оновлення...");
+        await syncFromBackend();
+        showToast("Дані оновлено");
+      } else {
+        renderAll();
+        showToast("Оновлено");
+      }
+    });
+    document.getElementById("lowStockToggleBtn").addEventListener("click", () => {
+      state.lowStockOnly = !state.lowStockOnly;
+      renderFilterPills();
+      renderCatalog();
+    });
+    document.getElementById("toggleFiltersBtn").addEventListener("click", () => {
+      state.filtersOpen = !state.filtersOpen;
+      renderFilterPills();
+    });
+    ["closeExactModalBtn", "cancelExactModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+      document.getElementById("exactQtyModal").classList.add("hidden");
+      document.getElementById("exactQtyModal").classList.remove("flex");
+    }));
+    document.getElementById("exactQtyForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const t = state.tires.find(x => x.id === state.exactQtyTargetId);
+      if (!t) return;
+      const newVal = Math.max(0, Number(document.getElementById("exactQtyInput").value || 0));
+      document.getElementById("exactQtyModal").classList.add("hidden");
+      document.getElementById("exactQtyModal").classList.remove("flex");
+      await applyQtyDelta(t.id, newVal - t.qty, "Точний ввід");
+    });
+    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderCatalog(); });
+    document.getElementById("clearSearchBtn").addEventListener("click", () => { state.search = ""; document.getElementById("searchInput").value = ""; renderCatalog(); });
+    document.getElementById("locFilterSelect").addEventListener("change", e => { state.loc = e.target.value; renderCatalog(); });
+    document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+      state.search = ""; state.season = "all"; state.rim = "all"; state.loc = "all"; state.lowStockOnly = false;
+      document.getElementById("searchInput").value = ""; renderAll();
+    });
+    document.querySelectorAll(".season-pill").forEach(b => b.addEventListener("click", () => { state.season = b.dataset.season; renderFilterPills(); renderCatalog(); }));
+    document.querySelectorAll(".rim-pill").forEach(b => b.addEventListener("click", () => { state.rim = b.dataset.rim; renderFilterPills(); renderCatalog(); }));
+    document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.querySelectorAll(".stat-menu-btn").forEach(b => b.addEventListener("click", () => { state.activeStat = b.dataset.stat; renderStats(); }));
+    document.querySelectorAll(".opt-mode-btn").forEach(b => b.addEventListener("click", () => { state.optMode = b.dataset.optmode; renderOptimize(); }));
+
+    document.getElementById("undoBtn").addEventListener("click", async () => {
+      const last = state.undoStack.pop();
+      if (!last) return;
+      if (last.type === "qty") {
+        const t = state.tires.find(x => x.id === last.id);
+        if (t) {
+          t.qty = last.oldQty;
+          pushHistory("Undo", t.code, last.newQty, last.oldQty, locLabel(t.pallet), t.name);
+          saveLocal(); renderAll();
+          if (hasBackendApi) try { await apiCall("/api/qty", "POST", { row: t.row, code: t.code, new_qty: last.oldQty, delta: last.oldQty - last.newQty, reason: "Undo" }); } catch (e) {}
+        }
+      }
+    });
+
+    document.getElementById("catalogList").addEventListener("click", e => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.action;
+      const t = state.tires.find(x => x.id === id);
+      if (!t) return;
+      if (act === "filter-loc") {
+        state.loc = btn.dataset.loc;
+        renderFilterPills();
+        renderCatalog();
+        return;
+      }
+      if (act === "open-exact") {
+        state.exactQtyTargetId = id;
+        document.getElementById("exactQtyTitle").textContent = `${locLabel(t.pallet)} • ${t.name}`;
+        document.getElementById("exactQtyInput").value = t.qty;
+        document.getElementById("exactQtyModal").classList.remove("hidden");
+        document.getElementById("exactQtyModal").classList.add("flex");
+        return;
+      }
+      if (act === "qty") applyQtyDelta(id, Number(btn.dataset.delta));
+      else if (act === "open-analogs") { openAnalogsFor(t); } else if (act === "open-move") {
+        state.moveTargetId = id;
+        document.getElementById("moveItemTitle").textContent = `${locLabel(t.pallet)} • ${t.name} (${t.qty} шт.)`;
+        document.getElementById("moveQtyInput").value = Math.min(4, Math.max(1, t.qty));
+        document.getElementById("moveQtyInput").max = t.qty;
+        document.getElementById("moveItemModal").classList.remove("hidden");
+        document.getElementById("moveItemModal").classList.add("flex");
+      }
+    });
+
+    document.getElementById("palletsGrid").addEventListener("click", e => { const b = e.target.closest("[data-open-loc]"); if (b) { state.loc = b.dataset.openLoc; switchTab("catalog"); } });
+    document.getElementById("specialLocsGrid").addEventListener("click", e => { const b = e.target.closest("[data-open-loc]"); if (b) { state.loc = b.dataset.openLoc; switchTab("catalog"); } });
+
+    document.getElementById("suggestPalletsBtn").addEventListener("click", () => {
+      const totals = getLocTotals();
+      const free = [], light = [];
+      for (let i = 1; i <= 44; i++) {
+        const q = totals[String(i)] || 0;
+        if (q === 0) free.push(i);
+        else if (q <= 8) light.push(`№${i} (${q})`);
+      }
+      const box = document.getElementById("suggestBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `<b>Порожні палети:</b> ${free.slice(0, 10).map(n => `№${n}`).join(", ") || "немає"}<br><b>Доступні (&le;8 шт.):</b> ${light.slice(0, 8).join(", ") || "немає"}`;
+    });
+
+    // Apply & Undo Optimization
+    document.getElementById("applyOptPlanBtn").addEventListener("click", async () => {
+      const plan = computeOptimizePlan(state.optMode);
+      if (!plan.moves.length) return;
+      state.optSnapshot = JSON.stringify(state.tires);
+      // Rebuild numeric pallets 1-44 from plan.sim while keeping non-numeric locations
+      const nonNumeric = state.tires.filter(t => !(/^\d+$/.test(String(t.pallet).trim()) && Number(t.pallet) >= 1 && Number(t.pallet) <= 44));
+      let nid = state.nextId;
+      const rebuilt = [];
+      for (let i = 1; i <= 44; i++) {
+        const p = String(i);
+        for (const [code, info] of Object.entries(plan.sim[p])) {
+          rebuilt.push({ id: nid++, row: null, pallet: p, code, size: info.size, name: info.name, qty: info.qty });
+        }
+      }
+      state.tires = [...rebuilt, ...nonNumeric];
+      state.nextId = nid;
+      pushHistory("Оптимізація", "—", plan.usedBefore, plan.usedAfter, "палети 1–44");
+      saveLocal(); renderAll();
+      showToast(`Оптимізовано! Звільнено палет: ${plan.freed}`);
+      if (hasBackendApi) {
+        try { await apiCall("/api/optimize/apply", "POST", { mode: state.optMode }); await syncFromBackend(); } catch (e) { showToast("Помилка запису в Google Sheets"); }
+      }
+    });
+
+    document.getElementById("undoOptPlanBtn").addEventListener("click", async () => {
+      if (!state.optSnapshot) return;
+      state.tires = JSON.parse(state.optSnapshot);
+      state.optSnapshot = null;
+      pushHistory("Відміна оптимізації", "—", 0, 0, "палети 1–44");
+      saveLocal(); renderAll();
+      showToast("Оптимізацію скасовано");
+      if (hasBackendApi) {
+        try { await apiCall("/api/optimize/undo", "POST", {}); await syncFromBackend(); } catch (e) {}
+      }
+    });
+
+    document.getElementById("exportOptPdfBtn").addEventListener("click", () => {
+      downloadServerFile(`/api/export/optimize.pdf?mode=${state.optMode}`, `optimize_${state.optMode}.pdf`);
+    });
+    document.getElementById("exportOptXlsxBtn").addEventListener("click", () => {
+      downloadServerFile(`/api/export/optimize.xlsx?mode=${state.optMode}`, `optimize_${state.optMode}.xlsx`);
+    });
+    document.getElementById("exportPalletPdfBtn").addEventListener("click", () => {
+      const loc = state.loc !== "all" ? state.loc : "1";
+      downloadServerFile(`/api/export/pallet.pdf?loc=${encodeURIComponent(loc)}`, `pallet_${loc}.pdf`);
+    });
+    document.getElementById("cleanupZeroBtn").addEventListener("click", async () => {
+      const before = state.tires.length;
+      state.tires = state.tires.filter(t => t.qty > 0);
+      const removed = before - state.tires.length;
+      pushHistory("Очищення 0 шт.", "—", before, state.tires.length, "таблиця");
+      saveLocal(); renderAll(); showToast(`Видалено рядків з 0 шт.: ${removed}`);
+      if (hasBackendApi) try { await apiCall("/api/cleanup", "POST", {}); await syncFromBackend(); } catch (e) {}
+    });
+
+    // Modals
+    function extractSizeFromName(name) {
+      const m = String(name || "").match(/(\d{3}\s*[/\-]\s*\d{2}\s*[/\-]?\s*[rр]\s*\d{2})/i);
+      return m ? m[1].replace(/\s+/g, "").replace(/р/i, "R").toUpperCase() : "";
+    }
+
+    function lookupCatalogByCode(rawCode) {
+      const code = String(rawCode || "").trim();
+      if (!code) return null;
+      if (state.catalog && state.catalog[code]) return state.catalog[code];
+      // 1. Пошук у таблиці «Шини»
+      const fromTires = state.tires.find(t => String(t.code).trim() === code && t.name);
+      if (fromTires) return { size: fromTires.size || extractSizeFromName(fromTires.name), name: fromTires.name, src: "таблиці" };
+      // 2. Пошук в аркуші «Історія» (якщо шина була списана в 0)
+      const fromHist = state.history.find(h => String(h.code).trim() === code && h.name);
+      if (fromHist) return { size: fromHist.size || extractSizeFromName(fromHist.name), name: fromHist.name, src: "історії" };
+      // 3. Пошук в аркуші «Склад»
+      const fromSklad = state.sklad.find(sk => String(sk.code).trim() === code && sk.name);
+      if (fromSklad) return { size: extractSizeFromName(fromSklad.name), name: fromSklad.name, src: "складі" };
+      return null;
+    }
+
+    document.getElementById("newCodeInput").addEventListener("input", e => {
+      const code = e.target.value.trim();
+      const hintEl = document.getElementById("addCodeLookupHint");
+      const sizeEl = document.getElementById("newSizeInput");
+      const nameEl = document.getElementById("newNameInput");
+      if (code.length < 4) {
+        hintEl.classList.add("hidden");
+        return;
+      }
+      const match = lookupCatalogByCode(code);
+      if (match) {
+        if (match.size) sizeEl.value = match.size;
+        if (match.name) nameEl.value = match.name;
+        const existingLocs = state.tires.filter(t => String(t.code).trim() === code && t.qty > 0).map(t => `${locLabel(t.pallet)} (${t.qty})`);
+        hintEl.textContent = `✅ Знайдено в ${match.src}` + (existingLocs.length ? ` • Вже є на: ${existingLocs.join(", ")}` : " • Зараз залишок 0");
+        hintEl.classList.remove("hidden");
+      } else {
+        hintEl.textContent = "ℹ️ Новий артикул — заповніть розмір і назву вручну";
+        hintEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("openAddModalBtn").addEventListener("click", () => {
+      document.getElementById("addCodeLookupHint").classList.add("hidden");
+      document.getElementById("addTireModal").classList.remove("hidden");
+      document.getElementById("addTireModal").classList.add("flex");
+    });
+    ["closeAddModalBtn", "cancelAddModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => { document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex"); }));
+    document.getElementById("addTireForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const pallet = document.getElementById("newLocInput").value.trim();
+      const qty = Number(document.getElementById("newQtyInput").value);
+      const code = document.getElementById("newCodeInput").value.trim();
+      const size = document.getElementById("newSizeInput").value.trim();
+      const name = document.getElementById("newNameInput").value.trim();
+      if (!pallet || !qty || !code || !name) return;
+      state.tires.unshift({ id: state.nextId++, row: null, pallet, code, size, name, qty });
+      pushHistory("Додано", code, 0, qty, locLabel(pallet), name);
+      saveLocal(); e.target.reset();
+      document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex");
+      renderAll(); showToast("Шину додано");
+      if (hasBackendApi) try { await apiCall("/api/add", "POST", { pallet, code, size, name, qty }); await syncFromBackend(); } catch (err) {}
+    });
+
+    ["closeMoveModalBtn", "cancelMoveModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => { document.getElementById("moveItemModal").classList.add("hidden"); document.getElementById("moveItemModal").classList.remove("flex"); }));
+    document.getElementById("moveItemForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const t = state.tires.find(x => x.id === state.moveTargetId);
+      const to = document.getElementById("moveToInput").value.trim();
+      const qty = Math.min(t ? t.qty : 0, Number(document.getElementById("moveQtyInput").value));
+      if (!t || !to || qty <= 0) return;
+      t.qty -= qty;
+      const existing = state.tires.find(x => x.code === t.code && String(x.pallet).trim().toLowerCase() === to.toLowerCase());
+      if (existing) existing.qty += qty;
+      else state.tires.unshift({ id: state.nextId++, row: null, pallet: to, code: t.code, size: t.size, name: t.name, qty });
+      pushHistory("Переміщено", t.code, t.qty + qty, t.qty, `${locLabel(t.pallet)} → ${locLabel(to)}`, t.name);
+      saveLocal();
+      document.getElementById("moveItemModal").classList.add("hidden"); document.getElementById("moveItemModal").classList.remove("flex");
+      renderAll(); showToast("Переміщено");
+      if (hasBackendApi) try { await apiCall("/api/move", "POST", { from_row: t.row, from_pallet: t.pallet, code: t.code, size: t.size, name: t.name, to_pallet: to, qty }); await syncFromBackend(); } catch (err) {}
+    });
+
+    document.getElementById("openMovePalletModalBtn").addEventListener("click", () => { document.getElementById("movePalletModal").classList.remove("hidden"); document.getElementById("movePalletModal").classList.add("flex"); });
+    ["closeMovePalletBtn", "cancelMovePalletBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => { document.getElementById("movePalletModal").classList.add("hidden"); document.getElementById("movePalletModal").classList.remove("flex"); }));
+    document.getElementById("movePalletForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const fromLoc = document.getElementById("mpFromSelect").value;
+      const toLoc = document.getElementById("mpToInput").value.trim();
+      if (!fromLoc || !toLoc || fromLoc === toLoc) return;
+      let moved = 0;
+      state.tires.forEach(t => { if (String(t.pallet).trim() === fromLoc) { t.pallet = toLoc; moved++; } });
+      pushHistory("Перенесено палету", "—", moved, moved, `${locLabel(fromLoc)} → ${locLabel(toLoc)}`);
+      saveLocal();
+      document.getElementById("movePalletModal").classList.add("hidden"); document.getElementById("movePalletModal").classList.remove("flex");
+      renderAll(); showToast(`Перенесено ${moved} позицій`);
+      if (hasBackendApi) try { await apiCall("/api/movepallet", "POST", { from_loc: fromLoc, to_loc: toLoc }); await syncFromBackend(); } catch (err) {}
+    });
+
+    function parseTireDims(str) {
+      const m = String(str || "").match(/(\d{3})\s*[/\-]\s*(\d{2})\s*[/\-]?\s*[rр]\s*(\d{2})/i);
+      if (!m) return null;
+      const w = Number(m[1]), h = Number(m[2]), r = Number(m[3]);
+      const side = w * h / 100;
+      const d = 2 * side + r * 25.4;
+      return { w, h, r, side, d, label: `${w}/${h}R${r}` };
+    }
+
+    function renderCalculator() {
+      const w1 = Number(document.getElementById("calcW1").value || 0);
+      const h1 = Number(document.getElementById("calcH1").value || 0);
+      const r1 = Number(document.getElementById("calcR1").value || 0);
+      const w2 = Number(document.getElementById("calcW2").value || 0);
+      const h2 = Number(document.getElementById("calcH2").value || 0);
+      const r2 = Number(document.getElementById("calcR2").value || 0);
+      const d1 = 2 * (w1 * h1 / 100) + r1 * 25.4;
+      const d2 = 2 * (w2 * h2 / 100) + r2 * 25.4;
+      const diffMm = d2 - d1;
+      const clearance = diffMm / 2;
+      const pct = d1 > 0 ? (diffMm / d1) * 100 : 0;
+      const ok = Math.abs(pct) <= 3;
+
+      document.getElementById("calcDiffBox").innerHTML = `
+        <div class="flex justify-between"><span>Зовнішній діаметр:</span><b>${d1.toFixed(1)} → ${d2.toFixed(1)} мм</b></div>
+        <div class="flex justify-between"><span>Зміна кліренсу:</span><b>${clearance >= 0 ? "+" : ""}${clearance.toFixed(1)} мм</b></div>
+        <div class="flex justify-between"><span>Похибка спідометра:</span><b class="${ok ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500"}">${pct >= 0 ? "+" : ""}${pct.toFixed(2)}% (${ok ? "✅ допустимо" : "⚠️ > 3%"})</b></div>
+      `;
+
+      // Знайти допустимі заміни зі складу
+      const bySize = {};
+      state.tires.forEach(t => {
+        if (t.qty <= 0) return;
+        const dims = parseTireDims(t.size || t.name);
+        if (!dims || d1 <= 0) return;
+        const pDiff = ((dims.d - d1) / d1) * 100;
+        if (Math.abs(pDiff) <= 3) {
+          if (!bySize[dims.label]) bySize[dims.label] = { label: dims.label, pct: pDiff, clearance: (dims.d - d1) / 2, total: 0 };
+          bySize[dims.label].total += t.qty;
+        }
+      });
+      const matches = Object.values(bySize).sort((a, b) => Math.abs(a.pct) - Math.abs(b.pct));
+      const box = document.getElementById("calcStockMatches");
+      box.innerHTML = matches.length ? matches.map(m => `
+        <button type="button" data-calc-size="${m.label}" class="surface flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left hover:border-sky-500">
+          <span><b>${m.label}</b> <span class="text-hint">(${m.clearance >= 0 ? "+" : ""}${m.clearance.toFixed(1)} мм)</span></span>
+          <span class="rounded-lg bg-emerald-500/15 px-2 py-0.5 font-bold text-emerald-600 dark:text-emerald-300">${m.total} шт.</span>
+        </button>
+      `).join("") : `<p class="text-hint">Допустимих замін на складі не знайдено.</p>`;
+
+      box.querySelectorAll("[data-calc-size]").forEach(b => b.addEventListener("click", () => {
+        state.search = b.dataset.calcSize;
+        document.getElementById("searchInput").value = b.dataset.calcSize;
+        document.getElementById("calcModal").classList.add("hidden");
+        document.getElementById("calcModal").classList.remove("flex");
+        switchTab("catalog");
+      }));
+    }
+
+    function openAnalogsFor(item) {
+      const dims = parseTireDims(item.size || item.name);
+      const season = detectSeason(item.name);
+      document.getElementById("analogsSubtitle").textContent = `${dims ? dims.label : item.size} • ${season}`;
+
+      const exactMap = {};
+      const compatMap = {};
+      state.tires.forEach(t => {
+        if (t.qty <= 0 || t.code === item.code) return;
+        const td = parseTireDims(t.size || t.name);
+        if (!td || !dims) return;
+        const tSeason = detectSeason(t.name);
+        if (td.label === dims.label) {
+          if (!exactMap[t.code]) exactMap[t.code] = { code: t.code, name: t.name, season: tSeason, total: 0, locs: [] };
+          exactMap[t.code].total += t.qty;
+          exactMap[t.code].locs.push(`${locLabel(t.pallet)} (${t.qty})`);
+        } else {
+          const pDiff = ((td.d - dims.d) / dims.d) * 100;
+          if (Math.abs(pDiff) <= 3 && (tSeason === season || season === "інше")) {
+            if (!compatMap[t.code]) compatMap[t.code] = { code: t.code, name: t.name, size: td.label, clearance: (td.d - dims.d) / 2, total: 0, locs: [] };
+            compatMap[t.code].total += t.qty;
+            compatMap[t.code].locs.push(`${locLabel(t.pallet)} (${t.qty})`);
+          }
+        }
+      });
+
+      const exactList = Object.values(exactMap).sort((a, b) => b.total - a.total);
+      const compatList = Object.values(compatMap).sort((a, b) => b.total - a.total);
+
+      const renderGroup = (title, list, isCompat = false) => `
+        <div class="space-y-1.5">
+          <h4 class="font-bold text-xs">${title} (${list.length})</h4>
+          ${list.slice(0, 15).map(x => `
+            <button type="button" data-pick-code="${x.code}" class="surface flex w-full items-center justify-between gap-2 rounded-xl border p-2.5 text-left hover:border-sky-500">
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold truncate">${x.total >= 4 ? "✅ " : ""}${x.name}</p>
+                <p class="text-hint text-[11px]">${isCompat ? `${x.clearance >= 0 ? "+" : ""}${x.clearance.toFixed(1)} мм • ` : ""}${x.locs.join(", ")}</p>
+              </div>
+              <span class="shrink-0 rounded-lg px-2 py-0.5 font-bold ${x.total >= 4 ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300" : "bg-amber-500/15 text-amber-600"}">${x.total} шт.</span>
+            </button>
+          `).join("") || `<p class="text-hint">Немає в наявності</p>`}
+        </div>`;
+
+      const bodyEl = document.getElementById("analogsBody");
+      bodyEl.innerHTML = renderGroup("Той самий розмір", exactList) + renderGroup("Допустима заміна (<=3%)", compatList, true);
+      bodyEl.querySelectorAll("[data-pick-code]").forEach(b => b.addEventListener("click", () => {
+        state.search = b.dataset.pickCode;
+        document.getElementById("searchInput").value = b.dataset.pickCode;
+        document.getElementById("analogsModal").classList.add("hidden");
+        document.getElementById("analogsModal").classList.remove("flex");
+        renderCatalog();
+      }));
+
+      document.getElementById("analogsModal").classList.remove("hidden");
+      document.getElementById("analogsModal").classList.add("flex");
+    }
+
+    document.getElementById("openCalcModalBtn").addEventListener("click", () => {
+      renderCalculator();
+      document.getElementById("calcModal").classList.remove("hidden");
+      document.getElementById("calcModal").classList.add("flex");
+    });
+    document.getElementById("closeCalcBtn").addEventListener("click", () => {
+      document.getElementById("calcModal").classList.add("hidden");
+      document.getElementById("calcModal").classList.remove("flex");
+    });
+    ["calcW1", "calcH1", "calcR1", "calcW2", "calcH2", "calcR2"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderCalculator)
+    );
+    document.getElementById("closeAnalogsBtn").addEventListener("click", () => {
+      document.getElementById("analogsModal").classList.add("hidden");
+      document.getElementById("analogsModal").classList.remove("flex");
+    });
+    document.getElementById("openMorningShowcaseBtn").addEventListener("click", () => {
+      state.activeStat = "zal";
+      switchTab("stats");
+    });
+    document.getElementById("workerBtn").addEventListener("click", () => {
+      document.getElementById("workerInput").value = getWorkerName() === "Гість" ? "" : getWorkerName();
+      document.getElementById("workerModal").classList.remove("hidden");
+      document.getElementById("workerModal").classList.add("flex");
+    });
+    document.getElementById("closeWorkerBtn").addEventListener("click", () => {
+      document.getElementById("workerModal").classList.add("hidden");
+      document.getElementById("workerModal").classList.remove("flex");
+    });
+    document.getElementById("workerForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const val = document.getElementById("workerInput").value.trim();
+      if (!val) return;
+      try { localStorage.setItem("tire_bot_worker_name", val); } catch (err) {}
+      updateWorkerBadge();
+      document.getElementById("workerModal").classList.add("hidden");
+      document.getElementById("workerModal").classList.remove("flex");
+      showToast(`Працівник: ${val}`);
+    });
+
+
+    // ---------- VIEW 5: ПАУЗА (ВІКТОРИНА ПО СКЛАДУ, 2048, ЗМІЙКА, ШПАРГАЛКА ТА ТАЙМЕР) ----------
     (function initPauseSection() {
-      const LOAD_INDEX_TABLE = [
-        { li: "71", kg: 345, note: "Легкі авто" },
-        { li: "75", kg: 387, note: "155/70R13 — популярний" },
-        { li: "82", kg: 475, note: "175/70R13, 185/60R14" },
-        { li: "86", kg: 530, note: "185/65R14 — ходовий" },
-        { li: "88", kg: 560, note: "185/65R15, 185/60R15 XL" },
-        { li: "91", kg: 615, note: "195/65R15, 205/55R16 — найчастіший" },
-        { li: "92", kg: 630, note: "205/60R16, 185/65R15 XL" },
-        { li: "94", kg: 670, note: "205/55R16 XL, 205/65R15" },
-        { li: "95", kg: 690, note: "215/60R16, 205/65R16" },
-        { li: "96", kg: 710, note: "205/60R16 XL, 215/60R17" },
-        { li: "98", kg: 750, note: "215/55R17, 215/65R16, 225/50R17" },
-        { li: "102", kg: 850, note: "215/65R16 XL, SUV" }
-      ];
-
-      const SPEED_INDEX_TABLE = [
-        { code: "Q", kmh: 160, note: "Зимові шини" },
-        { code: "R", kmh: 170, note: "Зимові шини (91R, 99R)" },
-        { code: "S", kmh: 180, note: "Стандартні авто" },
-        { code: "T", kmh: 190, note: "Дуже популярний (зима / 13–16")" },
-        { code: "H", kmh: 210, note: "Класичний для 195/65R15, 205/55R16" },
-        { code: "V", kmh: 240, note: "Динамічні авто та XL" },
-        { code: "W", kmh: 270, note: "Потужні авто" }
-      ];
-
-      const TIRE_MARKS_LIST = [
-        { term: "XL / Extra Load", badge: "Посилена", desc: "Посилений каркас і боковина для вищого навантаження та тиску." },
-        { term: "3PMSF (сніжинка в горі)", badge: "Зима (тест)", desc: "Підтверджує проходження сертифікованих тестів зчеплення на снігу." },
-        { term: "M+S (Mud and Snow)", badge: "Бруд і сніг", desc: "Позначення протектора для снігу та багна (без обов'язкового тесту 3PMSF)." },
-        { term: "DOT XXXX (напр. 3826)", badge: "Дата випуску", desc: "Останні 4 цифри — тиждень і рік виробництва: 3826 = 38-й тиждень 2026 року." },
-        { term: "OUTSIDE / INSIDE", badge: "Асиметрія", desc: "OUTSIDE — назовні від автомобіля, INSIDE — усередину до підвіски." },
-        { term: "TWI", badge: "Знос", desc: "Індикатори зносу протектора в канавках." }
-      ];
-
-      const TECH_QUIZ_BANK = [
-        { topic: "Індекс навантаження", q: "Яке максимальне навантаження на одну шину має індекс 91?", opts: ["615 кг", "560 кг", "670 кг", "750 кг"], ans: "615 кг", why: "Індекс 91 відповідає 615 кг на одне колесо." },
-        { topic: "Індекс швидкості", q: "Яка максимальна швидкість для індексу H?", opts: ["210 км/год", "190 км/год", "240 км/год", "180 км/год"], ans: "210 км/год", why: "Літера H означає максимум 210 км/год." },
-        { topic: "Індекс швидкості", q: "Яка максимальна швидкість для індексу T?", opts: ["190 км/год", "170 км/год", "210 км/год", "240 км/год"], ans: "190 км/год", why: "Літера T означає максимум 190 км/год." },
-        { topic: "Дата DOT", q: "Коли виготовлена шина з кодом DOT ...3826?", opts: ["На 38-му тижні 2026 року", "38-го числа 2026 року", "У 2038 році", "На 26-му тижні 2024 року"], ans: "На 38-му тижні 2026 року", why: "38 — тиждень, 26 — рік (2026)." },
-        { topic: "Маркування шин", q: "Що означає маркування XL на шині?", opts: ["Посилена конструкція каркаса", "Обов'язкові шипи", "Зменшений діаметр", "Тільки для причепів"], ans: "Посилена конструкція каркаса", why: "XL (Extra Load) — посилена боковина/каркас." },
-        { topic: "Зимові позначення", q: "Яка позначка офіційно підтверджує снігові тести?", opts: ["3PMSF", "M+S", "TL", "FR"], ans: "3PMSF", why: "3PMSF ставиться після сертифікованих тестів на снігу." }
+      const TIRE_FLASHCARDS = [
+        { q: "Що означає індекс швидкості H на шині?", a: "Максимальна допустима швидкість до 210 км/год (T — 190 км/год, V — 240 км/год, W — 270 км/год)." },
+        { q: "Як розшифрувати код DOT 3826 на боковині?", a: "Шина виготовлена на 38-му тижні 2026 року." },
+        { q: "Чим маркування 3PMSF (сніжинка в горі) відрізняється від M+S?", a: "3PMSF підтверджує проходження сертифікованих тестів гальмування й тяги на снігу, тоді як M+S ставиться виробником за малюнком протектора." },
+        { q: "Що означає цифра 55 у розмірі 205/55 R16?", a: "Висота профілю становить 55% від ширини шини 205 мм (≈ 112,75 мм)." },
+        { q: "Для чого потрібне маркування XL (Extra Load)?", a: "Посилена конструкція каркаса та боковини, розрахована на підвищений індекс навантаження і вищий тиск." },
+        { q: "Що означають написи OUTSIDE та INSIDE на асиметричній шині?", a: "OUTSIDE має бути на зовнішній стороні колеса після монтажу, INSIDE — всередину до кузова авто." },
+        { q: "Як правильно зберігати шини без дисків?", a: "Вертикально (стоячи) на стелажах і провертати раз на 3–4 тижні, щоб уникнути деформації протектора." }
       ];
 
       let activePane = "quiz";
       function renderPauseSubnav() {
         document.querySelectorAll(".pause-sub-btn").forEach(btn => {
           const on = btn.dataset.pausepane === activePane;
-          btn.className = `pause-sub-btn rounded-xl py-2 text-[11px] font-semibold transition ${on ? "tg-btn shadow-sm" : "text-hint hover:opacity-80"}`;
+          btn.className = `pause-sub-btn rounded-xl py-2 text-xs font-semibold transition ${on ? "tg-btn shadow-sm" : "text-hint hover:opacity-80"}`;
         });
         document.getElementById("pausePaneQuiz").classList.toggle("hidden", activePane !== "quiz");
-        document.getElementById("pausePaneWiki").classList.toggle("hidden", activePane !== "wiki");
         document.getElementById("pausePane2048").classList.toggle("hidden", activePane !== "game2048");
         document.getElementById("pausePaneSnake").classList.toggle("hidden", activePane !== "snake");
         document.getElementById("pausePaneRelax").classList.toggle("hidden", activePane !== "relax");
-        if (activePane === "wiki") renderWiki();
       }
-      document.querySelectorAll(".pause-sub-btn").forEach(btn => btn.addEventListener("click", () => { activePane = btn.dataset.pausepane; renderPauseSubnav(); }));
+
+      document.querySelectorAll(".pause-sub-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activePane = btn.dataset.pausepane;
+          renderPauseSubnav();
+        });
+      });
       renderPauseSubnav();
 
-      // Квіз
-      let quizCat = "mixed", quizScore = 0, quizStreak = 0, quizNum = 0;
+      // 1. Вікторина по реальних даних складу (state.tires)
+      let quizScore = 0;
       try { quizScore = Number(localStorage.getItem("tire_quiz_score") || 0); } catch (e) {}
       document.getElementById("pauseQuizScore").textContent = quizScore;
 
-      function renderQuiz() {
-        document.querySelectorAll(".qcat-btn").forEach(b => {
-          b.className = `qcat-btn rounded-xl px-2.5 py-1 text-[11px] font-semibold transition ${b.dataset.qcat === quizCat ? "tg-btn shadow-sm" : "surface border text-hint"}`;
-        });
-        let item = TECH_QUIZ_BANK[Math.floor(Math.random() * TECH_QUIZ_BANK.length)];
-        const pool = (state.tires && state.tires.length >= 4) ? state.tires.filter(t => t.code && t.name) : [];
-        if ((quizCat === "stock" || (quizCat === "mixed" && Math.random() > 0.5)) && pool.length >= 4) {
-          const target = pool[Math.floor(Math.random() * pool.length)];
-          const askPallet = Math.random() > 0.5 && String(target.pallet || "").trim() !== "";
-          const ans = askPallet ? locLabel(target.pallet) : String(target.code);
-          const others = Array.from(new Set(pool.map(x => askPallet ? locLabel(x.pallet) : String(x.code)).filter(v => v && v !== ans)));
-          if (others.length >= 3) {
-            item = {
-              topic: askPallet ? "Склад • Палети" : "Склад • Артикули",
-              q: askPallet
-                ? `На якій локації знаходиться: <b>${target.name}</b> (${target.code})?`
-                : `Який артикул у позиції: <b>${target.name}</b> (${target.size || "—"})?`,
-              opts: [...others.sort(() => 0.5 - Math.random()).slice(0, 3), ans].sort(() => 0.5 - Math.random()),
-              ans,
-              why: `${target.name} • Код: ${target.code} • ${locLabel(target.pallet)}`
-            };
-          }
-        }
-        quizNum += 1;
-        document.getElementById("pauseQuizTopicBadge").textContent = `Тема: ${item.topic}`;
-        document.getElementById("pauseQuizProgress").textContent = `Питання #${quizNum}`;
-        document.getElementById("pauseQuizQuestion").innerHTML = item.q;
-        const expEl = document.getElementById("pauseQuizExplain");
-        expEl.classList.add("hidden");
+      function renderQuizQuestion() {
+        const source = (state.tires && state.tires.length >= 4) ? state.tires : INITIAL_TIRES;
+        const valid = source.filter(t => t.code && t.name);
+        if (valid.length < 4) return;
+        const target = valid[Math.floor(Math.random() * valid.length)];
+        const askPallet = Math.random() > 0.5 && String(target.pallet || "").trim() !== "";
+        const correct = askPallet ? String(target.pallet).trim() : String(target.code).trim();
 
+        const pool = Array.from(new Set(
+          valid.map(x => askPallet ? String(x.pallet).trim() : String(x.code).trim()).filter(v => v && v !== correct)
+        ));
+        if (pool.length < 3) return;
+
+        const wrong = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+        const options = [...wrong, correct].sort(() => 0.5 - Math.random());
+
+        const qEl = document.getElementById("pauseQuizQuestion");
         const optsEl = document.getElementById("pauseQuizOptions");
-        optsEl.innerHTML = item.opts.map(opt => `
-          <button type="button" data-opt="${encodeURIComponent(opt)}" class="pause-q-opt surface rounded-xl border px-3 py-2 text-left text-xs font-semibold">${opt}</button>
+        qEl.innerHTML = askPallet
+          ? `На якій локації / палеті знаходиться:<br><b>${target.name}</b> <span class="font-mono text-[11px]">(${target.code})</span>?`
+          : `Який артикул у позиції:<br><b>${target.name}</b> (${target.size})?`;
+
+        optsEl.innerHTML = options.map(opt => `
+          <button type="button" data-qval="${opt}" class="pause-q-opt surface rounded-xl border px-2.5 py-2.5 text-xs font-semibold transition active:scale-95">
+            ${askPallet ? locLabel(opt) : opt}
+          </button>
         `).join("");
 
-        let done = false;
-        optsEl.querySelectorAll(".pause-q-opt").forEach(btn => btn.addEventListener("click", () => {
-          if (done) return;
-          done = true;
-          const val = decodeURIComponent(btn.dataset.opt);
-          if (val === item.ans) {
-            btn.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
-            quizScore += 1; quizStreak += 1;
-            try { localStorage.setItem("tire_quiz_score", quizScore); } catch (e) {}
-            document.getElementById("pauseQuizScore").textContent = quizScore;
-            document.getElementById("pauseQuizStreak").textContent = quizStreak;
-            expEl.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300";
-            expEl.textContent = `✅ Вірно! ${item.why}`;
-          } else {
-            quizStreak = 0;
-            document.getElementById("pauseQuizStreak").textContent = "0";
-            btn.className = "pause-q-opt rounded-xl border border-rose-500 bg-rose-500/20 px-3 py-2 text-left text-xs font-bold text-rose-500";
-            optsEl.querySelectorAll(".pause-q-opt").forEach(b => {
-              if (decodeURIComponent(b.dataset.opt) === item.ans) {
-                b.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-3 py-2 text-left text-xs font-bold text-emerald-600 dark:text-emerald-300";
-              }
-            });
-            expEl.className = "rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-700 dark:text-amber-300";
-            expEl.textContent = `❌ Правильно: ${item.ans}. ${item.why}`;
-          }
-          expEl.classList.remove("hidden");
-        }));
-      }
-      document.querySelectorAll(".qcat-btn").forEach(b => b.addEventListener("click", () => { quizCat = b.dataset.qcat; renderQuiz(); }));
-      document.getElementById("pauseQuizNextBtn").addEventListener("click", renderQuiz);
-      renderQuiz();
-
-      // Вікіпедія
-      let wikiTab = "load", wikiQ = "";
-      function renderWiki() {
-        document.querySelectorAll(".wiki-tab-btn").forEach(b => {
-          b.className = `wiki-tab-btn shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition ${b.dataset.wikitab === wikiTab ? "tg-btn shadow-sm" : "surface border text-hint"}`;
+        let answered = false;
+        optsEl.querySelectorAll(".pause-q-opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (answered) return;
+            answered = true;
+            if (btn.dataset.qval === correct) {
+              btn.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-2.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-300";
+              quizScore += 1;
+              try { localStorage.setItem("tire_quiz_score", quizScore); } catch (e) {}
+              document.getElementById("pauseQuizScore").textContent = quizScore;
+              showToast("✅ Вірно! +1 бал");
+            } else {
+              btn.className = "pause-q-opt rounded-xl border border-rose-500 bg-rose-500/20 px-2.5 py-2.5 text-xs font-bold text-rose-500";
+              optsEl.querySelectorAll(".pause-q-opt").forEach(b => {
+                if (b.dataset.qval === correct) {
+                  b.className = "pause-q-opt rounded-xl border border-emerald-500 bg-emerald-500/20 px-2.5 py-2.5 text-xs font-bold text-emerald-600 dark:text-emerald-300";
+                }
+              });
+            }
+          });
         });
-        const q = wikiQ.trim().toLowerCase();
-        const area = document.getElementById("wikiContentArea");
-        if (wikiTab === "load") {
-          const rows = LOAD_INDEX_TABLE.filter(r => !q || r.li.includes(q) || String(r.kg).includes(q) || r.note.toLowerCase().includes(q));
-          area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
-            <h3 class="text-sm font-bold">⚖️ Індекси навантаження (на 1 шину)</h3>
-            <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);"><table class="w-full text-left text-xs">
-              <thead class="bg-slate-500/10 text-[11px]"><tr><th class="px-3 py-2">Індекс</th><th class="px-3 py-2">Вага</th><th class="px-3 py-2">Примітка</th></tr></thead>
-              <tbody>${rows.map(r => `<tr class="border-t" style="border-color: var(--tg-border);"><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.li}</td><td class="px-3 py-1.5 font-bold">${r.kg} кг</td><td class="px-3 py-1.5 text-hint">${r.note}</td></tr>`).join("")}</tbody>
-            </table></div></div>`;
-        } else if (wikiTab === "speed") {
-          const rows = SPEED_INDEX_TABLE.filter(r => !q || r.code.toLowerCase().includes(q) || String(r.kmh).includes(q) || r.note.toLowerCase().includes(q));
-          area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
-            <h3 class="text-sm font-bold">🚀 Індекси швидкості</h3>
-            <div class="overflow-hidden rounded-xl border" style="border-color: var(--tg-border);"><table class="w-full text-left text-xs">
-              <thead class="bg-slate-500/10 text-[11px]"><tr><th class="px-3 py-2">Літера</th><th class="px-3 py-2">Макс.</th><th class="px-3 py-2">Примітка</th></tr></thead>
-              <tbody>${rows.map(r => `<tr class="border-t" style="border-color: var(--tg-border);"><td class="px-3 py-1.5 font-mono font-bold text-sky-600 dark:text-sky-400">${r.code}</td><td class="px-3 py-1.5 font-bold">${r.kmh} км/год</td><td class="px-3 py-1.5 text-hint">${r.note}</td></tr>`).join("")}</tbody>
-            </table></div></div>`;
-        } else if (wikiTab === "marks") {
-          const items = TIRE_MARKS_LIST.filter(m => !q || m.term.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q));
-          area.innerHTML = items.map(m => `<div class="surface rounded-2xl border p-3.5 shadow-sm space-y-1">
-            <div class="flex justify-between gap-2"><h4 class="text-xs font-bold">${m.term}</h4><span class="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-sky-300">${m.badge}</span></div>
-            <p class="text-xs text-hint">${m.desc}</p>
-          </div>`).join("");
-        } else {
-          area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2 text-xs leading-relaxed">
-            <h3 class="text-sm font-bold">📏 Розміри та DOT</h3>
-            <p>У розмірі <b>205/55R16 91H</b>: <b>205</b> — ширина (мм), <b>55</b> — висота профілю у % від ширини (112.75 мм), <b>R16</b> — посадковий діаметр 16 дюймів, <b>91H</b> — індекси навантаження і швидкості.</p>
-            <p><b>DOT ...3826</b> — 38-й тиждень 2026 року.</p>
-            <p><b>Діаметр:</b> <span class="font-mono">D = 2 × (Ширина × Профіль / 100) + Дюйми × 25.4</span>.</p>
-          </div>`;
-        }
       }
-      document.getElementById("wikiSearchInput").addEventListener("input", e => { wikiQ = e.target.value; renderWiki(); });
-      document.querySelectorAll(".wiki-tab-btn").forEach(b => b.addEventListener("click", () => { wikiTab = b.dataset.wikitab; renderWiki(); }));
+      document.getElementById("pauseQuizNextBtn").addEventListener("click", renderQuizQuestion);
+      renderQuizQuestion();
 
-      // 2048
-      let board = Array(16).fill(0), score2048 = 0, best2048 = 0;
+      // 2. Шинний 2048
+      let board = Array(16).fill(0);
+      let score2048 = 0;
+      let best2048 = 0;
       try { best2048 = Number(localStorage.getItem("tire_2048_best") || 0); } catch (e) {}
       document.getElementById("pause2048Best").textContent = best2048;
+
+      const rimLabels = { 2: "R13", 4: "R14", 8: "R15", 16: "R16", 32: "R17", 64: "R18", 128: "R19", 256: "R20", 512: "SUV", 1024: "XL", 2048: "PRO" };
+
       function spawn2048() {
         const empty = board.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1);
-        if (empty.length) board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+        if (!empty.length) return;
+        board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
       }
+
       function render2048() {
-        document.getElementById("pause2048Grid").innerHTML = board.map(v => `<div class="cell-2048 ${v ? "c-" + v : ""}">${v || ""}</div>`).join("");
+        const grid = document.getElementById("pause2048Grid");
+        grid.innerHTML = board.map(v => `
+          <div class="cell-2048 ${v ? "c-" + v : ""}">
+            ${v ? `<span>${v}</span><small>${rimLabels[v] || ""}</small>` : ""}
+          </div>
+        `).join("");
         document.getElementById("pause2048Score").textContent = score2048;
-        if (score2048 > best2048) { best2048 = score2048; try { localStorage.setItem("tire_2048_best", best2048); } catch (e) {} document.getElementById("pause2048Best").textContent = best2048; }
+        if (score2048 > best2048) {
+          best2048 = score2048;
+          try { localStorage.setItem("tire_2048_best", best2048); } catch (e) {}
+          document.getElementById("pause2048Best").textContent = best2048;
+        }
       }
+
       function slide2048(row) {
         let arr = row.filter(v => v);
-        for (let i = 0; i < arr.length - 1; i++) { if (arr[i] === arr[i + 1]) { arr[i] *= 2; score2048 += arr[i]; arr[i + 1] = 0; } }
+        for (let i = 0; i < arr.length - 1; i++) {
+          if (arr[i] === arr[i + 1]) {
+            arr[i] *= 2;
+            score2048 += arr[i];
+            arr[i + 1] = 0;
+          }
+        }
         arr = arr.filter(v => v);
         while (arr.length < 4) arr.push(0);
         return arr;
       }
+
       function move2048(dir) {
         const prev = board.join(",");
         for (let i = 0; i < 4; i++) {
           let line = [];
-          for (let j = 0; j < 4; j++) line.push(board[(dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i]);
+          for (let j = 0; j < 4; j++) {
+            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
+            line.push(board[idx]);
+          }
           if (dir === "R" || dir === "D") line.reverse();
           line = slide2048(line);
           if (dir === "R" || dir === "D") line.reverse();
-          for (let j = 0; j < 4; j++) board[(dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i] = line[j];
+          for (let j = 0; j < 4; j++) {
+            const idx = (dir === "L" || dir === "R") ? i * 4 + j : j * 4 + i;
+            board[idx] = line[j];
+          }
         }
-        if (prev !== board.join(",")) { spawn2048(); render2048(); }
+        if (prev !== board.join(",")) {
+          spawn2048();
+          render2048();
+        }
       }
-      function reset2048() { board = Array(16).fill(0); score2048 = 0; spawn2048(); spawn2048(); render2048(); }
-      const g2048 = document.getElementById("pause2048Grid");
-      let tx = 0, ty = 0;
-      g2048.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-      g2048.addEventListener("touchend", e => {
-        const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+
+      function reset2048() {
+        board = Array(16).fill(0);
+        score2048 = 0;
+        spawn2048();
+        spawn2048();
+        render2048();
+      }
+
+      const grid2048El = document.getElementById("pause2048Grid");
+      let touchX = 0, touchY = 0;
+      grid2048El.addEventListener("touchstart", e => {
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+      }, { passive: true });
+      grid2048El.addEventListener("touchend", e => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        const dy = e.changedTouches[0].clientY - touchY;
         if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "R" : "L"); else move2048(dy > 0 ? "D" : "U");
+        if (Math.abs(dx) > Math.abs(dy)) move2048(dx > 0 ? "R" : "L");
+        else move2048(dy > 0 ? "D" : "U");
       });
       document.addEventListener("keydown", e => {
         if (state.activeTab !== "pause" || activePane !== "game2048") return;
@@ -1227,199 +1929,180 @@
       document.getElementById("pause2048ResetBtn").addEventListener("click", reset2048);
       reset2048();
 
-      // Змійка
+      // 3. Змійка на складі
       const canvas = document.getElementById("pauseSnakeCanvas");
       const ctx = canvas.getContext("2d");
-      const box = 14, cells = canvas.width / box;
-      let snake = [], dir = "RIGHT", food = null, sScore = 0, sTimer = null, bestSnake = 0;
+      const box = 14;
+      const cells = canvas.width / box;
+      let snake = [], snakeDir = "RIGHT", food = null, snakeScore = 0, snakeTimer = null;
+      let bestSnake = 0;
       try { bestSnake = Number(localStorage.getItem("tire_snake_best") || 0); } catch (e) {}
       document.getElementById("pauseSnakeBest").textContent = bestSnake;
-      function spawnFood() { return { x: Math.floor(Math.random() * cells) * box, y: Math.floor(Math.random() * cells) * box }; }
+
+      function spawnSnakeFood() {
+        return { x: Math.floor(Math.random() * cells) * box, y: Math.floor(Math.random() * cells) * box };
+      }
+
       function drawSnake() {
-        ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2); ctx.fill();
-        snake.forEach((p, idx) => { ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7"; ctx.fillRect(p.x + 1, p.y + 1, box - 2, box - 2); });
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#facc15";
+        ctx.beginPath();
+        ctx.arc(food.x + box / 2, food.y + box / 2, box / 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        snake.forEach((part, idx) => {
+          ctx.fillStyle = idx === 0 ? "#38bdf8" : "#0284c7";
+          ctx.fillRect(part.x + 1, part.y + 1, box - 2, box - 2);
+        });
+
         const head = { x: snake[0].x, y: snake[0].y };
-        if (dir === "LEFT") head.x -= box; if (dir === "RIGHT") head.x += box; if (dir === "UP") head.y -= box; if (dir === "DOWN") head.y += box;
-        if (head.x < 0) head.x = canvas.width - box; if (head.x >= canvas.width) head.x = 0;
-        if (head.y < 0) head.y = canvas.height - box; if (head.y >= canvas.height) head.y = 0;
+        if (snakeDir === "LEFT") head.x -= box;
+        if (snakeDir === "RIGHT") head.x += box;
+        if (snakeDir === "UP") head.y -= box;
+        if (snakeDir === "DOWN") head.y += box;
+
+        if (head.x < 0) head.x = canvas.width - box;
+        if (head.x >= canvas.width) head.x = 0;
+        if (head.y < 0) head.y = canvas.height - box;
+        if (head.y >= canvas.height) head.y = 0;
+
         if (snake.some(s => s.x === head.x && s.y === head.y)) {
-          clearInterval(sTimer); sTimer = null;
-          ctx.fillStyle = "rgba(15,23,42,0.78)"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#fff"; ctx.font = "bold 16px Inter, sans-serif"; ctx.textAlign = "center";
-          ctx.fillText("Кінець гри! Рахунок: " + sScore, canvas.width / 2, canvas.height / 2);
+          clearInterval(snakeTimer);
+          snakeTimer = null;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 16px Inter, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Гру завершено! Зібрано: " + snakeScore, canvas.width / 2, canvas.height / 2);
           return;
         }
+
         snake.unshift(head);
         if (head.x === food.x && head.y === food.y) {
-          sScore += 1; document.getElementById("pauseSnakeScore").textContent = sScore;
-          if (sScore > bestSnake) { bestSnake = sScore; try { localStorage.setItem("tire_snake_best", bestSnake); } catch (e) {} document.getElementById("pauseSnakeBest").textContent = bestSnake; }
-          food = spawnFood();
-        } else snake.pop();
+          snakeScore += 1;
+          document.getElementById("pauseSnakeScore").textContent = snakeScore;
+          if (snakeScore > bestSnake) {
+            bestSnake = snakeScore;
+            try { localStorage.setItem("tire_snake_best", bestSnake); } catch (e) {}
+            document.getElementById("pauseSnakeBest").textContent = bestSnake;
+          }
+          food = spawnSnakeFood();
+        } else {
+          snake.pop();
+        }
       }
-      document.querySelectorAll(".snake-dir-btn").forEach(b => b.addEventListener("click", () => {
-        const d = b.dataset.snakedir;
-        if (d === "LEFT" && dir !== "RIGHT") dir = "LEFT";
-        if (d === "RIGHT" && dir !== "LEFT") dir = "RIGHT";
-        if (d === "UP" && dir !== "DOWN") dir = "UP";
-        if (d === "DOWN" && dir !== "UP") dir = "DOWN";
-      }));
-      document.getElementById("pauseSnakeStartBtn").addEventListener("click", () => {
-        clearInterval(sTimer); snake = [{ x: 7 * box, y: 7 * box }]; dir = "RIGHT"; sScore = 0;
-        document.getElementById("pauseSnakeScore").textContent = "0"; food = spawnFood(); sTimer = setInterval(drawSnake, 145);
-      });
 
-      // Таймер
-      let secLeft = 180, isWork = true, tInterval = null;
-      function renderTimer() {
-        const m = String(Math.floor(secLeft / 60)).padStart(2, "0");
-        const s = String(secLeft % 60).padStart(2, "0");
-        document.getElementById("pauseTimerDisplay").textContent = `${m}:${s}`;
-        document.getElementById("pauseTimerPhase").textContent = isWork ? "Раунд (3 хв)" : "Перерва (1 хв)";
+      function startSnakeGame() {
+        clearInterval(snakeTimer);
+        snake = [{ x: 7 * box, y: 7 * box }];
+        snakeDir = "RIGHT";
+        snakeScore = 0;
+        document.getElementById("pauseSnakeScore").textContent = "0";
+        food = spawnSnakeFood();
+        snakeTimer = setInterval(drawSnake, 145);
       }
+
+      document.querySelectorAll(".snake-dir-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const d = btn.dataset.snakedir;
+          if (d === "LEFT" && snakeDir !== "RIGHT") snakeDir = "LEFT";
+          if (d === "RIGHT" && snakeDir !== "LEFT") snakeDir = "RIGHT";
+          if (d === "UP" && snakeDir !== "DOWN") snakeDir = "UP";
+          if (d === "DOWN" && snakeDir !== "UP") snakeDir = "DOWN";
+        });
+      });
+      document.getElementById("pauseSnakeStartBtn").addEventListener("click", startSnakeGame);
+
+      // 4. Шпаргалка маркувань та Раунд-таймер (3 хв / 1 хв)
+      let cardIdx = 0;
+      function renderFlashcard() {
+        const c = TIRE_FLASHCARDS[cardIdx];
+        document.getElementById("pauseCardCounter").textContent = `${cardIdx + 1} / ${TIRE_FLASHCARDS.length}`;
+        document.getElementById("pauseCardQuestion").textContent = c.q;
+        const aEl = document.getElementById("pauseCardAnswer");
+        aEl.textContent = c.a;
+        aEl.classList.add("hidden");
+      }
+      document.getElementById("pauseCardFlipBtn").addEventListener("click", () => {
+        document.getElementById("pauseCardAnswer").classList.toggle("hidden");
+      });
+      document.getElementById("pauseCardNextBtn").addEventListener("click", () => {
+        cardIdx = (cardIdx + 1) % TIRE_FLASHCARDS.length;
+        renderFlashcard();
+      });
+      renderFlashcard();
+
+      let roundSec = 180;
+      let isWorkRound = true;
+      let roundInterval = null;
+
+      function playRoundGong() {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, ac.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(180, ac.currentTime + 0.7);
+          gain.gain.setValueAtTime(0.3, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.75);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.75);
+        } catch (e) {}
+      }
+
+      function renderRoundTimer() {
+        const m = String(Math.floor(roundSec / 60)).padStart(2, "0");
+        const s = String(roundSec % 60).padStart(2, "0");
+        const disp = document.getElementById("pauseTimerDisplay");
+        const phase = document.getElementById("pauseTimerPhase");
+        disp.textContent = `${m}:${s}`;
+        if (isWorkRound) {
+          disp.className = "rounded-2xl bg-emerald-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-300";
+          phase.className = "rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-300";
+          phase.textContent = "Раунд (3 хв)";
+        } else {
+          disp.className = "rounded-2xl bg-amber-500/15 py-4 text-center text-4xl font-extrabold tabular-nums text-amber-600 dark:text-amber-300";
+          phase.className = "rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold text-amber-600 dark:text-amber-300";
+          phase.textContent = "Перерва (1 хв)";
+        }
+      }
+
       document.getElementById("pauseTimerToggleBtn").addEventListener("click", function () {
-        if (tInterval) { clearInterval(tInterval); tInterval = null; this.textContent = "▶️ Продовжити"; }
-        else {
+        if (roundInterval) {
+          clearInterval(roundInterval);
+          roundInterval = null;
+          this.textContent = "▶️ Продовжити";
+        } else {
           this.textContent = "⏸️ Пауза";
-          tInterval = setInterval(() => {
-            secLeft -= 1;
-            if (secLeft <= 0) { isWork = !isWork; secLeft = isWork ? 180 : 60; }
-            renderTimer();
+          roundInterval = setInterval(() => {
+            roundSec -= 1;
+            if (roundSec <= 0) {
+              playRoundGong();
+              isWorkRound = !isWorkRound;
+              roundSec = isWorkRound ? 180 : 60;
+            }
+            renderRoundTimer();
           }, 1000);
         }
       });
+
       document.getElementById("pauseTimerResetBtn").addEventListener("click", () => {
-        clearInterval(tInterval); tInterval = null; isWork = true; secLeft = 180;
-        document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт"; renderTimer();
+        clearInterval(roundInterval);
+        roundInterval = null;
+        isWorkRound = true;
+        roundSec = 180;
+        document.getElementById("pauseTimerToggleBtn").textContent = "▶️ Старт";
+        renderRoundTimer();
       });
     })();
 
-    // Події основного інтерфейсу
-    document.getElementById("themeToggleBtn").addEventListener("click", () => applyTheme(!state.dark));
-    document.getElementById("refreshBtn").addEventListener("click", async () => { await syncFromBackend(); showToast("Оновлено"); });
-    document.getElementById("lowStockToggleBtn").addEventListener("click", () => { state.lowStockOnly = !state.lowStockOnly; renderFilterPills(); renderCatalog(); });
-    document.getElementById("toggleFiltersBtn").addEventListener("click", () => { state.filtersOpen = !state.filtersOpen; renderFilterPills(); });
-    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderCatalog(); });
-    document.getElementById("clearSearchBtn").addEventListener("click", () => { state.search = ""; document.getElementById("searchInput").value = ""; renderCatalog(); });
-    document.getElementById("locFilterSelect").addEventListener("change", e => { state.loc = e.target.value; renderCatalog(); });
-    document.getElementById("resetFiltersBtn").addEventListener("click", () => { state.search = ""; state.season = "all"; state.rim = "all"; state.loc = "all"; state.lowStockOnly = false; document.getElementById("searchInput").value = ""; renderAll(); });
-    document.querySelectorAll(".season-pill").forEach(b => b.addEventListener("click", () => { state.season = b.dataset.season; renderFilterPills(); renderCatalog(); }));
-    document.querySelectorAll(".rim-pill").forEach(b => b.addEventListener("click", () => { state.rim = b.dataset.rim; renderFilterPills(); renderCatalog(); }));
-    document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-    document.querySelectorAll(".stat-menu-btn").forEach(b => b.addEventListener("click", () => { state.activeStat = b.dataset.stat; renderStats(); }));
-    document.querySelectorAll(".opt-mode-btn").forEach(b => b.addEventListener("click", () => { state.optMode = b.dataset.optmode; renderOptimize(); }));
-
-    document.getElementById("openCalcModalBtn").addEventListener("click", () => {
-      document.getElementById("calcModal").classList.remove("hidden"); document.getElementById("calcModal").classList.add("flex");
-    });
-    document.getElementById("closeCalcBtn").addEventListener("click", () => {
-      document.getElementById("calcModal").classList.add("hidden"); document.getElementById("calcModal").classList.remove("flex");
-    });
-
-    document.getElementById("catalogList").addEventListener("click", e => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const id = Number(btn.dataset.id);
-      const t = state.tires.find(x => x.id === id);
-      if (!t) return;
-      if (btn.dataset.action === "filter-loc") { state.loc = btn.dataset.loc; renderFilterPills(); renderCatalog(); }
-      else if (btn.dataset.action === "qty") applyQtyDelta(id, Number(btn.dataset.delta));
-      else if (btn.dataset.action === "open-exact") {
-        state.exactQtyTargetId = id;
-        document.getElementById("exactQtyTitle").textContent = `${locLabel(t.pallet)} • ${t.name}`;
-        document.getElementById("exactQtyInput").value = t.qty;
-        document.getElementById("exactQtyModal").classList.remove("hidden");
-        document.getElementById("exactQtyModal").classList.add("flex");
-      } else if (btn.dataset.action === "open-move") {
-        state.moveTargetId = id;
-        document.getElementById("moveItemTitle").textContent = `${locLabel(t.pallet)} • ${t.name} (${t.qty} шт.)`;
-        document.getElementById("moveQtyInput").value = Math.min(4, Math.max(1, t.qty));
-        document.getElementById("moveQtyInput").max = t.qty;
-        document.getElementById("moveItemModal").classList.remove("hidden");
-        document.getElementById("moveItemModal").classList.add("flex");
-      }
-    });
-
-    ["closeExactModalBtn", "cancelExactModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
-      document.getElementById("exactQtyModal").classList.add("hidden"); document.getElementById("exactQtyModal").classList.remove("flex");
-    }));
-    document.getElementById("exactQtyForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const t = state.tires.find(x => x.id === state.exactQtyTargetId);
-      if (!t) return;
-      const newVal = Math.max(0, Number(document.getElementById("exactQtyInput").value || 0));
-      document.getElementById("exactQtyModal").classList.add("hidden"); document.getElementById("exactQtyModal").classList.remove("flex");
-      await applyQtyDelta(t.id, newVal - t.qty);
-    });
-
-    ["closeMoveModalBtn", "cancelMoveModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
-      document.getElementById("moveItemModal").classList.add("hidden"); document.getElementById("moveItemModal").classList.remove("flex");
-    }));
-    document.getElementById("moveItemForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const t = state.tires.find(x => x.id === state.moveTargetId);
-      const to = document.getElementById("moveToInput").value.trim();
-      const qty = Math.min(t ? t.qty : 0, Number(document.getElementById("moveQtyInput").value));
-      if (!t || !to || qty <= 0) return;
-      t.qty -= qty;
-      const ex = state.tires.find(x => x.code === t.code && String(x.pallet).trim().toLowerCase() === to.toLowerCase());
-      if (ex) ex.qty += qty;
-      else state.tires.unshift({ id: state.nextId++, row: null, pallet: to, code: t.code, size: t.size, name: t.name, qty });
-      document.getElementById("moveItemModal").classList.add("hidden"); document.getElementById("moveItemModal").classList.remove("flex");
-      renderAll(); showToast("Переміщено");
-      try { await apiCall("/api/move", "POST", { from_row: t.row, code: t.code, size: t.size, name: t.name, to_pallet: to, qty }); await syncFromBackend(); } catch (err) {}
-    });
-
-    document.getElementById("openAddModalBtn").addEventListener("click", () => {
-      document.getElementById("addTireModal").classList.remove("hidden"); document.getElementById("addTireModal").classList.add("flex");
-    });
-    ["closeAddModalBtn", "cancelAddModalBtn"].forEach(id => document.getElementById(id).addEventListener("click", () => {
-      document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex");
-    }));
-    document.getElementById("addTireForm").addEventListener("submit", async e => {
-      e.preventDefault();
-      const pallet = document.getElementById("newLocInput").value.trim();
-      const qty = Number(document.getElementById("newQtyInput").value);
-      const code = document.getElementById("newCodeInput").value.trim();
-      const size = document.getElementById("newSizeInput").value.trim();
-      const name = document.getElementById("newNameInput").value.trim();
-      if (!pallet || !qty || !code || !name) return;
-      state.tires.unshift({ id: state.nextId++, row: null, pallet, code, size, name, qty });
-      e.target.reset();
-      document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex");
-      renderAll(); showToast("Шину додано");
-      try { await apiCall("/api/add", "POST", { pallet, code, size, name, qty }); await syncFromBackend(); } catch (err) {}
-    });
-
-    document.getElementById("palletsGrid").addEventListener("click", e => { const b = e.target.closest("[data-open-loc]"); if (b) { state.loc = b.dataset.openLoc; switchTab("catalog"); } });
-    document.getElementById("specialLocsGrid").addEventListener("click", e => { const b = e.target.closest("[data-open-loc]"); if (b) { state.loc = b.dataset.openLoc; switchTab("catalog"); } });
-    document.getElementById("suggestPalletsBtn").addEventListener("click", () => {
-      const totals = getLocTotals();
-      const free = [];
-      for (let i = 1; i <= 44; i++) if ((totals[String(i)] || 0) === 0) free.push(i);
-      const box = document.getElementById("suggestBox");
-      box.classList.remove("hidden");
-      box.innerHTML = `<b>Порожні палети:</b> ${free.slice(0, 12).map(n => `№${n}`).join(", ") || "немає"}`;
-    });
-
-    document.getElementById("workerBtn").addEventListener("click", () => {
-      document.getElementById("workerInput").value = getWorkerName() === "Гість" ? "" : getWorkerName();
-      document.getElementById("workerModal").classList.remove("hidden"); document.getElementById("workerModal").classList.add("flex");
-    });
-    document.getElementById("closeWorkerBtn").addEventListener("click", () => {
-      document.getElementById("workerModal").classList.add("hidden"); document.getElementById("workerModal").classList.remove("flex");
-    });
-    document.getElementById("workerForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const val = document.getElementById("workerInput").value.trim();
-      if (!val) return;
-      try { localStorage.setItem("tire_bot_worker_name", val); } catch (err) {}
-      updateWorkerBadge();
-      document.getElementById("workerModal").classList.add("hidden"); document.getElementById("workerModal").classList.remove("flex");
-      showToast(`Працівник: ${val}`);
-    });
-
-    state.tires = FALLBACK_TIRES.map(x => ({ ...x }));
+    loadLocal();
     updateWorkerBadge();
     initTelegram();
     renderAll();
