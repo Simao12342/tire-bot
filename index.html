@@ -81,6 +81,7 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="shareLinksBtn" type="button" title="Посилання на відділи" class="surface flex h-8 items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold transition active:scale-95">🔗</button>
         <button id="workerBtn" type="button" title="Працівник" class="surface flex h-8 items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold transition active:scale-95">👤 <span id="workerNameLabel" class="max-w-[56px] truncate">Гість</span></button>
         <button id="refreshBtn" type="button" title="Оновити з таблиці" class="surface flex h-8 w-8 items-center justify-center rounded-xl border text-xs transition active:scale-95">🔄</button>
         <button id="undoBtn" type="button" title="Скасувати останню дію" class="surface hidden h-8 items-center gap-1 rounded-xl border px-2 text-xs font-semibold text-amber-600 dark:text-amber-400">↩️</button>
@@ -2369,6 +2370,41 @@
 
       document.getElementById("tireWikiSearch").addEventListener("input", e => { twQuery = e.target.value; renderEncyclopedia(); });
       document.querySelectorAll(".tw-tab-btn").forEach(b => b.addEventListener("click", () => { twTab = b.dataset.twtab; renderEncyclopedia(); }));
+    })();
+
+
+    // ---------- ПРІОРИТЕТНЕ ФОТО ЗА АРТИКУЛОМ + ПОСИЛАННЯ НА ВІДДІЛИ ----------
+    (function setupArticlePhotosAndLinks() {
+      const baseUrl = window.location.origin;
+      const origGetPhoto = typeof getTirePhotoSrc === "function" ? getTirePhotoSrc : null;
+
+      window.getTirePhotoSrc = function(name, code = "") {
+        const cleanCode = String(code || "").replace(/\.0$/, "").replace(/[^A-Za-z0-9_-]/g, "").trim();
+        if (cleanCode) {
+          const deptParam = (typeof currentDept !== "undefined") ? currentDept : "tires";
+          return `/photo/${encodeURIComponent(cleanCode)}.jpeg?dept=${encodeURIComponent(deptParam)}`;
+        }
+        return origGetPhoto ? origGetPhoto(name) : null;
+      };
+
+      const shareBtn = document.getElementById("shareLinksBtn");
+      if (shareBtn) {
+        shareBtn.addEventListener("click", async () => {
+          const linkTires = `${baseUrl}/?dept=tires`;
+          const linkPlumb = `${baseUrl}/?dept=plumbing`;
+          const text = `🛞 Автошини: ${linkTires}\n🚿 Сантехніка: ${linkPlumb}`;
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              await navigator.clipboard.writeText(text);
+              showToast("Посилання на Шини і Сантехніку скопійовано!");
+            } else {
+              showToast(linkPlumb);
+            }
+          } catch (e) {
+            showToast(linkPlumb);
+          }
+        });
+      }
     })();
 
     loadLocal();

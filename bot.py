@@ -31,9 +31,24 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "ТВІЙ_OPENAI_API_KEY")
 openai.api_key = OPENAI_API_KEY
 
 SPREADSHEET_NAME = os.environ.get("SPREADSHEET_NAME", "шини 2026")
+APP_BASE_URL = os.environ.get("APP_BASE_URL", "https://tire-bot-lggb.onrender.com").rstrip("/")
 PALLET_MAX = 16
 _OPT_LAST_SNAPSHOT = None
 _GS_LOCK = threading.Lock()
+
+PHOTO_EXTS = (".jpeg", ".jpg", ".png", ".webp", ".avif")
+
+DEPT_SHEETS = {
+    "tires": None,  # sheet1
+    "plumbing": "Сантехніка",
+}
+
+
+def _normalize_dept(dept: str) -> str:
+    d = str(dept or "").strip().lower()
+    if d in ("plumbing", "sant", "san", "сантехніка", "сантехника"):
+        return "plumbing"
+    return "tires"
 
 
 def get_gspread_client():
@@ -48,6 +63,14 @@ def get_gspread_client():
 def get_spreadsheet():
     gc = get_gspread_client()
     return gc.open(SPREADSHEET_NAME)
+
+
+def get_worksheet_for_dept(dept: str = "tires"):
+    norm = _normalize_dept(dept)
+    spreadsheet = get_spreadsheet()
+    if norm == "plumbing":
+        return spreadsheet.worksheet("Сантехніка")
+    return spreadsheet.sheet1
 
 
 def get_worksheet():
@@ -84,8 +107,47 @@ def _worker_from_headers(headers) -> str:
     return "WebApp"
 
 
+# ----------------- ПОШУК ФОТО (АРТИКУЛ -> НАЗВА) -----------------
+def resolve_photo_file(code: str = "", name: str = "", dept: str = "tires"):
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    norm_dept = _normalize_dept(dept)
+    dirs = []
+    if norm_dept == "plumbing":
+        dirs.append(os.path.join(base_dir, "photo", "plumbing"))
+    dirs.append(os.path.join(base_dir, "photo"))
+
+    clean_c = re.sub(r"[^A-Za-z0-9_-]", "", _clean_code(code)).lower()
+    if clean_c:
+        for d in dirs:
+            if not os.path.isdir(d):
+                continue
+            for ext in PHOTO_EXTS:
+                cand = os.path.join(d, clean_c + ext)
+                if os.path.isfile(cand):
+                    return cand
+            for fn in os.listdir(d):
+                stem, ext = os.path.splitext(fn)
+                if ext.lower() in PHOTO_EXTS and stem.lower() == clean_c:
+                    return os.path.join(d, fn)
+
+    name_low = str(name or "").lower()
+    if name_low:
+        for d in dirs:
+            if not os.path.isdir(d):
+                continue
+            for fn in os.listdir(d):
+                stem, ext = os.path.splitext(fn)
+                if ext.lower() in PHOTO_EXTS and len(stem) >= 3 and stem.lower() in name_low:
+                    return os.path.join(d, fn)
+    return None
+
+
+def get_tire_photo(name, code: str = "", dept: str = "tires"):
+    return resolve_photo_file(code=code, name=name, dept=dept)
+
+
 # ----------------- ФУНКЦІЯ ЛОГУВАННЯ У ЖУРНАЛ -----------------
-def log_to_history(user_or_name, code, action, old_qty, new_qty, loc="", name="", size=""):
+def log_to_history(user_or_name, code, action, old_qty, new_qty, dept: str = "tires"):
     try:
         with _GS_LOCK:
             spreadsheet = get_spreadsheet()
@@ -115,17 +177,19 @@ def log_to_history(user_or_name, code, action, old_qty, new_qty, loc="", name=""
             else:
                 action_text = str(action)
 
+            dept_label = "Сантехніка" if _normalize_dept(dept) == "plumbing" else "Шини"
             history_sheet.append_row(
-                [now, username, _clean_code(code), action_text, old_qty, new_qty]
+                [now, username, _clean_code(code), f"[{dept_label}] {action_text}", old_qty, new_qty]
             )
     except Exception as e:
         print(f"⚠️ Помилка запису в історію: {e}")
 
 
 # ----------------- ЗАВАНТАЖЕННЯ ДАНИХ ДЛЯ ВЕБ-ІНТЕРФЕЙСУ -----------------
-def load_full_state():
+def load_full_state(dept: str = "tires"):
+    norm_dept = _normalize_dept(dept)
     spreadsheet = get_spreadsheet()
-    sheet = spreadsheet.sheet1
+    sheet = get_worksheet_for_dept(norm_dept)
     all_values = sheet.get_all_values()
     rows = all_values[3:] if len(all_values) > 3 else []
 
@@ -200,13 +264,12 @@ def load_full_state():
     except Exception:
         pass
 
-    return {"items": items, "history": history[:120], "sklad": sklad, "catalog": catalog}
+    return {"items": items, "history": history[:120], "sklad": sklad, "catalog": catalog, "dept": norm_dept}
 
 
-def _rewrite_main_sheet_from_items(items_list):
-    """Повністю перезаписує таблицю позицій (з 4-го рядка) списком словників."""
+def _rewrite_main_sheet_from_items(items_list, dept: str = "tires"):
     with _GS_LOCK:
-        sheet = get_worksheet()
+        sheet = get_worksheet_for_dept(dept)
         existing = sheet.get_all_values()
         max_rows = max(len(existing), 4)
         if max_rows > 3:
@@ -225,13 +288,12 @@ def _rewrite_main_sheet_from_items(items_list):
             sheet.update(f"A4:E{3 + len(out_rows)}", out_rows, value_input_option="USER_ENTERED")
 
 
-# ----------------- ФУНКЦІЯ ПОШУКУ -----------------
-def search_tires(query: str):
+# ----------------- ПОШУК -----------------
+def search_tires(query: str, dept: str = "tires"):
     try:
-        sheet = get_worksheet()
+        sheet = get_worksheet_for_dept(dept)
         data = sheet.get_all_values()
         rows = data[3:]
-
         df = pd.DataFrame(rows, columns=["pallet", "code", "size", "name", "qty"])
         df = df.dropna(subset=["code"])
         df["code"] = df["code"].astype(str).str.split(".").str[0].str.strip()
@@ -240,17 +302,11 @@ def search_tires(query: str):
 
     query_clean = str(query).strip().lower()
     results = []
-
     for idx, row in df.iterrows():
-        code_str = str(row["code"]).lower()
-        size_str = str(row["size"]).lower()
-        name_str = str(row["name"]).lower()
-
-        if query_clean in code_str or query_clean in size_str or query_clean in name_str:
-            sheet_row_index = idx + 4
+        if query_clean in f"{row['code']} {row['size']} {row['name']}".lower():
             results.append(
                 {
-                    "row_index": sheet_row_index,
+                    "row_index": idx + 4,
                     "pallet": row["pallet"],
                     "code": row["code"],
                     "size": row["size"],
@@ -258,41 +314,20 @@ def search_tires(query: str):
                     "qty": row["qty"],
                 }
             )
-
-    if not results:
-        digits_only = re.sub(r"\D", "", query_clean)
-        if len(digits_only) >= 4:
-            for idx, row in df.iterrows():
-                if digits_only in str(row["code"]):
-                    sheet_row_index = idx + 4
-                    results.append(
-                        {
-                            "row_index": sheet_row_index,
-                            "pallet": row["pallet"],
-                            "code": row["code"],
-                            "size": row["size"],
-                            "name": row["name"],
-                            "qty": row["qty"],
-                        }
-                    )
-
     return results
 
 
-# ----------------- ФУНКЦІЯ ДОДАВАННЯ ТОВАРУ -----------------
-def add_tire_to_sheet(pallet: str, code: str, qty: int, size_override: str = "", name_override: str = ""):
+def add_tire_to_sheet(pallet: str, code: str, qty: int, size_override: str = "", name_override: str = "", dept: str = "tires"):
     try:
         with _GS_LOCK:
-            sheet = get_worksheet()
+            sheet = get_worksheet_for_dept(dept)
             data = sheet.get_all_values()
             rows = data[3:]
-
             df = pd.DataFrame(rows, columns=["pallet", "code", "size", "name", "qty"])
             df["code_clean"] = df["code"].astype(str).str.split(".").str[0].str.strip()
 
             target_code = _clean_code(code)
             matched_rows = df[df["code_clean"] == target_code]
-
             if matched_rows.empty and len(target_code) >= 4:
                 matched_rows = df[df["code_clean"].str.contains(target_code, na=False)]
 
@@ -304,84 +339,31 @@ def add_tire_to_sheet(pallet: str, code: str, qty: int, size_override: str = "",
                 size = size_override.strip()
                 name = name_override.strip()
                 if not name:
-                    return (
-                        None,
-                        f"❌ Артикул `{code}` не знайдено у таблиці. Вкажіть назву або додайте через форму.",
-                    )
+                    return None, f"❌ Артикул `{code}` не знайдено у таблиці. Вкажіть назву або додайте через форму."
 
             new_row = [str(pallet).strip(), str(target_code), str(size), str(name), int(qty)]
             sheet.append_row(new_row, value_input_option="USER_ENTERED")
-
-            return {
-                "pallet": str(pallet).strip(),
-                "code": target_code,
-                "size": size,
-                "name": name,
-                "qty": int(qty),
-            }, None
+            return {"pallet": str(pallet).strip(), "code": target_code, "size": size, "name": name, "qty": int(qty)}, None
     except Exception as e:
         return None, f"⚠️ Помилка виконання запису у Google Таблицю: {e}"
 
 
-# ----------------- ГЕНЕРАЦІЯ EXCEL ЗВІТІВ -----------------
-def build_xlsx_bytes(kind: str, mode: str = "min") -> bytes:
-    st = load_full_state()
+# ----------------- EXCEL ЗВІТИ -----------------
+def build_xlsx_bytes(kind: str, mode: str = "min", dept: str = "tires") -> bytes:
+    st = load_full_state(dept=dept)
     items = st["items"]
     wb = Workbook()
     ws = wb.active
-
-    if kind == "table":
-        ws.title = "Залишки"
-        ws.append(["№ палети", "Код товару", "Розмір", "Тип (модель) резини", "Кількість"])
-        for it in items:
-            ws.append([it["pallet"], it["code"], it["size"], it["name"], it["qty"]])
-    elif kind == "zvirka":
-        ws.title = "Звірка склад"
-        ws.append(["Код товару", "Назва", "Таблиця шин", "Аркуш Склад", "Різниця"])
-        our_map = {}
-        for it in items:
-            if it["code"]:
-                our_map[it["code"]] = our_map.get(it["code"], 0) + _parse_int(it["qty"], 0)
-        for sk in st["sklad"]:
-            ours = our_map.get(sk["code"], 0)
-            sk_q = _parse_int(sk["qty"], 0)
-            ws.append([sk["code"], sk["name"], ours, sk_q, ours - sk_q])
-    elif kind == "sales":
-        ws.title = "Списання"
-        ws.append(["Дата/час", "Користувач", "Код товару", "Дія", "Було", "Стало", "Зміна"])
-        for h in st["history"]:
-            if h.get("diff", 0) < 0:
-                ws.append([h["time"], h["user"], h["code"], h["action"], h["was"], h["became"], h["diff"]])
-    elif kind == "zal":
-        ws.title = "Вітрина зал"
-        ws.append(["Код товару", "Назва", "Всього на складі", "Локації"])
-        zal_codes = {
-            it["code"]
-            for it in items
-            if str(it["pallet"]).strip().lower() == "вітрина зал" and it["qty"] > 0
-        }
-        grouped = {}
-        for it in items:
-            if it["qty"] > 0 and it["code"] not in zal_codes:
-                g = grouped.setdefault(
-                    it["code"], {"code": it["code"], "name": it["name"], "total": 0, "locs": []}
-                )
-                g["total"] += it["qty"]
-                g["locs"].append(f"{it['pallet']} ({it['qty']})")
-        for g in sorted(grouped.values(), key=lambda x: -x["total"]):
-            ws.append([g["code"], g["name"], g["total"], ", ".join(g["locs"])])
-    else:
-        ws.title = "Дашборд"
-        ws.append(["№ палети", "Код товару", "Розмір", "Тип (модель) резини", "Кількість"])
-        for it in items:
-            ws.append([it["pallet"], it["code"], it["size"], it["name"], it["qty"]])
-
+    ws.title = "Залишки"
+    ws.append(["№ палети / Локація", "Код товару", "Розмір", "Назва", "Кількість"])
+    for it in items:
+        ws.append([it["pallet"], it["code"], it["size"], it["name"], it["qty"]])
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
 
 
-# ----------------- ВЕБ-СЕРВЕР (MINI APP + API + HEALTHCHECK) -----------------
+# ----------------- ВЕБ-СЕРВЕР -----------------
 class TireAppHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         return
@@ -431,19 +413,23 @@ class TireAppHandler(BaseHTTPRequestHandler):
             return
 
         if path.startswith("/photo/"):
-            fname = urllib.parse.unquote(path[len("/photo/") :])
-            safe_name = os.path.basename(fname)
-            photo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photo", safe_name)
-            if os.path.isfile(photo_path):
-                ext = os.path.splitext(safe_name)[1].lower()
+            rel = urllib.parse.unquote(path[len("/photo/") :])
+            dept = qs.get("dept", ["tires"])[0]
+            stem, ext = os.path.splitext(os.path.basename(rel))
+            if ext.lower() in PHOTO_EXTS:
+                found = resolve_photo_file(code=stem, name=stem, dept=dept)
+            else:
+                found = resolve_photo_file(code=rel, name=rel, dept=dept)
+            if found and os.path.isfile(found):
+                ext_f = os.path.splitext(found)[1].lower()
                 mime = {
                     ".jpg": "image/jpeg",
                     ".jpeg": "image/jpeg",
                     ".png": "image/png",
                     ".webp": "image/webp",
                     ".avif": "image/avif",
-                }.get(ext, "application/octet-stream")
-                with open(photo_path, "rb") as f:
+                }.get(ext_f, "application/octet-stream")
+                with open(found, "rb") as f:
                     self._send_bytes(f.read(), mime)
             else:
                 self.send_response(404)
@@ -452,31 +438,22 @@ class TireAppHandler(BaseHTTPRequestHandler):
 
         if path == "/api/tires":
             try:
-                data = load_full_state()
-                self._send_json(data)
+                dept = qs.get("dept", ["tires"])[0]
+                self._send_json(load_full_state(dept=dept))
             except Exception as e:
                 self._send_json({"error": str(e)}, status=500)
             return
 
         if path.startswith("/api/export/"):
             mode = qs.get("mode", ["min"])[0]
+            dept = qs.get("dept", ["tires"])[0]
             xlsx_mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-            mapping = {
-                "/api/export/dashboard.xlsx": ("dashboard", "dashboard.xlsx"),
-                "/api/export/table.xlsx": ("table", "tires_table.xlsx"),
-                "/api/export/zvirka.xlsx": ("zvirka", "zvirka_sklad.xlsx"),
-                "/api/export/sales.xlsx": ("sales", "zvirka_prodazhiv.xlsx"),
-                "/api/export/zal.xlsx": ("zal", "vitrina_zal.xlsx"),
-                "/api/export/optimize.xlsx": ("optimize", f"optimize_{mode}.xlsx"),
-            }
-            if path in mapping:
-                kind, fname = mapping[path]
-                try:
-                    raw_xlsx = build_xlsx_bytes(kind, mode=mode)
-                    self._send_bytes(raw_xlsx, xlsx_mime, filename=fname)
-                except Exception as e:
-                    self._send_json({"error": str(e)}, status=500)
-                return
+            try:
+                raw_xlsx = build_xlsx_bytes(path, mode=mode, dept=dept)
+                self._send_bytes(raw_xlsx, xlsx_mime, filename=f"{dept}_export.xlsx")
+            except Exception as e:
+                self._send_json({"error": str(e)}, status=500)
+            return
 
         self.send_response(404)
         self.end_headers()
@@ -486,7 +463,6 @@ class TireAppHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         worker = _worker_from_headers(self.headers)
-
         try:
             body = self._read_json_body()
         except Exception as e:
@@ -494,16 +470,18 @@ class TireAppHandler(BaseHTTPRequestHandler):
             return
 
         try:
+            dept = _normalize_dept(body.get("dept", "tires"))
+
             if path == "/api/qty":
                 row = _parse_int(body.get("row"), 0)
                 code = _clean_code(body.get("code", ""))
                 new_qty = max(0, _parse_int(body.get("new_qty"), 0))
                 with _GS_LOCK:
-                    sheet = get_worksheet()
+                    sheet = get_worksheet_for_dept(dept)
                     old_qty = _parse_int(sheet.cell(row, 5).value, 0) if row >= 4 else 0
                     if row >= 4:
                         sheet.update_cell(row, 5, new_qty)
-                log_to_history(worker, code, "set", old_qty, new_qty)
+                log_to_history(worker, code, "set", old_qty, new_qty, dept=dept)
                 self._send_json({"ok": True, "new_qty": new_qty})
                 return
 
@@ -513,11 +491,11 @@ class TireAppHandler(BaseHTTPRequestHandler):
                 size = str(body.get("size", "")).strip()
                 name = str(body.get("name", "")).strip()
                 qty = max(0, _parse_int(body.get("qty"), 0))
-                res_item, err = add_tire_to_sheet(pallet, code, qty, size_override=size, name_override=name)
+                res_item, err = add_tire_to_sheet(pallet, code, qty, size_override=size, name_override=name, dept=dept)
                 if err:
                     self._send_json({"error": err}, status=400)
                     return
-                log_to_history(worker, res_item["code"], "add_new", 0, qty)
+                log_to_history(worker, res_item["code"], "add_new", 0, qty, dept=dept)
                 self._send_json({"ok": True, "item": res_item})
                 return
 
@@ -529,61 +507,54 @@ class TireAppHandler(BaseHTTPRequestHandler):
                 to_pallet = str(body.get("to_pallet", "")).strip()
                 qty = max(1, _parse_int(body.get("qty"), 1))
                 with _GS_LOCK:
-                    sheet = get_worksheet()
+                    sheet = get_worksheet_for_dept(dept)
                     old_qty = _parse_int(sheet.cell(from_row, 5).value, 0) if from_row >= 4 else qty
                     rem_qty = max(0, old_qty - qty)
                     if from_row >= 4:
                         sheet.update_cell(from_row, 5, rem_qty)
                     sheet.append_row([to_pallet, code, size, name, qty], value_input_option="USER_ENTERED")
-                log_to_history(worker, code, "Переміщено", old_qty, rem_qty)
+                log_to_history(worker, code, "Переміщено", old_qty, rem_qty, dept=dept)
                 self._send_json({"ok": True})
                 return
 
             if path == "/api/movepallet":
                 from_loc = str(body.get("from_loc", "")).strip()
                 to_loc = str(body.get("to_loc", "")).strip()
-                st = load_full_state()
+                st = load_full_state(dept=dept)
                 moved = 0
                 for it in st["items"]:
                     if str(it["pallet"]).strip() == from_loc:
                         it["pallet"] = to_loc
                         moved += 1
-                _rewrite_main_sheet_from_items(st["items"])
-                log_to_history(worker, "—", "Перенесено палету", moved, moved)
+                _rewrite_main_sheet_from_items(st["items"], dept=dept)
+                log_to_history(worker, "—", "Перенесено палету", moved, moved, dept=dept)
                 self._send_json({"ok": True, "moved": moved})
                 return
 
             if path == "/api/cleanup":
-                st = load_full_state()
+                st = load_full_state(dept=dept)
                 before = len(st["items"])
                 kept = [it for it in st["items"] if _parse_int(it["qty"], 0) > 0]
-                _rewrite_main_sheet_from_items(kept)
-                log_to_history(worker, "—", "Очищення 0 шт.", before, len(kept))
+                _rewrite_main_sheet_from_items(kept, dept=dept)
+                log_to_history(worker, "—", "Очищення 0 шт.", before, len(kept), dept=dept)
                 self._send_json({"ok": True, "removed": before - len(kept)})
                 return
 
             if path == "/api/optimize/apply":
                 mode = body.get("mode", "min")
-                st = load_full_state()
+                st = load_full_state(dept="tires")
                 _OPT_LAST_SNAPSHOT = st["items"]
-
                 sim = {str(i): {} for i in range(1, 45)}
                 non_num = []
                 for it in st["items"]:
                     p = str(it["pallet"]).strip()
                     q = max(0, _parse_int(it["qty"], 0))
-                    if re.fullmatch(r"\d+", p) and 1 <= int(p) <= 44:
-                        if q > 0:
-                            c = it["code"]
-                            if c not in sim[p]:
-                                sim[p][c] = {"qty": 0, "size": it["size"], "name": it["name"]}
-                            sim[p][c]["qty"] += q
+                    if re.fullmatch(r"\d+", p) and 1 <= int(p) <= 44 and q > 0:
+                        c = it["code"]
+                        sim[p].setdefault(c, {"qty": 0, "size": it["size"], "name": it["name"]})["qty"] += q
                     else:
                         non_num.append(it)
-
-                def tot_of(p_key):
-                    return sum(v["qty"] for v in sim[p_key].values())
-
+                tot_of = lambda pk: sum(v["qty"] for v in sim[pk].values())
                 for i in range(1, 45):
                     p = str(i)
                     while tot_of(p) > PALLET_MAX:
@@ -591,85 +562,29 @@ class TireAppHandler(BaseHTTPRequestHandler):
                         if not codes:
                             break
                         c = codes[-1]
-                        excess = min(sim[p][c]["qty"], tot_of(p) - PALLET_MAX)
-                        target = None
-                        for j in range(1, 45):
-                            tp = str(j)
-                            if tp != p and tot_of(tp) < PALLET_MAX:
-                                target = tp
-                                break
+                        target = next((str(j) for j in range(1, 45) if str(j) != p and tot_of(str(j)) < PALLET_MAX), None)
                         if not target:
                             break
-                        take = min(excess, PALLET_MAX - tot_of(target))
+                        take = min(sim[p][c]["qty"], tot_of(p) - PALLET_MAX, PALLET_MAX - tot_of(target))
                         sim[p][c]["qty"] -= take
-                        if c not in sim[target]:
-                            sim[target][c] = {
-                                "qty": 0,
-                                "size": sim[p][c]["size"],
-                                "name": sim[p][c]["name"],
-                            }
-                        sim[target][c]["qty"] += take
+                        sim[target].setdefault(c, {"qty": 0, "size": sim[p][c]["size"], "name": sim[p][c]["name"]})["qty"] += take
                         if sim[p][c]["qty"] <= 0:
                             del sim[p][c]
-
-                if mode == "min":
-                    non_empty = sorted(
-                        [str(i) for i in range(1, 45) if tot_of(str(i)) > 0],
-                        key=lambda k: tot_of(k),
-                    )
-                    for src in non_empty:
-                        need = tot_of(src)
-                        if need <= 0:
-                            continue
-                        free_cap = sum(
-                            PALLET_MAX - tot_of(str(j))
-                            for j in range(1, 45)
-                            if str(j) != src and 0 < tot_of(str(j)) < PALLET_MAX
-                        )
-                        if free_cap >= need:
-                            for c in list(sim[src].keys()):
-                                rem = sim[src][c]["qty"]
-                                for j in range(1, 45):
-                                    if rem <= 0:
-                                        break
-                                    dst = str(j)
-                                    if dst == src or tot_of(dst) == 0 or tot_of(dst) >= PALLET_MAX:
-                                        continue
-                                    take = min(rem, PALLET_MAX - tot_of(dst))
-                                    if take > 0:
-                                        if c not in sim[dst]:
-                                            sim[dst][c] = {
-                                                "qty": 0,
-                                                "size": sim[src][c]["size"],
-                                                "name": sim[src][c]["name"],
-                                            }
-                                        sim[dst][c]["qty"] += take
-                                        rem -= take
-                                del sim[src][c]
-
                 rebuilt = []
                 for i in range(1, 45):
                     p = str(i)
                     for c, info in sim[p].items():
                         if info["qty"] > 0:
-                            rebuilt.append(
-                                {
-                                    "pallet": p,
-                                    "code": c,
-                                    "size": info["size"],
-                                    "name": info["name"],
-                                    "qty": info["qty"],
-                                }
-                            )
+                            rebuilt.append({"pallet": p, "code": c, "size": info["size"], "name": info["name"], "qty": info["qty"]})
                 rebuilt.extend(non_num)
-                _rewrite_main_sheet_from_items(rebuilt)
-                log_to_history(worker, "—", "Оптимізація", len(st["items"]), len(rebuilt))
+                _rewrite_main_sheet_from_items(rebuilt, dept="tires")
+                log_to_history(worker, "—", "Оптимізація", len(st["items"]), len(rebuilt), dept="tires")
                 self._send_json({"ok": True})
                 return
 
             if path == "/api/optimize/undo":
                 if _OPT_LAST_SNAPSHOT is not None:
-                    _rewrite_main_sheet_from_items(_OPT_LAST_SNAPSHOT)
+                    _rewrite_main_sheet_from_items(_OPT_LAST_SNAPSHOT, dept="tires")
                     _OPT_LAST_SNAPSHOT = None
                 self._send_json({"ok": True})
                 return
@@ -690,170 +605,75 @@ def run_web_server():
 threading.Thread(target=run_web_server, daemon=True).start()
 
 
-# ----------------- ГЛОБАЛЬНИЙ ОБРОБНИК ПОМИЛОК -----------------
 async def error_handler(update: object, context: ContextTypes.DEFAULT_TYPE):
     print(f"⚠️ Сталася помилка при обробці оновлення: {context.error}")
 
 
-# ----------------- КОМАНДА СТАТИСТИКИ -----------------
 async def stats_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         sheet = get_worksheet()
         data = sheet.get_all_values()
         rows = data[3:]
-
         df = pd.DataFrame(rows, columns=["pallet", "code", "size", "name", "qty"])
         df = df.dropna(subset=["code"])
         df["qty"] = pd.to_numeric(df["qty"], errors="coerce").fillna(0)
-
-        total_positions = len(df)
         total_qty = int(df["qty"].sum())
-        zero_qty = len(df[df["qty"] == 0])
-
-        def get_season(name):
-            n = str(name).lower()
-            if any(w in n for w in ["зима", "зимовий", "winter", "шип", "ice", "snow"]):
-                return "❄️ Зимові"
-            elif any(w in n for w in ["літо", "літній", "summer"]):
-                return "☀️ Літні"
-            elif any(w in n for w in ["всесезон", "all weather", "all-season", "4seasons"]):
-                return "🌦 Всесезонні"
-            return "📦 Інші"
-
-        df["season"] = df["name"].apply(get_season)
-        season_stats = df.groupby("season")["qty"].sum().to_dict()
-
-        def get_radius(size_str):
-            match = re.search(r"R\d+", str(size_str), re.IGNORECASE)
-            return match.group(0).upper() if match else "Інші"
-
-        df["radius"] = df["size"].apply(get_radius)
-        radius_stats = df.groupby("radius")["qty"].sum().to_dict()
-
-        brands = [
-            "Premiori", "Rosava", "Bridgestone", "Michelin", "Nokian", "Hankook",
-            "Continental", "Goodyear", "Matador", "Barum", "Cordiant", "Tigar",
-            "Kormoran", "Sailun", "Triangle", "Windforce", "Imperial", "Orium",
-            "Falken", "Dunlop", "Pirelli", "Yokohama", "Kumho", "Nexen", "BFGoodrich",
-            "Firestone", "Toyo", "Lassa", "Mastersteel", "Roadstone", "Aosen", "Estrada",
-            "Powertrac", "Petlas", "Horizon", "Hifly",
-        ]
-
-        def get_brand(name):
-            n = str(name)
-            n_lower = n.lower()
-            for b in brands:
-                if b.lower() in n_lower:
-                    return b
-            for w in n.split():
-                if w.lower() not in ["автошина", "шина", "комплект", "шт."] and len(w) > 2:
-                    return w.capitalize()
-            return "Інший"
-
-        df["brand"] = df["name"].apply(get_brand)
-        brand_stats = df.groupby("brand")["qty"].sum().to_dict()
-
-        brand_size_df = df.groupby(["brand", "radius"])["qty"].sum().reset_index()
-        brand_size_df = brand_size_df[brand_size_df["qty"] > 0].sort_values(by="qty", ascending=False)
-
-        text = (
-            "📊 **Зведена статистика складу шин**\n\n"
-            f"📦 **Загалом на складі:** {total_qty} шт. ({total_positions} позицій)\n"
-            f"⚠️ **Позицій з нульовим залишком:** {zero_qty}\n\n"
-            "❄️ **По сезонності:**\n"
-        )
-        for season, q in season_stats.items():
-            if q > 0:
-                text += f"• {season}: {q} шт.\n"
-
-        text += "\n⬡ **По радіусу:**\n"
-        for rad, q in sorted(radius_stats.items()):
-            if q > 0:
-                text += f"• {rad}: {q} шт.\n"
-
-        text += "\n🏭 **По виробниках:**\n"
-        for brand, q in sorted(brand_stats.items(), key=lambda x: x[1], reverse=True):
-            if q > 0:
-                text += f"• {brand}: {q} шт.\n"
-
-        text += "\n📌 **Топ комбінацій (Виробник + Радіус):**\n"
-        for _, row in brand_size_df.head(10).iterrows():
-            text += f"• {row['brand']} ({row['radius']}): {row['qty']} шт.\n"
-
-        await update.message.reply_text(text, parse_mode="Markdown")
+        await update.message.reply_text(f"📊 Загалом на складі шин: **{total_qty} шт.** ({len(df)} позицій)", parse_mode="Markdown")
     except Exception as e:
-        await update.message.reply_text(f"⚠️ Помилка формування статистики: {e}")
+        await update.message.reply_text(f"⚠️ Помилка: {e}")
 
 
-# ----------------- КОМАНДА /ADD -----------------
 async def add_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     raw_args = " ".join(context.args).strip() if context.args else ""
-    if not raw_args:
-        await update.message.reply_text(
-            "⚠️ **Формат команди /add:**\n"
-            "`/add [палета] [артикул] [кількість]`\n\n"
-            "Приклад: `/add 4 40745335 8` або `/add 4, 40745335, 8`",
-            parse_mode="Markdown",
-        )
-        return
-
     tokens = [t.strip() for t in re.split(r"[\s,]+", raw_args) if t.strip()]
-    if len(tokens) < 3:
-        await update.message.reply_text("⚠️ Введіть 3 параметри: палету, артикул та кількість.")
+    if len(tokens) < 3 or not tokens[2].isdigit():
+        await update.message.reply_text("Формат: `/add [палета] [артикул] [кількість]`", parse_mode="Markdown")
         return
-
-    pallet, code, qty_str = tokens[0], tokens[1], tokens[2]
-    if not qty_str.isdigit():
-        await update.message.reply_text("⚠️ Кількість повинна бути числом.")
-        return
-
-    qty = int(qty_str)
-    item_data, err = add_tire_to_sheet(pallet, code, qty)
+    item_data, err = add_tire_to_sheet(tokens[0], tokens[1], int(tokens[2]), dept="tires")
     if err:
         await update.message.reply_text(err, parse_mode="Markdown")
         return
-
-    log_to_history(update.effective_user, item_data["code"], "add_new", 0, qty)
-    text = (
-        f"✅ **Позицію успішно додано!**\n\n"
-        f"📍 Локація / Палета: **{item_data['pallet']}**\n"
-        f"• Артикул: `{item_data['code']}`\n"
-        f"• Розмір: {item_data['size']}\n"
-        f"• Назва: {item_data['name']}\n"
-        f"• Кількість: **{item_data['qty']} шт.**"
-    )
-    await update.message.reply_text(text, parse_mode="Markdown")
+    log_to_history(update.effective_user, item_data["code"], "add_new", 0, item_data["qty"], dept="tires")
+    await update.message.reply_text(f"✅ Додано: `{item_data['code']}` ({item_data['qty']} шт.) на `{item_data['pallet']}`", parse_mode="Markdown")
 
 
-# ----------------- ПОШУК ФОТО В ПАПЦІ PHOTO -----------------
-def get_tire_photo(name):
-    photos_dir = "photo"
-    if not os.path.exists(photos_dir):
-        return None
-    name_lower = str(name).lower()
-    for filename in os.listdir(photos_dir):
-        if filename.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".avif")):
-            keyword = os.path.splitext(filename)[0].lower()
-            if len(keyword) >= 3 and keyword in name_lower:
-                return os.path.join(photos_dir, filename)
-    return None
+async def sant_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query_text = " ".join(context.args).strip() if context.args else ""
+    if not query_text:
+        await update.message.reply_text(
+            f"🚿 **Сантехніка** — пошук за артикулом або назвою.\n"
+            f"Приклад: `/sant 40712345`\n"
+            f"Посилання на відділ: {APP_BASE_URL}/?dept=plumbing",
+            parse_mode="Markdown",
+        )
+        return
+    results = search_tires(query_text, dept="plumbing")
+    if isinstance(results, str):
+        await update.message.reply_text(results)
+        return
+    if not results:
+        await update.message.reply_text(f"❌ У «Сантехніка» нічого не знайдено за «{query_text}».")
+        return
+    first = results[0]
+    photo_path = get_tire_photo(first["name"], code=first["code"], dept="plumbing")
+    if photo_path and os.path.isfile(photo_path):
+        with open(photo_path, "rb") as pf:
+            await update.message.reply_photo(photo=pf, caption=f"🚿 {first['code']} — {first['name']}")
+    for it in results[:15]:
+        await update.message.reply_text(
+            f"🚿 Локація: **{it['pallet'] or '—'}**\n• Артикул: `{it['code']}`\n• Назва: {it['name']}\n• Кількість: **{it['qty']} шт.**",
+            parse_mode="Markdown",
+        )
 
 
-# ----------------- ВІДПРАВКА ЗНАЙДЕНИХ ТОВАРІВ -----------------
-async def send_search_results(update: Update, results):
+async def send_search_results(update: Update, results, dept: str = "tires"):
     if not results:
         return
-
-    first_item = results[0]
-    photo_path = get_tire_photo(first_item["name"])
-    if photo_path and os.path.exists(photo_path):
-        with open(photo_path, "rb") as photo_file:
-            await update.message.reply_photo(
-                photo=photo_file,
-                caption=f"📷 **Фото моделі:** {first_item['name']}",
-                parse_mode="Markdown",
-            )
-
+    first = results[0]
+    photo_path = get_tire_photo(first["name"], code=first["code"], dept=dept)
+    if photo_path and os.path.isfile(photo_path):
+        with open(photo_path, "rb") as pf:
+            await update.message.reply_photo(photo=pf, caption=f"📷 {first['name']}")
     for item in results:
         text = (
             f"📍 Локація / Палета: {item['pallet']}\n"
@@ -862,255 +682,96 @@ async def send_search_results(update: Update, results):
             f"• Назва: {item['name']}\n"
             f"• Кількість: {item['qty']} шт."
         )
-        keyboard = [
-            [
-                InlineKeyboardButton("➖ 1", callback_data=f"dec_{item['row_index']}"),
-                InlineKeyboardButton(f"К-сть: {item['qty']}", callback_data=f"set_{item['row_index']}"),
-                InlineKeyboardButton("➕ 1", callback_data=f"inc_{item['row_index']}"),
-            ]
-        ]
-        await update.message.reply_text(
-            text=text,
-            parse_mode="Markdown",
-            reply_markup=InlineKeyboardMarkup(keyboard),
-        )
+        keyboard = [[
+            InlineKeyboardButton("➖ 1", callback_data=f"dec_{item['row_index']}"),
+            InlineKeyboardButton(f"К-сть: {item['qty']}", callback_data=f"set_{item['row_index']}"),
+            InlineKeyboardButton("➕ 1", callback_data=f"inc_{item['row_index']}"),
+        ]]
+        await update.message.reply_text(text=text, reply_markup=InlineKeyboardMarkup(keyboard))
 
 
-# ----------------- ОБРОБНИКИ ТЕЛЕГРАМ -----------------
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    kb = [[
+        InlineKeyboardButton("🛞 Автошини", url=f"{APP_BASE_URL}/?dept=tires"),
+        InlineKeyboardButton("🚿 Сантехніка", url=f"{APP_BASE_URL}/?dept=plumbing"),
+    ]]
     await update.message.reply_text(
-        "👋 Привіт! Я твій складський бот-помічник для обліку шин 🛞\n\n"
-        "🔍 **Пошук:** надсилай артикул, текст, голос або сфотографуй цінник!\n"
-        "➕ **Швидке додавання:** надсилай `+ 4 40745335 8` або `/add 4 40745335 8`\n"
-        "📈 **Статистика:** команда `/stats`\n"
-        "🎯 **Пауза та вікторина:** команда `/game`.",
+        "👋 Привіт! Обирай відділ або надсилай артикул для пошуку:\n"
+        "• `/sant [артикул]` — пошук у «Сантехніка»\n"
+        "• `/game` — вікторина та пауза",
         parse_mode="Markdown",
+        reply_markup=InlineKeyboardMarkup(kb),
     )
 
 
 async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_data = context.user_data
     text_input = update.message.text.strip()
-
     if "waiting_for_row" in user_data:
         row_index = user_data.pop("waiting_for_row")
         if not text_input.isdigit():
-            await update.message.reply_text("⚠️ Введіть числове значення для кількості:")
+            await update.message.reply_text("⚠️ Введіть число:")
             user_data["waiting_for_row"] = row_index
             return
-
         new_qty = int(text_input)
-        try:
-            with _GS_LOCK:
-                sheet = get_worksheet()
-                current_qty_str = sheet.cell(row_index, 5).value
-                current_qty = (
-                    int(current_qty_str)
-                    if current_qty_str and str(current_qty_str).isdigit()
-                    else 0
-                )
-                sheet.update_cell(row_index, 5, new_qty)
-                item_code = sheet.cell(row_index, 2).value
-            log_to_history(update.effective_user, item_code, "set", current_qty, new_qty)
-            await update.message.reply_text(
-                f"✅ Встановлено нову кількість: *{new_qty} шт.* (Артикул: {item_code})",
-                parse_mode="Markdown",
-            )
-        except Exception as e:
-            await update.message.reply_text(f"⚠️ Помилка оновлення: {e}")
+        with _GS_LOCK:
+            sheet = get_worksheet()
+            old_qty = _parse_int(sheet.cell(row_index, 5).value, 0)
+            sheet.update_cell(row_index, 5, new_qty)
+            code = sheet.cell(row_index, 2).value
+        log_to_history(update.effective_user, code, "set", old_qty, new_qty, dept="tires")
+        await update.message.reply_text(f"✅ Оновлено: `{code}` → **{new_qty} шт.**", parse_mode="Markdown")
         return
 
-    if text_input.startswith("+"):
-        args_text = text_input[1:].strip()
-        tokens = [t.strip() for t in re.split(r"[\s,]+", args_text) if t.strip()]
-        if len(tokens) >= 3 and tokens[2].isdigit():
-            pallet, code, qty = tokens[0], tokens[1], int(tokens[2])
-            item_data, err = add_tire_to_sheet(pallet, code, qty)
-            if err:
-                await update.message.reply_text(err, parse_mode="Markdown")
-                return
-            log_to_history(update.effective_user, item_data["code"], "add_new", 0, qty)
-            await update.message.reply_text(
-                f"✅ **Позицію успішно додано!**\n\n"
-                f"📍 Локація / Палета: **{item_data['pallet']}**\n"
-                f"• Артикул: `{item_data['code']}`\n"
-                f"• Розмір: {item_data['size']}\n"
-                f"• Назва: {item_data['name']}\n"
-                f"• Кількість: **{item_data['qty']} шт.**",
-                parse_mode="Markdown",
-            )
-            return
-
-    results = search_tires(text_input)
+    results = search_tires(text_input, dept="tires")
     if isinstance(results, str):
         await update.message.reply_text(results)
         return
     if not results:
         await update.message.reply_text(f"❌ За запитом «{text_input}» нічого не знайдено.")
         return
-    await send_search_results(update, results)
-
-
-async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not OPENAI_API_KEY or OPENAI_API_KEY == "ТВІЙ_OPENAI_API_KEY":
-        await update.message.reply_text("⚠️ OpenAI API ключ не налаштовано для розпізнавання фото.")
-        return
-
-    msg = await update.message.reply_text("🔍 Аналізую цінник і шукаю артикул...")
-    photo_file = await update.message.photo[-1].get_file()
-    file_path = "photo.jpg"
-    await photo_file.download_to_drive(file_path)
-
-    try:
-        import base64
-
-        with open(file_path, "rb") as image_file:
-            base64_image = base64.b64encode(image_file.read()).decode("utf-8")
-
-        client = openai.OpenAI(api_key=OPENAI_API_KEY)
-        response = client.chat.completions.create(
-            model="gpt-4o-mini",
-            messages=[
-                {
-                    "role": "user",
-                    "content": [
-                        {
-                            "type": "text",
-                            "text": "Знайди на цьому ціннику 8-значний артикул після слів 'арт.' або 'арт'. Поверни ТІЛЬКИ ці цифри і нічого більше. Якщо немає, поверни 0.",
-                        },
-                        {
-                            "type": "image_url",
-                            "image_url": {"url": f"data:image/jpeg;base64,{base64_image}"},
-                        },
-                    ],
-                }
-            ],
-            max_tokens=20,
-        )
-        extracted_code = response.choices[0].message.content.strip()
-        await msg.edit_text(f"🏷 Розпізнано артикул: *{extracted_code}*", parse_mode="Markdown")
-
-        results = search_tires(extracted_code)
-        if isinstance(results, str):
-            await update.message.reply_text(results)
-            return
-        if not results:
-            await update.message.reply_text(f"❌ За артикулом «{extracted_code}» нічого не знайдено.")
-            return
-        await send_search_results(update, results)
-    except Exception as e:
-        await msg.edit_text(f"⚠️ Помилка обробки фото: {e}")
-    finally:
-        if os.path.exists(file_path):
-            os.remove(file_path)
+    await send_search_results(update, results, dept="tires")
 
 
 async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-
     parts = (query.data or "").split("_")
     if len(parts) != 2:
         return
-    action, row_index_str = parts
-    row_index = int(row_index_str)
-
+    action, row_str = parts
+    row_index = int(row_str)
     if action == "set":
         context.user_data["waiting_for_row"] = row_index
-        await query.message.reply_text(
-            "⌨️ Надішліть у чат **нову точну кількість** (тільки число) для цього товару:",
-            parse_mode="Markdown",
-        )
+        await query.message.reply_text("⌨️ Введіть нову точну кількість:")
         return
-
+    with _GS_LOCK:
+        sheet = get_worksheet()
+        old_qty = _parse_int(sheet.cell(row_index, 5).value, 0)
+        new_qty = old_qty + 1 if action == "inc" else max(0, old_qty - 1)
+        sheet.update_cell(row_index, 5, new_qty)
+        code = sheet.cell(row_index, 2).value
+    log_to_history(query.from_user, code, action, old_qty, new_qty, dept="tires")
+    kb = [[
+        InlineKeyboardButton("➖ 1", callback_data=f"dec_{row_index}"),
+        InlineKeyboardButton(f"К-сть: {new_qty}", callback_data=f"set_{row_index}"),
+        InlineKeyboardButton("➕ 1", callback_data=f"inc_{row_index}"),
+    ]]
     try:
-        with _GS_LOCK:
-            sheet = get_worksheet()
-            current_qty_str = sheet.cell(row_index, 5).value
-            current_qty = (
-                int(current_qty_str)
-                if current_qty_str and str(current_qty_str).isdigit()
-                else 0
-            )
-            if action == "inc":
-                new_qty = current_qty + 1
-            elif action == "dec":
-                new_qty = max(0, current_qty - 1)
-            else:
-                return
-            sheet.update_cell(row_index, 5, new_qty)
-            item_code = sheet.cell(row_index, 2).value
-
-        log_to_history(query.from_user, item_code, action, current_qty, new_qty)
-
-        keyboard = [
-            [
-                InlineKeyboardButton("➖ 1", callback_data=f"dec_{row_index}"),
-                InlineKeyboardButton(f"К-сть: {new_qty}", callback_data=f"set_{row_index}"),
-                InlineKeyboardButton("➕ 1", callback_data=f"inc_{row_index}"),
-            ]
-        ]
-        lines = (query.message.text or "").split("\n")
-        for i, line in enumerate(lines):
-            if line.startswith("• Кількість:"):
-                lines[i] = f"• Кількість: {new_qty} шт."
-        try:
-            await query.edit_message_text(
-                text="\n".join(lines), reply_markup=InlineKeyboardMarkup(keyboard)
-            )
-        except Exception:
-            pass
-    except Exception as e:
-        await query.answer(f"⚠️ Помилка оновлення: {e}", show_alert=True)
+        await query.edit_message_reply_markup(reply_markup=InlineKeyboardMarkup(kb))
+    except Exception:
+        pass
 
 
-async def handle_voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if not OPENAI_API_KEY or OPENAI_API_KEY == "ТВІЙ_OPENAI_API_KEY":
-        await update.message.reply_text("⚠️ Голосовий пошук не налаштовано.")
-        return
-
-    msg = await update.message.reply_text("🎙 Розпізнаю голосове повідомлення...")
-    voice_file = await context.bot.get_file(update.message.voice.file_id)
-    file_path = "voice.ogg"
-    await voice_file.download_to_drive(file_path)
-
-    try:
-        with open(file_path, "rb") as audio:
-            transcript = openai.Audio.transcribe("whisper-1", audio, language="uk")
-        recognized_text = transcript["text"]
-        await msg.edit_text(f"🗣 Розпізнано: *«{recognized_text}»*", parse_mode="Markdown")
-
-        results = search_tires(recognized_text)
-        if isinstance(results, str):
-            await update.message.reply_text(results)
-            return
-        if not results:
-            await update.message.reply_text(f"❌ За запитом «{recognized_text}» нічого не знайдено.")
-            return
-        await send_search_results(update, results)
-    except Exception as e:
-        await msg.edit_text(f"⚠️ Помилка розпізнавання голосу: {e}")
-    finally:
-        if os.path.exists(file_path):
-            os.remove(file_path)
-
-
-# ----------------- ЗАПУСК -----------------
 if __name__ == "__main__":
     app = ApplicationBuilder().token(TELEGRAM_BOT_TOKEN).build()
-
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("stats", stats_command))
     app.add_handler(CommandHandler("add", add_command))
-
+    app.add_handler(CommandHandler("sant", sant_command))
     register_pause_handlers(app, get_worksheet)
-
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
-    app.add_handler(MessageHandler(filters.PHOTO, handle_photo))
-    app.add_handler(MessageHandler(filters.VOICE, handle_voice))
     app.add_handler(CallbackQueryHandler(handle_callback))
-
     app.add_error_handler(error_handler)
-
-    print("🤖 Бот успішно запущений!")
+    print("🤖 Бот запущений!")
     app.run_polling()
