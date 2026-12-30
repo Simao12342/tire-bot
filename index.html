@@ -81,6 +81,7 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="deptSwitchBtn" type="button" title="Перемкнути відділ" class="surface flex h-8 items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold transition active:scale-95">🚿 <span>Сант.</span></button>
         <button id="shareLinksBtn" type="button" title="Посилання на відділи" class="surface flex h-8 items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold transition active:scale-95">🔗</button>
         <button id="workerBtn" type="button" title="Працівник" class="surface flex h-8 items-center gap-1 rounded-xl border px-2 text-[11px] font-semibold transition active:scale-95">👤 <span id="workerNameLabel" class="max-w-[56px] truncate">Гість</span></button>
         <button id="refreshBtn" type="button" title="Оновити з таблиці" class="surface flex h-8 w-8 items-center justify-center rounded-xl border text-xs transition active:scale-95">🔄</button>
@@ -2406,6 +2407,143 @@
         });
       }
     })();
+
+
+    // ---------- ПЕРЕМИКАЧ ВІДДІЛУ: АВТОШИНИ / САНТЕХНІКА ----------
+    const _urlDept = new URLSearchParams(window.location.search).get("dept");
+    let currentDept = (_urlDept === "plumbing" || _urlDept === "sant") ? "plumbing" : "tires";
+
+    function applyDeptUI() {
+      const isPlumbing = currentDept === "plumbing";
+      const iconEl = document.querySelector("header .tg-btn.h-8.w-8");
+      const titleEl = document.querySelector("header h1");
+      const deptBtn = document.getElementById("deptSwitchBtn");
+      const navGrid = document.querySelector("nav .grid");
+      const searchEl = document.getElementById("searchInput");
+
+      if (iconEl) iconEl.textContent = isPlumbing ? "🚿" : "🛞";
+      if (titleEl) titleEl.textContent = isPlumbing ? "Сантехніка" : "Склад автошини";
+      if (deptBtn) deptBtn.innerHTML = isPlumbing ? "🛞 <span>Шини</span>" : "🚿 <span>Сант.</span>";
+      if (searchEl) {
+        searchEl.placeholder = isPlumbing
+          ? "Артикул, назва (тумба, умивальник, унітаз), локація..."
+          : "Код, розмір (195/65R15), бренд (хенкук)...";
+      }
+
+      // Приховати суто шинні фільтри у режимі Сантехніка
+      document.querySelectorAll(".season-pill").forEach(b => b.classList.toggle("hidden", isPlumbing));
+      const calcBtn = document.getElementById("openCalcModalBtn");
+      if (calcBtn) calcBtn.classList.toggle("hidden", isPlumbing);
+
+      // Нижнє меню: для Сантехніки лише Склад (пошук) та Локації
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (isPlumbing) {
+          const allowed = (tab === "catalog" || tab === "pallets");
+          btn.style.display = allowed ? "" : "none";
+          if (tab === "pallets") {
+            const spans = btn.querySelectorAll("span");
+            if (spans.length > 1) spans[1].textContent = "Локації";
+          }
+        } else {
+          btn.style.display = "";
+          if (tab === "pallets") {
+            const spans = btn.querySelectorAll("span");
+            if (spans.length > 1) spans[1].textContent = "Палети";
+          }
+        }
+      });
+
+      if (navGrid) {
+        navGrid.classList.toggle("grid-cols-2", isPlumbing);
+        navGrid.classList.toggle("grid-cols-5", !isPlumbing);
+      }
+
+      // Заголовок вкладки Палети / Локації
+      const palletsH2 = document.querySelector("#viewPallets h2");
+      if (palletsH2) palletsH2.textContent = isPlumbing ? "Локації відділу «Сантехніка»" : "Палети (1–44) та вітрини";
+
+      if (isPlumbing && !["catalog", "pallets"].includes(state.activeTab)) {
+        state.activeTab = "catalog";
+        if (typeof renderTabs === "function") renderTabs();
+      }
+    }
+
+    // Перевизначити renderPallets для коректного відображення локацій Сантехніки
+    const _origRenderPallets = renderPallets;
+    renderPallets = function() {
+      if (currentDept !== "plumbing") {
+        return _origRenderPallets();
+      }
+      const totals = getLocTotals();
+      const specEl = document.getElementById("specialLocsGrid");
+      if (specEl) specEl.innerHTML = "";
+      const locs = Object.entries(totals).sort((a, b) => a[0].localeCompare(b[0], "uk", { numeric: true }));
+      const gridEl = document.getElementById("palletsGrid");
+      if (!gridEl) return;
+      gridEl.innerHTML = locs.length
+        ? locs.map(([loc, q]) => `
+            <button type="button" data-open-loc="${loc}" class="surface rounded-2xl border p-3 text-left shadow-sm transition hover:border-sky-500/60">
+              <div class="flex items-center justify-between gap-2">
+                <span class="truncate text-xs font-bold">📍 ${loc}</span>
+                <span class="shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-bold text-sky-600 dark:text-sky-300 tabular-nums">${q} шт.</span>
+              </div>
+            </button>
+          `).join("")
+        : `<p class="col-span-2 sm:col-span-4 text-center text-xs text-hint py-6">Локацій у аркуші «Сантехніка» поки немає.</p>`;
+    };
+
+    // Передавати dept у всі POST-запити
+    const _origApiCallDept = apiCall;
+    apiCall = async function(path, method = "GET", body = null) {
+      if (method === "POST" && body && typeof body === "object" && !("dept" in body)) {
+        body = { ...body, dept: currentDept };
+      }
+      return _origApiCallDept(path, method, body);
+    };
+
+    // Завантажувати дані саме вибраного відділу
+    syncFromBackend = async function() {
+      if (!hasBackendApi) return;
+      try {
+        const res = await fetch("/api/tires?dept=" + encodeURIComponent(currentDept) + "&t=" + Date.now(), {
+          method: "GET",
+          cache: "no-store",
+          headers: tg && tg.initData ? { "X-Telegram-Init-Data": tg.initData } : {}
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          state.tires = data.items;
+          if (Array.isArray(data.history)) state.history = data.history;
+          if (Array.isArray(data.sklad)) state.sklad = data.sklad;
+          if (data.catalog && typeof data.catalog === "object") state.catalog = data.catalog;
+          const tm = new Date().toLocaleTimeString("uk-UA", { hour: "2-digit", minute: "2-digit" });
+          const sheetTitle = currentDept === "plumbing" ? "Сантехніка" : "Sheets";
+          document.getElementById("userSubtitle").textContent = `Live ${sheetTitle} ✓ (${tm}) • ${state.tires.length} поз.`;
+          renderAll();
+          applyDeptUI();
+        }
+      } catch (e) {
+        showToast("Помилка оновлення: " + e.message);
+      }
+    };
+
+    document.getElementById("deptSwitchBtn")?.addEventListener("click", async () => {
+      currentDept = currentDept === "plumbing" ? "tires" : "plumbing";
+      state.loc = "all";
+      state.search = "";
+      state.season = "all";
+      state.rim = "all";
+      state.activeTab = "catalog";
+      const sIn = document.getElementById("searchInput");
+      if (sIn) sIn.value = "";
+      applyDeptUI();
+      showToast(currentDept === "plumbing" ? "Відділ: Сантехніка" : "Відділ: Автошини");
+      await syncFromBackend();
+    });
+
+    applyDeptUI();
 
     loadLocal();
     updateWorkerBadge();
