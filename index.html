@@ -98,13 +98,13 @@
     <!-- Compact KPI Strip -->
     <section class="surface mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-3.5 py-2 text-xs shadow-sm">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span><b id="kpiQty" class="tabular-nums">0</b> <span class="text-hint">шин</span></span>
+        <span><b id="kpiQty" class="tabular-nums">0</b> <span id="kpiQtyLabel" class="text-hint">шин</span></span>
         <span class="text-hint">•</span>
-        <span><b id="kpiRows" class="tabular-nums">0</b> <span class="text-hint">поз.</span></span>
+        <span><b id="kpiRows" class="tabular-nums">0</b> <span id="kpiRowsLabel" class="text-hint">поз.</span></span>
         <span class="text-hint">•</span>
         <span><b id="kpiLocs" class="tabular-nums">0</b> <span class="text-hint">лок.</span></span>
       </div>
-      <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Перевантажено: <b id="kpiOverload" class="tabular-nums">0</b></span>
+      <span id="kpiOverloadWrap" class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">Перевантажено: <b id="kpiOverload" class="tabular-nums">0</b></span>
     </section>
 
     <!-- VIEW 1: СКЛАД (ПОШУК ТА КАРТКИ) -->
@@ -406,13 +406,13 @@
   <div id="addTireModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/50 sm:items-center sm:p-4">
     <div class="surface w-full max-w-md rounded-t-3xl border p-5 shadow-2xl sm:rounded-3xl">
       <div class="mb-4 flex items-center justify-between">
-        <h3 class="text-base font-bold">➕ Додати автошину</h3>
+        <h3 id="addModalTitle" class="text-base font-bold">➕ Додати автошину</h3>
         <button id="closeAddModalBtn" type="button" class="text-hint px-2 py-1 text-sm font-bold">✕</button>
       </div>
       <form id="addTireForm" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label for="newLocInput" class="mb-1 block text-xs font-semibold">Локація (палета / вітрина)</label>
+            <label id="newLocLabel" for="newLocInput" class="mb-1 block text-xs font-semibold">Локація (палета / вітрина)</label>
             <input id="newLocInput" type="text" required placeholder="12 або вітрина зал" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
           </div>
           <div>
@@ -421,18 +421,18 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="newCodeInput" class="mb-1 block text-xs font-semibold">Код товару</label>
+          <div id="newCodeWrap">
+            <label for="newCodeInput" class="mb-1 block text-xs font-semibold">Артикул (код товару)</label>
             <input id="newCodeInput" type="text" required placeholder="40769205" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
           </div>
-          <div>
+          <div id="newSizeWrap">
             <label for="newSizeInput" class="mb-1 block text-xs font-semibold">Розмір</label>
             <input id="newSizeInput" type="text" required placeholder="205/55R16" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
           </div>
         </div>
         <p id="addCodeLookupHint" class="hidden rounded-xl bg-sky-500/10 px-3 py-1.5 text-[11px] font-medium text-sky-700 dark:text-sky-300"></p>
         <div>
-          <label for="newNameInput" class="mb-1 block text-xs font-semibold">Тип (модель) резини</label>
+          <label id="newNameLabel" for="newNameInput" class="mb-1 block text-xs font-semibold">Тип (модель) резини</label>
           <input id="newNameInput" type="text" required placeholder="Автошина 205/55R16 94H HANKOOK W636, зима" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
         </div>
         <div class="flex gap-2 pt-2">
@@ -911,13 +911,13 @@
             </div>
             <div class="mt-2.5 flex items-center justify-between gap-1 border-t pt-2.5" style="border-color: var(--tg-border);">
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-action="qty" data-delta="-4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold active:scale-95">−4</button>
+                ${isPlumb ? "" : `<button type="button" data-action="qty" data-delta="-4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold active:scale-95">−4</button>`}
                 <button type="button" data-action="qty" data-delta="-1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold active:scale-95">−1</button>
                 <button type="button" data-action="qty" data-delta="1" data-id="${item.id}" class="surface h-7 w-7 rounded-lg border text-[11px] font-bold active:scale-95">+1</button>
-                <button type="button" data-action="qty" data-delta="4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold active:scale-95">+4</button>
+                ${isPlumb ? "" : `<button type="button" data-action="qty" data-delta="4" data-id="${item.id}" class="surface h-7 rounded-lg border px-1.5 text-[11px] font-bold active:scale-95">+4</button>`}
               </div>
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-action="open-analogs" data-id="${item.id}" class="surface h-7 whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold active:scale-95">🔁 Аналоги</button>
+                ${isPlumb ? "" : `<button type="button" data-action="open-analogs" data-id="${item.id}" class="surface h-7 whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold active:scale-95">🔁 Аналоги</button>`}
                 <button type="button" data-action="open-move" data-id="${item.id}" class="surface h-7 whitespace-nowrap rounded-lg border px-2 text-[11px] font-semibold active:scale-95">🚚 Перем.</button>
               </div>
             </div>
@@ -1589,6 +1589,9 @@
 
     document.getElementById("openAddModalBtn").addEventListener("click", () => {
       document.getElementById("addCodeLookupHint").classList.add("hidden");
+      const qEl = document.getElementById("newQtyInput");
+      if (qEl) qEl.value = (typeof currentDept !== "undefined" && currentDept === "plumbing") ? "1" : "4";
+      if (typeof applyDeptUI === "function") applyDeptUI();
       document.getElementById("addTireModal").classList.remove("hidden");
       document.getElementById("addTireModal").classList.add("flex");
     });
@@ -1605,7 +1608,7 @@
       pushHistory("Додано", code, 0, qty, locLabel(pallet), name);
       saveLocal(); e.target.reset();
       document.getElementById("addTireModal").classList.add("hidden"); document.getElementById("addTireModal").classList.remove("flex");
-      renderAll(); showToast("Шину додано");
+      renderAll(); showToast(currentDept === "plumbing" ? "Товар додано" : "Шину додано");
       if (hasBackendApi) try { await apiCall("/api/add", "POST", { pallet, code, size, name, qty }); await syncFromBackend(); } catch (err) {}
     });
 
@@ -2465,9 +2468,61 @@
         navGrid.classList.toggle("grid-cols-5", !isPlumbing);
       }
 
-      // Заголовок вкладки Палети / Локації
+      // Рядок KPI у шапці: для Сантехніки "шт." + "арт." і без "Перевантажено"
+      const kpiQtyLbl = document.getElementById("kpiQtyLabel");
+      const kpiRowsLbl = document.getElementById("kpiRowsLabel");
+      const kpiOverWrap = document.getElementById("kpiOverloadWrap");
+      if (kpiQtyLbl) kpiQtyLbl.textContent = isPlumbing ? "шт." : "шин";
+      if (kpiRowsLbl) kpiRowsLbl.textContent = isPlumbing ? "арт." : "поз.";
+      if (kpiOverWrap) kpiOverWrap.classList.toggle("hidden", isPlumbing);
+
+      // Фільтри: приховати "<4 шт." та ряд радіусів у режимі Сантехніка
+      const lowBtn = document.getElementById("lowStockToggleBtn");
+      if (lowBtn) lowBtn.classList.toggle("hidden", isPlumbing);
+      const rimRow = document.querySelector("#extraFiltersPanel .overflow-x-auto");
+      if (rimRow) rimRow.classList.toggle("hidden", isPlumbing);
+
+      // Модальне вікно "Додати": приховати і зробити необов'язковим "Розмір", оновити підписи
+      const addTitle = document.getElementById("addModalTitle");
+      const locLabelEl = document.getElementById("newLocLabel");
+      const locIn = document.getElementById("newLocInput");
+      const qtyIn = document.getElementById("newQtyInput");
+      const codeWrap = document.getElementById("newCodeWrap");
+      const sizeWrap = document.getElementById("newSizeWrap");
+      const sizeIn = document.getElementById("newSizeInput");
+      const nameLabelEl = document.getElementById("newNameLabel");
+      const nameIn = document.getElementById("newNameInput");
+
+      if (addTitle) addTitle.textContent = isPlumbing ? "➕ Додати товар (Сантехніка)" : "➕ Додати автошину";
+      if (locLabelEl) locLabelEl.textContent = isPlumbing ? "Локація (ряд / стелаж)" : "Локація (палета / вітрина)";
+      if (locIn) locIn.placeholder = isPlumbing ? "Напр. Стелаж 3 або Ряд 2" : "12 або вітрина зал";
+      if (qtyIn && !qtyIn.value) qtyIn.value = isPlumbing ? "1" : "4";
+      if (sizeWrap) sizeWrap.classList.toggle("hidden", isPlumbing);
+      if (codeWrap) codeWrap.classList.toggle("col-span-2", isPlumbing);
+      if (sizeIn) {
+        sizeIn.required = !isPlumbing;
+        if (isPlumbing) sizeIn.value = "";
+      }
+      if (nameLabelEl) nameLabelEl.textContent = isPlumbing ? "Назва товару" : "Тип (модель) резини";
+      if (nameIn) nameIn.placeholder = isPlumbing ? "Напр. Тумба з умивальником 60 см" : "Автошина 205/55R16 94H HANKOOK W636, зима";
+
+      // Модальне вікно "Перемістити"
+      const moveH3 = document.querySelector("#moveItemModal h3");
+      const moveToIn = document.getElementById("moveToInput");
+      if (moveH3) moveH3.textContent = isPlumbing ? "🚚 Перемістити товар" : "🚚 Перемістити шини";
+      if (moveToIn) moveToIn.placeholder = isPlumbing ? "Напр. Стелаж 5 або Ряд 1" : "Напр. 14 або вітрина зал";
+
+      // Вкладка Палети / Локації
       const palletsH2 = document.querySelector("#viewPallets h2");
+      const palletsP = document.querySelector("#viewPallets p.text-hint");
       if (palletsH2) palletsH2.textContent = isPlumbing ? "Локації відділу «Сантехніка»" : "Палети (1–44) та вітрини";
+      if (palletsP) palletsP.textContent = isPlumbing ? "Натисніть на локацію для перегляду товарів." : "Ліміт палети: 16 шт. Натисніть для перегляду складу локації.";
+      ["suggestPalletsBtn", "openMorningShowcaseBtn", "exportPalletPdfBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", isPlumbing);
+      });
+      const movePalBtn = document.getElementById("openMovePalletModalBtn");
+      if (movePalBtn) movePalBtn.textContent = isPlumbing ? "🚚 Перенести локацію" : "🚚 Перенести палету";
 
       if (isPlumbing && !["catalog", "pallets"].includes(state.activeTab)) {
         state.activeTab = "catalog";
