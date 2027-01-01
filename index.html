@@ -887,13 +887,16 @@
       }
 
       listEl.innerHTML = items.slice(0, 80).map(item => {
-        const photoSrc = getTirePhotoSrc(item.name);
-        const season = detectSeason(item.name);
+        const photoSrc = getTirePhotoSrc(item.name, item.code);
+        const fallbackSrc = (typeof getFallbackPhotoSrc === "function") ? getFallbackPhotoSrc(item.name) : "";
+        const isPlumb = (typeof currentDept !== "undefined" && currentDept === "plumbing");
+        const iconFallback = isPlumb ? "🚿" : "🛞";
+        const season = isPlumb ? "" : detectSeason(item.name);
         const sBadge = season === "зима" ? "❄️ Зима" : season === "літо" ? "☀️ Літо" : season === "всесезон" ? "🌦️ Всесезон" : "";
         return `
           <article class="surface rounded-2xl border p-3.5 shadow-sm">
             <div class="flex gap-3">
-              ${photoSrc ? `<img src="${photoSrc}" alt="Протектор" class="h-16 w-16 shrink-0 rounded-xl border object-cover" style="border-color: var(--tg-border);" />` : `<div class="surface flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border text-2xl">🛞</div>`}
+              ${photoSrc ? `<img src="${photoSrc}" data-fb="${fallbackSrc || ""}" alt="Фото" onerror="if(this.dataset.fb && !this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fb;}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.classList.remove('hidden');}" class="h-16 w-16 shrink-0 rounded-xl border object-cover" style="border-color: var(--tg-border);" /><div class="surface hidden h-16 w-16 shrink-0 items-center justify-center rounded-xl border text-2xl flex">${iconFallback}</div>` : `<div class="surface flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border text-2xl">${iconFallback}</div>`}
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center justify-between gap-1.5">
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -2378,6 +2381,9 @@
     (function setupArticlePhotosAndLinks() {
       const baseUrl = window.location.origin;
       const origGetPhoto = typeof getTirePhotoSrc === "function" ? getTirePhotoSrc : null;
+      window.getFallbackPhotoSrc = function(name) {
+        return origGetPhoto ? origGetPhoto(name) : null;
+      };
 
       window.getTirePhotoSrc = function(name, code = "") {
         const cleanCode = String(code || "").replace(/\.0$/, "").replace(/[^A-Za-z0-9_-]/g, "").trim();
