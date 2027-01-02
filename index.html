@@ -1624,7 +1624,7 @@
         if (aExact !== bExact) return aExact - bExact;
         return a.name.localeCompare(b.name, "uk");
       });
-      return res.slice(0, 15);
+      return res;
     }
 
     function selectCatalogCandidate(item) {
