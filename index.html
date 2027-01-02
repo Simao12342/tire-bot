@@ -1112,17 +1112,37 @@
           ${dups.length ? `<div class="pt-1 text-amber-600 dark:text-amber-400">Дублі: ${dups.map(([k]) => k.replace("__", " @ ")).join(", ")}</div>` : ""}
         </div>`;
       } else if (sec === "sklad") {
+        const isPlumb = (typeof currentDept !== "undefined" && currentDept === "plumbing");
+        const skladTitle = isPlumb ? "Склад Сантехніка" : "Склад";
+        const dlPath = `/api/export/zvirka.xlsx?dept=${isPlumb ? "plumbing" : "tires"}`;
+        const dlName = isPlumb ? "zvirka_santehnika.xlsx" : "zvirka_sklad.xlsx";
         const ourByCode = {};
-        state.tires.forEach(t => { if (t.code) ourByCode[t.code] = (ourByCode[t.code] || 0) + Number(t.qty || 0); });
-        const diffs = [];
-        state.sklad.forEach(sk => {
-          const ours = ourByCode[sk.code] || 0;
-          if (ours !== sk.qty) diffs.push({ code: sk.code, name: sk.name, ours, sklad: sk.qty, diff: ours - sk.qty });
+        const ourNames = {};
+        state.tires.forEach(t => {
+          if (t.code) {
+            ourByCode[t.code] = (ourByCode[t.code] || 0) + Number(t.qty || 0);
+            if (t.name && !ourNames[t.code]) ourNames[t.code] = t.name;
+          }
         });
+        const diffs = [];
+        const seen = new Set();
+        state.sklad.forEach(sk => {
+          seen.add(sk.code);
+          const ours = ourByCode[sk.code] || 0;
+          if (ours !== sk.qty) diffs.push({ code: sk.code, name: sk.name || ourNames[sk.code] || "", ours, sklad: sk.qty, diff: ours - sk.qty });
+        });
+        Object.entries(ourByCode).forEach(([c, ours]) => {
+          if (!seen.has(c) && ours !== 0) {
+            diffs.push({ code: c, name: ourNames[c] || "", ours, sklad: 0, diff: ours });
+          }
+        });
+        const emptyHint = !state.sklad.length
+          ? `<p class="text-hint text-xs">Аркуш «${skladTitle}» порожній або ще не створений у Google Таблиці (колонки: Артикул, Назва, Кількість).</p>`
+          : "<p class='text-emerald-600 font-semibold'>Все збігається!</p>";
         area.innerHTML = `<div class="surface rounded-2xl border p-4 shadow-sm space-y-2">
-          <div class="flex items-center justify-between"><div class="flex items-center gap-2"><h3 class="text-sm font-bold">⚖️ Звірка з аркушем «Склад»</h3><button type="button" onclick="downloadServerFile('/api/export/zvirka.xlsx', 'zvirka_sklad.xlsx')" class="surface rounded-lg border px-2 py-0.5 text-[11px] font-semibold">📥 Excel</button></div><span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-300">Розбіжностей: ${diffs.length}</span></div>
+          <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><h3 class="text-sm font-bold">⚖️ Звірка з аркушем «${skladTitle}»</h3><button type="button" onclick="downloadServerFile('${dlPath}', '${dlName}')" class="surface rounded-lg border px-2 py-0.5 text-[11px] font-semibold">📥 Excel</button></div><span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-300">Розбіжностей: ${diffs.length}</span></div>
           <div class="max-h-96 overflow-y-auto space-y-1.5 text-xs">
-            ${diffs.map(d => `<div class="flex justify-between gap-2 border-b pb-1" style="border-color: var(--tg-border);"><span class="truncate"><b>${d.code}</b> · ${d.name}</span><span class="shrink-0 font-bold ${d.diff < 0 ? "text-rose-500" : "text-emerald-600"}">У нас: ${d.ours} / Склад: ${d.sklad}</span></div>`).join("") || "<p class='text-emerald-600 font-semibold'>Все збігається!</p>"}
+            ${diffs.map(d => `<div class="flex justify-between gap-2 border-b pb-1" style="border-color: var(--tg-border);"><span class="truncate"><b>${d.code}</b>${d.name ? ` · ${d.name}` : ""}</span><span class="shrink-0 font-bold ${d.diff < 0 ? "text-rose-500" : "text-emerald-600"}">У нас: ${d.ours} / Склад: ${d.sklad}</span></div>`).join("") || emptyHint}
           </div></div>`;
       } else if (sec === "zal") {
         const zalCodes = new Set(state.tires.filter(t => String(t.pallet).trim().toLowerCase() === "вітрина зал" && t.qty > 0).map(t => t.code));
@@ -1582,7 +1602,7 @@
         hintEl.textContent = `✅ Знайдено в ${match.src}` + (existingLocs.length ? ` • Вже є на: ${existingLocs.join(", ")}` : " • Зараз залишок 0");
         hintEl.classList.remove("hidden");
       } else {
-        hintEl.textContent = "ℹ️ Новий артикул — заповніть розмір і назву вручну";
+        hintEl.textContent = (typeof currentDept !== "undefined" && currentDept === "plumbing") ? "ℹ️ Новий артикул — можна зберегти без назви" : "ℹ️ Новий артикул — заповніть розмір і назву вручну";
         hintEl.classList.remove("hidden");
       }
     });
@@ -1603,7 +1623,8 @@
       const code = document.getElementById("newCodeInput").value.trim();
       const size = document.getElementById("newSizeInput").value.trim();
       const name = document.getElementById("newNameInput").value.trim();
-      if (!pallet || !qty || !code || !name) return;
+      const isPlumbMode = (typeof currentDept !== "undefined" && currentDept === "plumbing");
+      if (!pallet || !qty || !code || (!isPlumbMode && !name)) return;
       state.tires.unshift({ id: state.nextId++, row: null, pallet, code, size, name, qty });
       pushHistory("Додано", code, 0, qty, locLabel(pallet), name);
       saveLocal(); e.target.reset();
@@ -2444,29 +2465,37 @@
       const calcBtn = document.getElementById("openCalcModalBtn");
       if (calcBtn) calcBtn.classList.toggle("hidden", isPlumbing);
 
-      // Нижнє меню: для Сантехніки лише Склад (пошук) та Локації
+      // Нижнє меню: для Сантехніки — Склад (пошук), Локації та ⚖️ Звірка
       document.querySelectorAll(".nav-tab").forEach(btn => {
         const tab = btn.dataset.tab;
+        const spans = btn.querySelectorAll("span");
         if (isPlumbing) {
-          const allowed = (tab === "catalog" || tab === "pallets");
+          const allowed = (tab === "catalog" || tab === "pallets" || tab === "stats");
           btn.style.display = allowed ? "" : "none";
-          if (tab === "pallets") {
-            const spans = btn.querySelectorAll("span");
-            if (spans.length > 1) spans[1].textContent = "Локації";
+          if (tab === "pallets" && spans.length > 1) spans[1].textContent = "Локації";
+          if (tab === "stats" && spans.length > 1) {
+            spans[0].textContent = "⚖️";
+            spans[1].textContent = "Звірка";
           }
         } else {
           btn.style.display = "";
-          if (tab === "pallets") {
-            const spans = btn.querySelectorAll("span");
-            if (spans.length > 1) spans[1].textContent = "Палети";
+          if (tab === "pallets" && spans.length > 1) spans[1].textContent = "Палети";
+          if (tab === "stats" && spans.length > 1) {
+            spans[0].textContent = "📊";
+            spans[1].textContent = "Статистика";
           }
         }
       });
 
       if (navGrid) {
-        navGrid.classList.toggle("grid-cols-2", isPlumbing);
+        navGrid.classList.toggle("grid-cols-3", isPlumbing);
         navGrid.classList.toggle("grid-cols-5", !isPlumbing);
       }
+
+      // У режимі Сантехніка на вкладці Звірка ховаємо 13 шинних кнопок статистики і одразу показуємо Звірку зі складом
+      const statsMenuCard = document.querySelector("#viewStats > div:first-child");
+      if (statsMenuCard) statsMenuCard.classList.toggle("hidden", isPlumbing);
+      if (isPlumbing) state.activeStat = "sklad";
 
       // Рядок KPI у шапці: для Сантехніки "шт." + "арт." і без "Перевантажено"
       const kpiQtyLbl = document.getElementById("kpiQtyLabel");
@@ -2503,8 +2532,11 @@
         sizeIn.required = !isPlumbing;
         if (isPlumbing) sizeIn.value = "";
       }
-      if (nameLabelEl) nameLabelEl.textContent = isPlumbing ? "Назва товару" : "Тип (модель) резини";
-      if (nameIn) nameIn.placeholder = isPlumbing ? "Напр. Тумба з умивальником 60 см" : "Автошина 205/55R16 94H HANKOOK W636, зима";
+      if (nameLabelEl) nameLabelEl.textContent = isPlumbing ? "Назва товару (необов’язково)" : "Тип (модель) резини";
+      if (nameIn) {
+        nameIn.required = !isPlumbing;
+        nameIn.placeholder = isPlumbing ? "Автозаповниться або залиш порожнім" : "Автошина 205/55R16 94H HANKOOK W636, зима";
+      }
 
       // Модальне вікно "Перемістити"
       const moveH3 = document.querySelector("#moveItemModal h3");
@@ -2524,7 +2556,7 @@
       const movePalBtn = document.getElementById("openMovePalletModalBtn");
       if (movePalBtn) movePalBtn.textContent = isPlumbing ? "🚚 Перенести локацію" : "🚚 Перенести палету";
 
-      if (isPlumbing && !["catalog", "pallets"].includes(state.activeTab)) {
+      if (isPlumbing && !["catalog", "pallets", "stats"].includes(state.activeTab)) {
         state.activeTab = "catalog";
         if (typeof renderTabs === "function") renderTabs();
       }

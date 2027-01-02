@@ -250,8 +250,9 @@ def load_full_state(dept: str = "tires"):
         pass
 
     sklad = []
+    sklad_sheet_name = "Склад Сантехніка" if norm_dept == "plumbing" else "Склад"
     try:
-        sk_ws = spreadsheet.worksheet("Склад")
+        sk_ws = spreadsheet.worksheet(sklad_sheet_name)
         s_vals = sk_ws.get_all_values()
         for sr in s_vals[1:]:
             c_str = _clean_code(sr[0]) if len(sr) > 0 else ""
@@ -338,7 +339,7 @@ def add_tire_to_sheet(pallet: str, code: str, qty: int, size_override: str = "",
             else:
                 size = size_override.strip()
                 name = name_override.strip()
-                if not name:
+                if not name and _normalize_dept(dept) != "plumbing":
                     return None, f"❌ Артикул `{code}` не знайдено у таблиці. Вкажіть назву або додайте через форму."
 
             new_row = [str(pallet).strip(), str(target_code), str(size), str(name), int(qty)]
@@ -350,14 +351,42 @@ def add_tire_to_sheet(pallet: str, code: str, qty: int, size_override: str = "",
 
 # ----------------- EXCEL ЗВІТИ -----------------
 def build_xlsx_bytes(kind: str, mode: str = "min", dept: str = "tires") -> bytes:
-    st = load_full_state(dept=dept)
+    norm_dept = _normalize_dept(dept)
+    st = load_full_state(dept=norm_dept)
     items = st["items"]
     wb = Workbook()
     ws = wb.active
-    ws.title = "Залишки"
-    ws.append(["№ палети / Локація", "Код товару", "Розмір", "Назва", "Кількість"])
-    for it in items:
-        ws.append([it["pallet"], it["code"], it["size"], it["name"], it["qty"]])
+
+    if "zvirka" in str(kind).lower():
+        ws.title = "Звірка склад"
+        sklad_col = "Аркуш Склад Сантехніка" if norm_dept == "plumbing" else "Аркуш Склад"
+        our_col = "Таблиця Сантехніка" if norm_dept == "plumbing" else "Таблиця шин"
+        ws.append(["Артикул", "Назва", our_col, sklad_col, "Різниця"])
+        our_map = {}
+        name_map = {}
+        for it in items:
+            c = it["code"]
+            if c:
+                our_map[c] = our_map.get(c, 0) + _parse_int(it["qty"], 0)
+                if it["name"] and c not in name_map:
+                    name_map[c] = it["name"]
+        seen = set()
+        for sk in st["sklad"]:
+            c = sk["code"]
+            seen.add(c)
+            ours = our_map.get(c, 0)
+            sk_q = _parse_int(sk["qty"], 0)
+            if ours != sk_q:
+                ws.append([c, sk["name"] or name_map.get(c, ""), ours, sk_q, ours - sk_q])
+        for c, ours in our_map.items():
+            if c not in seen and ours != 0:
+                ws.append([c, name_map.get(c, ""), ours, 0, ours])
+    else:
+        ws.title = "Залишки"
+        ws.append(["№ палети / Локація", "Код товару", "Розмір", "Назва", "Кількість"])
+        for it in items:
+            ws.append([it["pallet"], it["code"], it["size"], it["name"], it["qty"]])
+
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
