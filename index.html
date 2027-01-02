@@ -420,16 +420,16 @@
             <input id="newQtyInput" type="number" min="1" required value="4" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div id="newCodeWrap" class="relative">
+        <div class="relative grid grid-cols-2 gap-2.5">
+          <div id="newCodeWrap">
             <label for="newCodeInput" class="mb-1 block text-xs font-semibold">Артикул або частина назви</label>
             <input id="newCodeInput" type="text" autocomplete="off" required placeholder="40769205 або назва..." class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
-            <div id="addCodeSuggestions" class="surface hidden absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border shadow-xl divide-y" style="border-color: var(--tg-border);"></div>
           </div>
           <div id="newSizeWrap">
             <label for="newSizeInput" class="mb-1 block text-xs font-semibold">Розмір</label>
             <input id="newSizeInput" type="text" required placeholder="205/55R16" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
           </div>
+          <div id="addCodeSuggestions" class="surface hidden absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border shadow-xl divide-y" style="border-color: var(--tg-border);"></div>
         </div>
         <p id="addCodeLookupHint" class="hidden rounded-xl bg-sky-500/10 px-3 py-1.5 text-[11px] font-medium text-sky-700 dark:text-sky-300"></p>
         <div>
@@ -1675,12 +1675,12 @@
       const candidates = searchCatalogCandidates(raw);
       if (candidates.length > 0 && suggEl) {
         suggEl.innerHTML = candidates.map((c, idx) => `
-          <button type="button" data-cand-idx="${idx}" class="w-full px-3 py-2 text-left text-xs hover:bg-sky-500/10 transition flex flex-col gap-0.5">
-            <div class="flex items-center justify-between gap-2">
+          <button type="button" data-cand-idx="${idx}" class="w-full px-3.5 py-2.5 text-left text-xs hover:bg-sky-500/10 transition flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2 w-full">
               <span class="font-mono font-bold text-sky-600 dark:text-sky-400">${c.code}</span>
-              <span class="text-[10px] text-hint">${c.src}</span>
+              <span class="shrink-0 text-[10px] text-hint">${c.src}</span>
             </div>
-            <span class="truncate text-[11px]">${c.name || "Без назви"}</span>
+            <span class="whitespace-normal break-words leading-snug text-xs">${c.name || "Без назви"}</span>
           </button>
         `).join("");
         suggEl.classList.remove("hidden");
@@ -1708,7 +1708,7 @@
     document.addEventListener("click", e => {
       const wrap = document.getElementById("newCodeWrap");
       const sugg = document.getElementById("addCodeSuggestions");
-      if (wrap && sugg && !wrap.contains(e.target)) {
+      if (wrap && sugg && !wrap.contains(e.target) && !sugg.contains(e.target)) {
         sugg.classList.add("hidden");
       }
     });
