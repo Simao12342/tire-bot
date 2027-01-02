@@ -397,9 +397,21 @@ class TireAppHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         return
 
+    def _send_cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Telegram-Init-Data, X-Worker-Name")
+        self.send_header("Access-Control-Expose-Headers", "Content-Disposition")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._send_cors_headers()
+        self.end_headers()
+
     def _send_json(self, payload, status=200):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
+        self._send_cors_headers()
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
@@ -408,6 +420,7 @@ class TireAppHandler(BaseHTTPRequestHandler):
 
     def _send_bytes(self, data: bytes, content_type: str, filename: str = None, status=200):
         self.send_response(status)
+        self._send_cors_headers()
         self.send_header("Content-Type", content_type)
         self.send_header("Cache-Control", "no-store")
         if filename:
