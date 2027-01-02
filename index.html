@@ -421,9 +421,10 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
-          <div id="newCodeWrap">
-            <label for="newCodeInput" class="mb-1 block text-xs font-semibold">Артикул (код товару)</label>
-            <input id="newCodeInput" type="text" required placeholder="40769205" class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+          <div id="newCodeWrap" class="relative">
+            <label for="newCodeInput" class="mb-1 block text-xs font-semibold">Артикул або частина назви</label>
+            <input id="newCodeInput" type="text" autocomplete="off" required placeholder="40769205 або назва..." class="surface w-full rounded-xl border px-3 py-2 text-sm outline-none" />
+            <div id="addCodeSuggestions" class="surface hidden absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border shadow-xl divide-y" style="border-color: var(--tg-border);"></div>
           </div>
           <div id="newSizeWrap">
             <label for="newSizeInput" class="mb-1 block text-xs font-semibold">Розмір</label>
@@ -1585,30 +1586,136 @@
       return null;
     }
 
+    function searchCatalogCandidates(rawQuery) {
+      const q = String(rawQuery || "").trim().toLowerCase();
+      if (q.length < 2) return [];
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const map = new Map();
+
+      const addCand = (code, name, size, src) => {
+        const c = String(code || "").trim();
+        if (!c) return;
+        const prev = map.get(c);
+        if (!prev) {
+          map.set(c, { code: c, name: String(name || "").trim(), size: String(size || "").trim(), src });
+        } else {
+          if (!prev.name && name) prev.name = String(name).trim();
+          if (!prev.size && size) prev.size = String(size).trim();
+        }
+      };
+
+      state.tires.forEach(t => addCand(t.code, t.name, t.size || extractSizeFromName(t.name), "таблиці"));
+      state.sklad.forEach(sk => addCand(sk.code, sk.name, extractSizeFromName(sk.name), "складі"));
+      if (state.catalog && typeof state.catalog === "object") {
+        Object.entries(state.catalog).forEach(([c, meta]) => addCand(c, meta.name, meta.size, meta.src || "каталозі"));
+      }
+      state.history.forEach(h => addCand(h.code, h.name, h.size || extractSizeFromName(h.name), "історії"));
+
+      const res = [];
+      for (const item of map.values()) {
+        const hay = `${item.code} ${item.name} ${item.size}`.toLowerCase();
+        if (tokens.every(tok => hay.includes(tok))) {
+          res.push(item);
+        }
+      }
+      res.sort((a, b) => {
+        const aExact = a.code.toLowerCase() === q ? 0 : a.code.toLowerCase().startsWith(q) ? 1 : 2;
+        const bExact = b.code.toLowerCase() === q ? 0 : b.code.toLowerCase().startsWith(q) ? 1 : 2;
+        if (aExact !== bExact) return aExact - bExact;
+        return a.name.localeCompare(b.name, "uk");
+      });
+      return res.slice(0, 15);
+    }
+
+    function selectCatalogCandidate(item) {
+      const codeEl = document.getElementById("newCodeInput");
+      const sizeEl = document.getElementById("newSizeInput");
+      const nameEl = document.getElementById("newNameInput");
+      const hintEl = document.getElementById("addCodeLookupHint");
+      const suggEl = document.getElementById("addCodeSuggestions");
+
+      codeEl.value = item.code;
+      if (item.name) nameEl.value = item.name;
+      if (item.size && !(typeof currentDept !== "undefined" && currentDept === "plumbing")) {
+        sizeEl.value = item.size;
+      }
+      if (suggEl) suggEl.classList.add("hidden");
+
+      const existingLocs = state.tires
+        .filter(t => String(t.code).trim() === item.code && t.qty > 0)
+        .map(t => `${locLabel(t.pallet)} (${t.qty})`);
+      hintEl.textContent = `✅ Обрано з ${item.src}` + (existingLocs.length ? ` • Вже є на: ${existingLocs.join(", ")}` : " • Зараз залишок 0");
+      hintEl.classList.remove("hidden");
+    }
+
     document.getElementById("newCodeInput").addEventListener("input", e => {
-      const code = e.target.value.trim();
+      const raw = e.target.value.trim();
       const hintEl = document.getElementById("addCodeLookupHint");
       const sizeEl = document.getElementById("newSizeInput");
       const nameEl = document.getElementById("newNameInput");
-      if (code.length < 4) {
+      const suggEl = document.getElementById("addCodeSuggestions");
+
+      if (raw.length < 2) {
         hintEl.classList.add("hidden");
+        if (suggEl) { suggEl.classList.add("hidden"); suggEl.innerHTML = ""; }
         return;
       }
-      const match = lookupCatalogByCode(code);
-      if (match) {
-        if (match.size) sizeEl.value = match.size;
-        if (match.name) nameEl.value = match.name;
-        const existingLocs = state.tires.filter(t => String(t.code).trim() === code && t.qty > 0).map(t => `${locLabel(t.pallet)} (${t.qty})`);
-        hintEl.textContent = `✅ Знайдено в ${match.src}` + (existingLocs.length ? ` • Вже є на: ${existingLocs.join(", ")}` : " • Зараз залишок 0");
+
+      const exact = lookupCatalogByCode(raw);
+      if (exact) {
+        if (exact.size && !(typeof currentDept !== "undefined" && currentDept === "plumbing")) sizeEl.value = exact.size;
+        if (exact.name) nameEl.value = exact.name;
+        const existingLocs = state.tires.filter(t => String(t.code).trim() === raw && t.qty > 0).map(t => `${locLabel(t.pallet)} (${t.qty})`);
+        hintEl.textContent = `✅ Знайдено в ${exact.src}` + (existingLocs.length ? ` • Вже є на: ${existingLocs.join(", ")}` : " • Зараз залишок 0");
+        hintEl.classList.remove("hidden");
+        if (suggEl) suggEl.classList.add("hidden");
+        return;
+      }
+
+      const candidates = searchCatalogCandidates(raw);
+      if (candidates.length > 0 && suggEl) {
+        suggEl.innerHTML = candidates.map((c, idx) => `
+          <button type="button" data-cand-idx="${idx}" class="w-full px-3 py-2 text-left text-xs hover:bg-sky-500/10 transition flex flex-col gap-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-bold text-sky-600 dark:text-sky-400">${c.code}</span>
+              <span class="text-[10px] text-hint">${c.src}</span>
+            </div>
+            <span class="truncate text-[11px]">${c.name || "Без назви"}</span>
+          </button>
+        `).join("");
+        suggEl.classList.remove("hidden");
+        suggEl.querySelectorAll("[data-cand-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const picked = candidates[Number(btn.dataset.candIdx)];
+            if (picked) selectCatalogCandidate(picked);
+          });
+        });
+        hintEl.textContent = `🔎 Знайдено варіантів: ${candidates.length} — оберіть зі списку`;
         hintEl.classList.remove("hidden");
       } else {
-        hintEl.textContent = (typeof currentDept !== "undefined" && currentDept === "plumbing") ? "ℹ️ Новий артикул — можна зберегти без назви" : "ℹ️ Новий артикул — заповніть розмір і назву вручну";
-        hintEl.classList.remove("hidden");
+        if (suggEl) { suggEl.classList.add("hidden"); suggEl.innerHTML = ""; }
+        if (raw.length >= 4) {
+          hintEl.textContent = (typeof currentDept !== "undefined" && currentDept === "plumbing")
+            ? "ℹ️ Новий артикул — можна зберегти без назви"
+            : "ℹ️ Новий артикул — заповніть розмір і назву вручну";
+          hintEl.classList.remove("hidden");
+        } else {
+          hintEl.classList.add("hidden");
+        }
+      }
+    });
+
+    document.addEventListener("click", e => {
+      const wrap = document.getElementById("newCodeWrap");
+      const sugg = document.getElementById("addCodeSuggestions");
+      if (wrap && sugg && !wrap.contains(e.target)) {
+        sugg.classList.add("hidden");
       }
     });
 
     document.getElementById("openAddModalBtn").addEventListener("click", () => {
       document.getElementById("addCodeLookupHint").classList.add("hidden");
+      const _sugg = document.getElementById("addCodeSuggestions"); if (_sugg) { _sugg.classList.add("hidden"); _sugg.innerHTML = ""; }
       const qEl = document.getElementById("newQtyInput");
       if (qEl) qEl.value = (typeof currentDept !== "undefined" && currentDept === "plumbing") ? "1" : "4";
       if (typeof applyDeptUI === "function") applyDeptUI();
